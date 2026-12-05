@@ -1,0 +1,428 @@
+{
+  "sources": [
+    {
+      "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "commit": "81926e821c58e2fd2072db285ff21ae68c19d01f",
+      "tree": "f41ba86451b3ef73173404cbd884e4675c413933",
+      "path": "upstreams/nextlevelbuilder/ui-ux-pro-max-skill",
+      "mode": "snapshot",
+      "license": "MIT",
+      "group": "design",
+      "description": "Design guidance for native, cross-platform, and web UIs"
+    },
+    {
+      "repo": "flutter/agent-plugins",
+      "commit": "ff6d472ee66dbed566c4500edee460c94fde0a02",
+      "tree": "03df2563e7aa5714eff75834acbe6fafc5de36c8",
+      "path": "upstreams/flutter/agent-plugins",
+      "mode": "snapshot",
+      "license": "BSD-3-Clause",
+      "group": "flutter",
+      "description": "First-party Flutter workflows for agents"
+    },
+    {
+      "repo": "android/skills",
+      "commit": "34c494c3338b336e14c8b7af7f64da7c119a7884",
+      "tree": "a01107d2617036a2a984734a525e4ad5e914c2b2",
+      "path": "upstreams/android/skills",
+      "mode": "snapshot",
+      "license": "Apache-2.0",
+      "group": "android",
+      "description": "Android development skills for agents"
+    },
+    {
+      "repo": "twostraws/SwiftUI-Agent-Skill",
+      "commit": "f2920b63995263f57b3e198674e89a602efba6d2",
+      "tree": "421bc2565caeb0654a2038439b6742e162e4252c",
+      "path": "upstreams/twostraws/SwiftUI-Agent-Skill",
+      "mode": "snapshot",
+      "license": "MIT",
+      "group": "ios",
+      "description": "Native SwiftUI review and implementation guidance"
+    },
+    {
+      "repo": "widgetbook/widgetbook",
+      "commit": "f85885e75b2b6628c05042d4516e7df461ae3367",
+      "tree": "467d2873e3a53967eda1f90c061dd4dfb0a6e19e",
+      "path": "upstreams/widgetbook/widgetbook",
+      "mode": "snapshot",
+      "license": "MIT",
+      "group": "flutter",
+      "description": "Preview Flutter components and uncommon screen states"
+    },
+    {
+      "repo": "rive-app/rive-runtime",
+      "commit": "1dde319384a71e542b3f65e70c9b274987f49de8",
+      "tree": "65e9bab9eb652afa1e7196695b51faef3bab662f",
+      "path": "upstreams/rive-app/rive-runtime",
+      "mode": "snapshot",
+      "license": "MIT",
+      "group": "motion",
+      "description": "Shared native runtime for interactive vector graphics"
+    },
+    {
+      "repo": "supabase/cli",
+      "commit": "52ec6d725a31d6fa66917721f1fc73eaeffe6402",
+      "tree": "f9283c286dc371c7326e969fcdb65c2c29241fd2",
+      "path": "upstreams/supabase/cli",
+      "mode": "snapshot",
+      "license": "MIT",
+      "group": "backend",
+      "description": "Local Supabase environment, migrations, functions and testing"
+    },
+    {
+      "repo": "supabase/agent-skills",
+      "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+      "tree": "f0caa69c2816cd975288ca33797eb8cfbcec0a1c",
+      "path": "upstreams/supabase/agent-skills",
+      "mode": "snapshot",
+      "license": "MIT",
+      "group": "backend",
+      "description": "Postgres and Supabase design guidance for agents"
+    },
+    {
+      "repo": "appium/appium",
+      "commit": "6f74257c944c8c2be47b0bff568ef61ae32931b1",
+      "tree": "2cb960751f1a27d52835d09f4aae6263845ce3cd",
+      "path": "upstreams/appium/appium",
+      "mode": "snapshot",
+      "license": "Apache-2.0",
+      "group": "testing",
+      "description": "Cross-platform WebDriver-based UI automation"
+    },
+    {
+      "repo": "RevylAI/greenlight",
+      "commit": "fcb36e395bd4ae20448f2535382baecba9396fd9",
+      "tree": "d1b84eb3965b75d2236bf2292155f8f8aee220b3",
+      "path": "upstreams/RevylAI/greenlight",
+      "mode": "snapshot",
+      "license": "MIT",
+      "group": "release",
+      "description": "Pre-submission static scanning of app sources and packages"
+    },
+    {
+      "repo": "supabase/supabase",
+      "commit": "9140cc71a49e5d90fd83ce740655bb5c661ec2ff",
+      "tree": "44cf624fe4f09a405275e3ae6b34b430440b0b29",
+      "path": "upstreams/supabase/supabase",
+      "mode": "snapshot",
+      "license": "Apache-2.0",
+      "group": "backend",
+      "description": "Backend platform: Postgres, auth, storage, functions and Realtime"
+    },
+    {
+      "repo": "powersync-ja/powersync-service",
+      "commit": "5ef6da2ca062865753120e0568ff40da1f3abc73",
+      "tree": "d949bb592810817e215c1b7874b58a821fc5283e",
+      "path": "upstreams/powersync-ja/powersync-service",
+      "mode": "snapshot",
+      "license": "Apache-2.0",
+      "group": "offline",
+      "description": "Sync service for local-first application data"
+    },
+    {
+      "repo": "duobaseio/forui",
+      "commit": "cc1ae569448c8fd9cd9c4d15478d84da718d9aee",
+      "tree": "c1b7ef013798c521ad8316a98441adead69fac9c",
+      "path": "upstreams/duobaseio/forui",
+      "mode": "snapshot",
+      "license": "MIT code; OFL-1.1 fonts; ISC icons; bundled component notices",
+      "group": "flutter",
+      "description": "Themeable Flutter UI components"
+    },
+    {
+      "repo": "JetBrains/compose-multiplatform",
+      "commit": "efaaa127cd3dcbc1c684cbadb8be32bae5f3c905",
+      "tree": "3457dc8532d33d039b4319f633d1a5ccabc66ccd",
+      "path": "upstreams/JetBrains/compose-multiplatform",
+      "mode": "snapshot",
+      "license": "Apache-2.0",
+      "group": "kotlin",
+      "description": "Shared Kotlin UI for mobile and other targets"
+    },
+    {
+      "repo": "pointfreeco/swift-composable-architecture",
+      "commit": "bf66bd83f3165fe4f5fdb9a6c99249276505723e",
+      "tree": "646587885b6f90df205203ab8922710afeba68eb",
+      "path": "upstreams/pointfreeco/swift-composable-architecture",
+      "mode": "snapshot",
+      "license": "MIT",
+      "group": "ios",
+      "description": "Swift feature state, actions, effects and deterministic tests"
+    },
+    {
+      "repo": "android/nowinandroid",
+      "commit": "2982e63cb691ad49cd009aab43dc206fee6699c2",
+      "tree": "83650553ea17c41794eff36c317e8ab408835c26",
+      "path": "upstreams/android/nowinandroid",
+      "mode": "snapshot",
+      "license": "Apache-2.0",
+      "group": "android",
+      "description": "Native reference app with adaptive UI and benchmarks"
+    },
+    {
+      "repo": "PostHog/posthog",
+      "commit": "c2e00182e8840b1aeafd766df3bfafdacf94b1f8",
+      "tree": "636076132401b62e7cd7503048e727d624a3b56c",
+      "path": "upstreams/PostHog/posthog",
+      "mode": "submodule",
+      "license": "MIT core; separately licensed ee/ and third-party components",
+      "group": "analytics",
+      "description": "Product analytics, flags, surveys and replay platform"
+    },
+    {
+      "repo": "getsentry/sentry-dart",
+      "commit": "9cd0075b8cd5aaabc1dad5b97a343af0abd8c53e",
+      "tree": "f15db35302b3d2c8546266129048c77e600fb986",
+      "path": "upstreams/getsentry/sentry-dart",
+      "mode": "snapshot",
+      "license": "MIT",
+      "group": "observability",
+      "description": "Dart and Flutter monitoring SDKs and integrations"
+    },
+    {
+      "repo": "fastlane/fastlane",
+      "commit": "9c1f2ad5a26b931af9aefd0b8c1c6898599faace",
+      "tree": "4d1cdd5018b5eb6cbf827200895f050a13c3a818",
+      "path": "upstreams/fastlane/fastlane",
+      "mode": "snapshot",
+      "license": "MIT",
+      "group": "release",
+      "description": "Apple and Android signing, metadata and distribution automation"
+    },
+    {
+      "repo": "mjmirza/app-store-compliance",
+      "commit": "ad37ccff08d6aeb3d0eb7eeb8ab4e8145412eade",
+      "tree": "d8e1de48022b4fed2be7d95523e8dd6e56a10aaa",
+      "path": "upstreams/mjmirza/app-store-compliance",
+      "mode": "submodule",
+      "license": "LicenseRef-OpenRoots-ORA-2.3",
+      "group": "release",
+      "description": "Store review playbook and compliance tooling under upstream terms"
+    },
+    {
+      "repo": "mobile-dev-inc/Maestro",
+      "commit": "c197ffccae72714262c009b1e3eba63e28451458",
+      "tree": "a47c1d4b9b8bc412c1221f6104e302dbb675c298",
+      "path": "upstreams/mobile-dev-inc/Maestro",
+      "mode": "snapshot",
+      "license": "Apache-2.0",
+      "group": "testing",
+      "description": "Declarative mobile UI regression journeys"
+    },
+    {
+      "repo": "wiredashio/wiredash-sdk",
+      "commit": "6f19be83c36fb25010b3a42c51e0074f28131067",
+      "tree": "64bb741d859dfb66009c52f9d710768316cf5a41",
+      "path": "upstreams/wiredashio/wiredash-sdk",
+      "mode": "submodule",
+      "license": "Wiredash Attribution Assurance License (adapted)",
+      "group": "analytics",
+      "description": "User-initiated feedback in Flutter applications"
+    },
+    {
+      "repo": "supabase/supabase-flutter",
+      "commit": "76962a4fca8c5b840801703810d155bc1e5ee82c",
+      "tree": "80b6d559005ad725c54a1a8ea8de2bf89cb3dba5",
+      "path": "upstreams/supabase/supabase-flutter",
+      "mode": "snapshot",
+      "license": "MIT",
+      "group": "backend",
+      "description": "Supabase Dart and Flutter client SDK"
+    },
+    {
+      "repo": "supabase/supabase-swift",
+      "commit": "1d76e7369d7ef22667355985eff7c35cd195e64f",
+      "tree": "3ac4ae3d0d8e106997ad39f261fc2f7dcf66ab36",
+      "path": "upstreams/supabase/supabase-swift",
+      "mode": "snapshot",
+      "license": "MIT",
+      "group": "backend",
+      "description": "Supabase Apple client SDK"
+    },
+    {
+      "repo": "supabase/supabase-kt",
+      "commit": "ee4f5bf9e0b959662ea277c9a327b61caf40c395",
+      "tree": "4334c37f9b1f51a70cc1bfdd3ffb25617257d650",
+      "path": "upstreams/supabase/supabase-kt",
+      "mode": "snapshot",
+      "license": "MIT",
+      "group": "backend",
+      "description": "Supabase Kotlin Multiplatform client SDK"
+    },
+    {
+      "repo": "rive-app/rive-flutter",
+      "commit": "8fd5845bcd10593792e7cc2b814f490bf2f166c9",
+      "tree": "1c1d045d23cb6fb2a4ce942aeff54a103cef7c60",
+      "path": "upstreams/rive-app/rive-flutter",
+      "mode": "snapshot",
+      "license": "MIT",
+      "group": "motion",
+      "description": "Rive Flutter runtime"
+    },
+    {
+      "repo": "rive-app/rive-ios",
+      "commit": "a3451a035a75b02a078e115c22963db5e10fd60b",
+      "tree": "4450daff5ec1785c44afea62278454650f462d93",
+      "path": "upstreams/rive-app/rive-ios",
+      "mode": "snapshot",
+      "license": "MIT",
+      "group": "motion",
+      "description": "Rive Apple runtime",
+      "nestedSubmodules": [
+        {
+          "path": "submodules/rive-runtime",
+          "repo": "rive-app/rive-runtime",
+          "commit": "247e06667218cefb1031fcdcd50ae7a7695e5052"
+        }
+      ]
+    },
+    {
+      "repo": "rive-app/rive-android",
+      "commit": "aa2ba2051899ceb03ec25b7d27341913fe7eab28",
+      "tree": "4ed232314a1814888d2fcadb454f2ba02d2d5d0e",
+      "path": "upstreams/rive-app/rive-android",
+      "mode": "snapshot",
+      "license": "MIT",
+      "group": "motion",
+      "description": "Rive Android runtime",
+      "nestedSubmodules": [
+        {
+          "path": "submodules/rive-runtime",
+          "repo": "rive-app/rive-runtime",
+          "commit": "247e06667218cefb1031fcdcd50ae7a7695e5052"
+        }
+      ]
+    },
+    {
+      "repo": "PostHog/posthog-flutter",
+      "commit": "28c959884609694110a91044b37a91449045cd19",
+      "tree": "7c79f80fde951bea9f8de8e56d1ae978d3120077",
+      "path": "upstreams/PostHog/posthog-flutter",
+      "mode": "snapshot",
+      "license": "MIT; third-party component notices",
+      "group": "analytics",
+      "description": "Flutter analytics, surveys and replay SDK"
+    },
+    {
+      "repo": "PostHog/posthog-ios",
+      "commit": "d129c025b52c1d7eb0b25a1785aa96c17fa28956",
+      "tree": "fb99b6b6ae4be16ab915ee505a82014ac3d26cb4",
+      "path": "upstreams/PostHog/posthog-ios",
+      "mode": "snapshot",
+      "license": "MIT; third-party component notices",
+      "group": "analytics",
+      "description": "Apple analytics, surveys and replay SDK"
+    },
+    {
+      "repo": "PostHog/posthog-android",
+      "commit": "1e5456b1e3bbd255fa3695a563b4582a743247bd",
+      "tree": "a94e1ded63098534d335da2bcc9b56650a5800d1",
+      "path": "upstreams/PostHog/posthog-android",
+      "mode": "snapshot",
+      "license": "MIT; third-party component notices",
+      "group": "analytics",
+      "description": "Android analytics, surveys and replay SDK"
+    },
+    {
+      "repo": "getsentry/sentry-cocoa",
+      "commit": "88c27122a67916d26ece8ae0cc4cab21c189e8e4",
+      "tree": "2edd1c1ad9c9c4c81c4986b19890a31a933f9a15",
+      "path": "upstreams/getsentry/sentry-cocoa",
+      "mode": "snapshot",
+      "license": "MIT",
+      "group": "observability",
+      "description": "Apple monitoring SDK"
+    },
+    {
+      "repo": "getsentry/sentry-java",
+      "commit": "8468266f9f6be38669fb18cf4a2686c657a62d0c",
+      "tree": "37a1c4cc076b23607b7c5fef2874b40d02784c63",
+      "path": "upstreams/getsentry/sentry-java",
+      "mode": "snapshot",
+      "license": "MIT",
+      "group": "observability",
+      "description": "Java and Android monitoring SDK"
+    },
+    {
+      "repo": "getsentry/sentry",
+      "commit": "1546283d7bd84ece044a870c7dc9c220b684ae65",
+      "tree": "0d04aab66b94202c907b1353a0254ea9b4770522",
+      "path": "upstreams/getsentry/sentry",
+      "mode": "submodule",
+      "license": "FSL-1.1-Apache-2.0",
+      "group": "observability",
+      "description": "Sentry server source under its upstream license"
+    },
+    {
+      "repo": "getsentry/self-hosted",
+      "commit": "f2ffd2091d51be531a2cd8208c724a9d97150f6a",
+      "tree": "9c81d1acbcc13ac02ba9d2d3afb038724770d398",
+      "path": "upstreams/getsentry/self-hosted",
+      "mode": "submodule",
+      "license": "FSL-1.1-Apache-2.0",
+      "group": "observability",
+      "description": "Self-hosted Sentry deployment distribution"
+    },
+    {
+      "repo": "powersync-ja/powersync.dart",
+      "commit": "ac44aa206a00560a27e365b5e2df0f148142bc71",
+      "tree": "1d50c5df6ec7379f8907420ad02faed707759560",
+      "path": "upstreams/powersync-ja/powersync.dart",
+      "mode": "snapshot",
+      "license": "Apache-2.0 (package licenses)",
+      "group": "offline",
+      "description": "PowerSync Dart and Flutter client SDK"
+    },
+    {
+      "repo": "powersync-ja/powersync-swift",
+      "commit": "08937c3e2b9a2f3aac369a4389033af115508be9",
+      "tree": "750577b24fefe647ecc2970b8ca04c2664400ba8",
+      "path": "upstreams/powersync-ja/powersync-swift",
+      "mode": "snapshot",
+      "license": "Apache-2.0",
+      "group": "offline",
+      "description": "PowerSync Swift client SDK"
+    },
+    {
+      "repo": "powersync-ja/powersync-kotlin",
+      "commit": "da20f834d01cecfeb6014205b9534981a8803d54",
+      "tree": "34ac7efd5fae3288d8afecf0eedd5c686057df48",
+      "path": "upstreams/powersync-ja/powersync-kotlin",
+      "mode": "snapshot",
+      "license": "Apache-2.0",
+      "group": "offline",
+      "description": "PowerSync Kotlin client SDK"
+    },
+    {
+      "repo": "appium/appium-uiautomator2-driver",
+      "commit": "2bfdf6ee8c834a90752bd875e7bd7318d3d48aea",
+      "tree": "f28be97f2501bb36023091abfd09ebd136afb77d",
+      "path": "upstreams/appium/appium-uiautomator2-driver",
+      "mode": "snapshot",
+      "license": "Apache-2.0",
+      "group": "testing",
+      "description": "Android driver for installed app UI testing"
+    },
+    {
+      "repo": "appium/appium-xcuitest-driver",
+      "commit": "e0d4e2b02ccac41537354daf7eafc51b772aa696",
+      "tree": "e5fde6d4e287e41a785c2cc972e1251275b6ba9c",
+      "path": "upstreams/appium/appium-xcuitest-driver",
+      "mode": "snapshot",
+      "license": "Apache-2.0",
+      "group": "testing",
+      "description": "Apple driver for installed app UI testing"
+    },
+    {
+      "repo": "appium/appium-flutter-driver",
+      "commit": "4a8c2a922bc7877af962c48a73a135b4b78f3249",
+      "tree": "e5e237581236e627c7f1b3508700a198a5299e5d",
+      "path": "upstreams/appium/appium-flutter-driver",
+      "mode": "snapshot",
+      "license": "MIT",
+      "group": "testing",
+      "description": "Instrumented Flutter automation driver for compatible test builds"
+    }
+  ]
+}

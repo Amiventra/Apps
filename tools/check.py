@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""Verify marketplace packaging, skill resources and exact Git identities offline."""
+import argparse
+import json
+import re
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PLUGIN = ROOT / "plugins/apps"
+SKILL = PLUGIN / "skills/apps-mobile-development"
+
+
+def git(*args):
+    return subprocess.check_output(["git", "-C", str(ROOT), *args], text=True).strip()
+
+
+def check_plugin():
+    market = json.loads((ROOT / ".agents/plugins/marketplace.json").read_text())
+    manifest = json.loads((PLUGIN / ".codex-plugin/plugin.json").read_text())
+    entry, = market["plugins"]
+    assert (ROOT / entry["source"]["path"]).resolve() == PLUGIN
+    assert entry["name"] == manifest["name"] == "apps"
+    assert (PLUGIN / manifest["skills"]).resolve() == SKILL.parent
+    assert str(manifest["version"]).count(".") == 2
+    body = (SKILL / "SKILL.md").read_text()
+    assert body.startswith("---\nname: apps-mobile-development\ndescription: ")
+    assert "\n---\n" in body
+    assert "$apps-mobile-development" in (SKILL / "agents/openai.yaml").read_text()
+    for ref in re.findall(r"\]\((references/[^)]+)\)", body):
+        assert (SKILL / ref).is_file(), ref
+    for f in (SKILL / "references").glob("*.md"):
+        assert f"references/{f.name}" in body, f"Missing route to {f.name}"
+    assert (SKILL / "scripts/inspect_mobile.py").is_file()
+    assert not any(f.is_symlink() for f in PLUGIN.rglob("*")), "Plugin contains external symlink"
+
+
+def check_sources(strict):
+    rows = json.loads((ROOT / "sources.lock.json").read_text())["sources"]
+    assert rows and len({r["repo"].lower() for r in rows}) == len(rows)
+    actual = {}
+    gitlinks = {}
+    for line in git("ls-tree", "-r", "-t", "HEAD", "--", "upstreams").splitlines():
+        metadata, path = line.split("\t", 1)
+        if metadata.startswith("160000 "):
+            gitlinks[path] = metadata.split()[2]
+        if len(path.split("/")) == 3:
+            actual[path] = metadata.split()
+    assert set(actual) == {r["path"] for r in rows}, "Upstream list differs from lock"
+    modules = {}
+    for r in rows:
+        repo = r["repo"]
+        path = r["path"]
+        assert re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo) and ".." not in repo
+        assert path == "upstreams/" + repo
+        assert all(re.fullmatch(r"[0-9a-f]{40}", r[k]) for k in ("commit", "tree"))
+        assert r["mode"] in {"snapshot", "submodule"}
+        mode, kind, oid = actual[path]
+        if mode == "160000":
+            assert (kind, oid) == ("commit", r["commit"]), f"Bad gitlink for {repo}"
+            modules[path] = "https://github.com/" + repo + ".git"
+            assert gitlinks.pop(path) == r["commit"]
+            assert not strict or r["mode"] == "submodule", f"Snapshot still pending: {repo}"
+        else:
+            assert (mode, kind, oid) == ("040000", "tree", r["tree"]), f"Bad tree for {repo}"
+            assert r["mode"] == "snapshot", f"Link-only source unexpectedly copied: {repo}"
+            for child in r.get("nestedSubmodules", []):
+                child_path = path + "/" + child["path"]
+                assert gitlinks.pop(child_path) == child["commit"], f"Bad nested link in {repo}"
+                modules[child_path] = "https://github.com/" + child["repo"] + ".git"
+    assert not gitlinks, f"Uncatalogued submodules: {list(gitlinks)}"
+    tracked = git("show", "HEAD:.gitmodules") if modules else ""
+    from configparser import RawConfigParser
+    config = RawConfigParser()
+    if tracked:
+        config.read_string(tracked)
+    configured = {config[s]["path"]: config[s]["url"] for s in config.sections()}
+    assert configured == modules and len(configured) == len(config.sections()), "Incorrect submodule URL or path"
+    print(f"{len(rows)} upstreams verified: {len(rows) - len(modules)} snapshots, {len(modules)} pinned submodules")
+
+
+def main():
+    args = argparse.ArgumentParser(description=__doc__)
+    args.add_argument("--require-snapshots", action="store_true")
+    args.add_argument("--plugin-only", action="store_true")
+    opts = args.parse_args()
+    check_plugin()
+    if not opts.plugin_only:
+        check_sources(opts.require_snapshots)
+    print("Apps plugin structure and references verified")
+
+
+if __name__ == "__main__":
+    main()

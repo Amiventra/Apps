@@ -32,6 +32,10 @@ jobs:
           python3 -m unittest discover -s tests -v
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          python3 tools/build_snapshots.py --commit
+          initial_commit=$(git rev-parse HEAD)
+          python3 tools/build_snapshots.py --commit-each
           python3 tools/check.py --require-snapshots
-          git push origin HEAD:refs/heads/main
+          # Send individual snapshots so a large collection fits GitHub's push limit.
+          while read -r commit_oid; do
+            git push origin "$commit_oid:refs/heads/main"
+          done < <(git rev-list --reverse "$initial_commit..HEAD")

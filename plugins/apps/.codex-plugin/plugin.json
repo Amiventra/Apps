@@ -1,0 +1,12 @@
+{
+  "name": "apps",
+  "version": "1.0.0",
+  "description": "Full-stack mobile development, from adaptive clients and offline data to physical-device testing and release.",
+  "skills": "./skills/",
+  "repository": "https://github.com/Amiventra/Apps",
+  "interface": {
+    "displayName": "Apps",
+    "shortDescription": "Build and verify full-stack mobile apps",
+    "category": "Developer Tools"
+  }
+}

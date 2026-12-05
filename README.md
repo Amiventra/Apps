@@ -1,0 +1,59 @@
+# Apps
+
+Apps combines source from the mobile development stack with an installable skill for ChatGPT and Codex. Use it to build a mobile feature through its real UI, API and database, diagnose a performance regression, or verify a release. The plugin is self-contained so you can install it without downloading the source collection.
+
+## Use the skill
+
+In Codex with plugin support:
+
+```bash
+codex plugin marketplace add Amiventra/Apps --ref main --sparse .agents/plugins --sparse plugins/apps
+codex plugin add apps@amiventra-apps
+```
+
+Start a task inside the target application repository. For example:
+
+> Use $apps-mobile-development to implement an offline field-service check-in with one photo. Keep the existing mobile framework and backend, make retries safe, add permission and accessibility states, and verify which results survive a restart.
+
+> Use $apps-mobile-development to diagnose scrolling delays on the activity screen. Measure the existing build, find the slow layer, make the smallest effective change and repeat the same measurement.
+
+> Use $apps-mobile-development to prepare the Android and iPhone release. Check the actual signed packages and distinguish simulator results, physical-device results, store-delivered results and pending checks.
+
+For ChatGPT workspaces that import GitHub marketplaces, add this repository and select **Apps**. For a personal skill upload, use **Plugins → Skills → Add → Upload** and upload the standalone skill package created below. Availability depends on workspace settings. [ChatGPT skills](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) · [Plugin packaging](https://developers.openai.com/plugins/build/plugins)
+
+```bash
+git clone --filter=blob:none --sparse https://github.com/Amiventra/Apps.git Apps-skill
+cd Apps-skill
+git sparse-checkout set plugins/apps
+(cd plugins/apps/skills && zip -qr "$OLDPWD/apps-mobile-development.zip" apps-mobile-development)
+```
+
+The [skill](plugins/apps/skills/apps-mobile-development/SKILL.md) routes tasks to guidance for Flutter, native Android and iOS, Kotlin Multiplatform, existing React Native/Expo apps, API and database work, offline synchronization, and release verification. Its read-only inspector inventories an existing checkout without executing project code.
+
+```bash
+python3 plugins/apps/skills/apps-mobile-development/scripts/inspect_mobile.py /path/to/your/app
+```
+
+## Get the combined sources
+
+The [source inventory](sources.lock.json) records each canonical repository, full commit, exact tree, license summary, and inclusion mode. The [source catalog](SOURCES.md) provides links to the originals and local source paths. Use a new directory for a full checkout:
+
+```bash
+GIT_LFS_SKIP_SMUDGE=1 git -c 'url.https://github.com/.insteadOf=git@github.com:' clone --recurse-submodules --shallow-submodules https://github.com/Amiventra/Apps.git
+cd Apps
+python3 tools/check.py --require-snapshots
+python3 -m unittest discover -s tests -v
+```
+
+Each snapshot is a normal tracked directory at `upstreams/<owner>/<repo>`. Its Git tree matches the pinned original, including upstream notices, executable bits and symlinks. A small number of repositories retain their original checkout as pinned submodules. Recursive cloning also checks out the pinned native dependencies of the Rive wrappers. Upstream Git LFS objects, toolchains, package dependencies and external services follow each project's own setup. The combined collection is a source reference. Choose the packages your application needs and use that framework's build instructions.
+
+## Maintain the collection
+
+The import workflow reads the approved source lock on the default branch. It fetches pinned commits into disposable repositories, imports eligible source as Git objects, verifies exact trees, and fast-forwards the branch. Source code and builds from an imported repository do not run during import. A new source can first enter as a pinned gitlink. When repinning an existing snapshot, stage the new pinned gitlink and its module entry with the corresponding lock change; use a clean disposable checkout to run the import. Keep previously published commits and record the reason for a changed import mode.
+
+```bash
+python3 tools/check.py
+python3 -m unittest discover -s tests -v
+```
+
+Third-party projects retain their own copyright and licenses. See the notices inside each snapshot or pinned upstream. A license on one source does not cover the rest of the collection.

@@ -1,0 +1,123 @@
+[submodule "nextlevelbuilder/ui-ux-pro-max-skill"]
+	path = upstreams/nextlevelbuilder/ui-ux-pro-max-skill
+	url = https://github.com/nextlevelbuilder/ui-ux-pro-max-skill.git
+[submodule "flutter/agent-plugins"]
+	path = upstreams/flutter/agent-plugins
+	url = https://github.com/flutter/agent-plugins.git
+[submodule "android/skills"]
+	path = upstreams/android/skills
+	url = https://github.com/android/skills.git
+[submodule "twostraws/SwiftUI-Agent-Skill"]
+	path = upstreams/twostraws/SwiftUI-Agent-Skill
+	url = https://github.com/twostraws/SwiftUI-Agent-Skill.git
+[submodule "widgetbook/widgetbook"]
+	path = upstreams/widgetbook/widgetbook
+	url = https://github.com/widgetbook/widgetbook.git
+[submodule "rive-app/rive-runtime"]
+	path = upstreams/rive-app/rive-runtime
+	url = https://github.com/rive-app/rive-runtime.git
+[submodule "supabase/cli"]
+	path = upstreams/supabase/cli
+	url = https://github.com/supabase/cli.git
+[submodule "supabase/agent-skills"]
+	path = upstreams/supabase/agent-skills
+	url = https://github.com/supabase/agent-skills.git
+[submodule "appium/appium"]
+	path = upstreams/appium/appium
+	url = https://github.com/appium/appium.git
+[submodule "RevylAI/greenlight"]
+	path = upstreams/RevylAI/greenlight
+	url = https://github.com/RevylAI/greenlight.git
+[submodule "supabase/supabase"]
+	path = upstreams/supabase/supabase
+	url = https://github.com/supabase/supabase.git
+[submodule "powersync-ja/powersync-service"]
+	path = upstreams/powersync-ja/powersync-service
+	url = https://github.com/powersync-ja/powersync-service.git
+[submodule "duobaseio/forui"]
+	path = upstreams/duobaseio/forui
+	url = https://github.com/duobaseio/forui.git
+[submodule "JetBrains/compose-multiplatform"]
+	path = upstreams/JetBrains/compose-multiplatform
+	url = https://github.com/JetBrains/compose-multiplatform.git
+[submodule "pointfreeco/swift-composable-architecture"]
+	path = upstreams/pointfreeco/swift-composable-architecture
+	url = https://github.com/pointfreeco/swift-composable-architecture.git
+[submodule "android/nowinandroid"]
+	path = upstreams/android/nowinandroid
+	url = https://github.com/android/nowinandroid.git
+[submodule "PostHog/posthog"]
+	path = upstreams/PostHog/posthog
+	url = https://github.com/PostHog/posthog.git
+[submodule "getsentry/sentry-dart"]
+	path = upstreams/getsentry/sentry-dart
+	url = https://github.com/getsentry/sentry-dart.git
+[submodule "fastlane/fastlane"]
+	path = upstreams/fastlane/fastlane
+	url = https://github.com/fastlane/fastlane.git
+[submodule "mjmirza/app-store-compliance"]
+	path = upstreams/mjmirza/app-store-compliance
+	url = https://github.com/mjmirza/app-store-compliance.git
+[submodule "mobile-dev-inc/Maestro"]
+	path = upstreams/mobile-dev-inc/Maestro
+	url = https://github.com/mobile-dev-inc/Maestro.git
+[submodule "wiredashio/wiredash-sdk"]
+	path = upstreams/wiredashio/wiredash-sdk
+	url = https://github.com/wiredashio/wiredash-sdk.git
+[submodule "supabase/supabase-flutter"]
+	path = upstreams/supabase/supabase-flutter
+	url = https://github.com/supabase/supabase-flutter.git
+[submodule "supabase/supabase-swift"]
+	path = upstreams/supabase/supabase-swift
+	url = https://github.com/supabase/supabase-swift.git
+[submodule "supabase/supabase-kt"]
+	path = upstreams/supabase/supabase-kt
+	url = https://github.com/supabase/supabase-kt.git
+[submodule "rive-app/rive-flutter"]
+	path = upstreams/rive-app/rive-flutter
+	url = https://github.com/rive-app/rive-flutter.git
+[submodule "rive-app/rive-ios"]
+	path = upstreams/rive-app/rive-ios
+	url = https://github.com/rive-app/rive-ios.git
+[submodule "rive-app/rive-android"]
+	path = upstreams/rive-app/rive-android
+	url = https://github.com/rive-app/rive-android.git
+[submodule "PostHog/posthog-flutter"]
+	path = upstreams/PostHog/posthog-flutter
+	url = https://github.com/PostHog/posthog-flutter.git
+[submodule "PostHog/posthog-ios"]
+	path = upstreams/PostHog/posthog-ios
+	url = https://github.com/PostHog/posthog-ios.git
+[submodule "PostHog/posthog-android"]
+	path = upstreams/PostHog/posthog-android
+	url = https://github.com/PostHog/posthog-android.git
+[submodule "getsentry/sentry-cocoa"]
+	path = upstreams/getsentry/sentry-cocoa
+	url = https://github.com/getsentry/sentry-cocoa.git
+[submodule "getsentry/sentry-java"]
+	path = upstreams/getsentry/sentry-java
+	url = https://github.com/getsentry/sentry-java.git
+[submodule "getsentry/sentry"]
+	path = upstreams/getsentry/sentry
+	url = https://github.com/getsentry/sentry.git
+[submodule "getsentry/self-hosted"]
+	path = upstreams/getsentry/self-hosted
+	url = https://github.com/getsentry/self-hosted.git
+[submodule "powersync-ja/powersync.dart"]
+	path = upstreams/powersync-ja/powersync.dart
+	url = https://github.com/powersync-ja/powersync.dart.git
+[submodule "powersync-ja/powersync-swift"]
+	path = upstreams/powersync-ja/powersync-swift
+	url = https://github.com/powersync-ja/powersync-swift.git
+[submodule "powersync-ja/powersync-kotlin"]
+	path = upstreams/powersync-ja/powersync-kotlin
+	url = https://github.com/powersync-ja/powersync-kotlin.git
+[submodule "appium/appium-uiautomator2-driver"]
+	path = upstreams/appium/appium-uiautomator2-driver
+	url = https://github.com/appium/appium-uiautomator2-driver.git
+[submodule "appium/appium-xcuitest-driver"]
+	path = upstreams/appium/appium-xcuitest-driver
+	url = https://github.com/appium/appium-xcuitest-driver.git
+[submodule "appium/appium-flutter-driver"]
+	path = upstreams/appium/appium-flutter-driver
+	url = https://github.com/appium/appium-flutter-driver.git
