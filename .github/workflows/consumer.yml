@@ -38,3 +38,5 @@ jobs:
         run: python3 tools/check.py --check-worktree --verify-upstream
       - name: Read back promised LFS assets and verify hashes
         run: python3 tools/verify_lfs.py
+      - name: Exercise scanner on real pinned projects
+        run: python3 tools/check_scanner_examples.py
