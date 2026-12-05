@@ -1,0 +1,320 @@
+@Tags(['golden'])
+library;
+
+// ignore_for_file: unused_import
+
+import 'dart:ui';
+
+import 'package:flutter/widgets.dart';
+
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:forui/forui.dart';
+
+import '../../test_scaffold.dart';
+
+void main() {
+  testWidgets('blue screen', (tester) async {
+    await tester.pumpWidget(
+      TestScaffold.blue(
+        child: FHeader.nested(
+          style: TestScaffold.blueScreen.headerStyles.resolve({FHeaderVariant.nested}),
+          title: const Text('Title'),
+          prefixes: [
+            FHeaderAction.back(onPress: () {}),
+            const FHeaderAction(icon: Icon(FLucideIcons.alarmClock), onPress: null),
+          ],
+          suffixes: [
+            FHeaderAction(icon: const Icon(FLucideIcons.plus), onPress: () {}),
+            FHeaderAction.x(onPress: () {}),
+          ],
+        ),
+      ),
+    );
+
+    await expectBlueScreen();
+  });
+
+  for (final theme in TestScaffold.themes) {
+    testWidgets('${theme.name} with FNestedHeader actions', (tester) async {
+      await tester.pumpWidget(
+        TestScaffold(
+          theme: theme.data,
+          child: FHeader.nested(
+            title: const Text('Title'),
+            prefixes: [
+              FHeaderAction.back(onPress: () {}),
+              const FHeaderAction(icon: Icon(FLucideIcons.alarmClock), onPress: null),
+            ],
+            suffixes: [
+              FHeaderAction(icon: const Icon(FLucideIcons.plus), onPress: () {}),
+              FHeaderAction.x(onPress: () {}),
+            ],
+          ),
+        ),
+      );
+
+      await expectLater(find.byType(TestScaffold), matchesGoldenFile('header/nested/${theme.name}.png'));
+    });
+
+    testWidgets('${theme.name} glassmorphic', (tester) async {
+      await tester.pumpWidget(
+        TestScaffold(
+          theme: theme.data,
+          child: Column(
+            mainAxisSize: .min,
+            children: [
+              Stack(
+                children: [
+                  const Text('Lorem ipsum dolor sit amet, consectetur adipiscing elit.'),
+                  FHeader.nested(
+                    style: .delta(
+                      backgroundFilter: .blur(sigmaX: 5, sigmaY: 5),
+                      decoration: .value(BoxDecoration(color: theme.data.colors.background.withValues(alpha: 0.5))),
+                    ),
+                    title: const Text('Title'),
+                    prefixes: [
+                      FHeaderAction.back(onPress: () {}),
+                      const FHeaderAction(icon: Icon(FLucideIcons.alarmClock), onPress: null),
+                    ],
+                    suffixes: [
+                      FHeaderAction(icon: const Icon(FLucideIcons.plus), onPress: () {}),
+                      FHeaderAction.x(onPress: () {}),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+
+      await expectLater(find.byType(TestScaffold), matchesGoldenFile('header/nested/${theme.name}-glassmorphic.png'));
+    });
+
+    testWidgets('${theme.name} larger title', (tester) async {
+      await tester.pumpWidget(
+        TestScaffold(
+          theme: theme.data,
+          child: Builder(
+            builder: (context) => Column(
+              mainAxisSize: .min,
+              children: [
+                DecoratedBox(
+                  decoration: BoxDecoration(border: .all(color: context.theme.colors.primary)),
+                  child: FHeader.nested(
+                    title: Text('Title', style: context.theme.typography.display.xl3),
+                    prefixes: [FHeaderAction(icon: const Icon(FLucideIcons.plus), onPress: () {})],
+                    suffixes: [FHeaderAction(icon: const Icon(FLucideIcons.plus), onPress: () {})],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      await expectLater(find.byType(TestScaffold), matchesGoldenFile('header/nested/${theme.name}-larger-title.png'));
+    });
+
+    testWidgets('${theme.name} smaller title', (tester) async {
+      await tester.pumpWidget(
+        TestScaffold(
+          theme: theme.data,
+          child: Builder(
+            builder: (context) => Column(
+              mainAxisSize: .min,
+              children: [
+                DecoratedBox(
+                  decoration: BoxDecoration(border: .all(color: context.theme.colors.primary)),
+                  child: FHeader.nested(
+                    title: Text('Title', style: context.theme.typography.display.xs),
+                    prefixes: [FHeaderAction(icon: const Icon(FLucideIcons.plus), onPress: () {})],
+                    suffixes: [FHeaderAction(icon: const Icon(FLucideIcons.plus), onPress: () {})],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      await expectLater(find.byType(TestScaffold), matchesGoldenFile('header/nested/${theme.name}-smaller-title.png'));
+    });
+
+    testWidgets('${theme.name} with no FNestedHeader actions', (tester) async {
+      await tester.pumpWidget(
+        TestScaffold(
+          theme: theme.data,
+          child: const FHeader.nested(title: Text('Title')),
+        ),
+      );
+
+      await expectLater(find.byType(TestScaffold), matchesGoldenFile('header/nested/${theme.name}-no-actions.png'));
+    });
+
+    testWidgets('${theme.name} with focused FNestedHeader actions', (tester) async {
+      FocusManager.instance.highlightStrategy = .alwaysTraditional;
+      addTearDown(() => FocusManager.instance.highlightStrategy = .automatic);
+
+      await tester.pumpWidget(
+        TestScaffold.app(
+          theme: theme.data,
+          child: FHeader.nested(
+            title: const Text('Title'),
+            prefixes: [
+              FHeaderAction.back(onPress: () {}),
+              const FHeaderAction(icon: Icon(FLucideIcons.alarmClock), onPress: null),
+            ],
+            suffixes: [
+              FHeaderAction(autofocus: true, icon: const Icon(FLucideIcons.plus), onPress: () {}),
+              FHeaderAction.x(onPress: () {}),
+            ],
+          ),
+        ),
+      );
+
+      await expectLater(find.byType(TestScaffold), matchesGoldenFile('header/nested/${theme.name}-focused.png'));
+    });
+
+    testWidgets('${theme.name} with RTL FNestedHeader actions', (tester) async {
+      await tester.pumpWidget(
+        TestScaffold(
+          theme: theme.data,
+          textDirection: .rtl,
+          child: FHeader.nested(
+            title: const Text('Title'),
+            prefixes: [
+              FHeaderAction.back(onPress: () {}),
+              const FHeaderAction(icon: Icon(FLucideIcons.alarmClock), onPress: null),
+            ],
+            suffixes: [
+              FHeaderAction(icon: const Icon(FLucideIcons.plus), onPress: () {}),
+              FHeaderAction.x(onPress: () {}),
+            ],
+          ),
+        ),
+      );
+
+      await expectLater(find.byType(TestScaffold), matchesGoldenFile('header/nested/${theme.name}-rtl.png'));
+    });
+
+    testWidgets('${theme.name} with prefix + title aligned start + no suffix', (tester) async {
+      await tester.pumpWidget(
+        TestScaffold(
+          theme: theme.data,
+          child: FHeader.nested(
+            titleAlignment: .centerLeft,
+            title: const Text('Title'),
+            prefixes: [FHeaderAction.back(onPress: () {})],
+          ),
+        ),
+      );
+
+      await expectLater(
+        find.byType(TestScaffold),
+        matchesGoldenFile('header/nested/${theme.name}-prefix-start-no-suffix.png'),
+      );
+    });
+
+    testWidgets('${theme.name} with prefix + title aligned end + no suffix', (tester) async {
+      await tester.pumpWidget(
+        TestScaffold(
+          theme: theme.data,
+          child: FHeader.nested(
+            titleAlignment: .centerRight,
+            title: const Text('Title'),
+            prefixes: [FHeaderAction.back(onPress: () {})],
+          ),
+        ),
+      );
+
+      await expectLater(
+        find.byType(TestScaffold),
+        matchesGoldenFile('header/nested/${theme.name}-prefix-end-no-suffix.png'),
+      );
+    });
+
+    testWidgets('${theme.name} with no prefix + title aligned start + suffix', (tester) async {
+      await tester.pumpWidget(
+        TestScaffold(
+          theme: theme.data,
+          child: FHeader.nested(
+            titleAlignment: .centerLeft,
+            title: const Text('Title'),
+            suffixes: [FHeaderAction(icon: const Icon(FLucideIcons.plus), onPress: () {})],
+          ),
+        ),
+      );
+
+      await expectLater(
+        find.byType(TestScaffold),
+        matchesGoldenFile('header/nested/${theme.name}-no-prefix-start-suffix.png'),
+      );
+    });
+
+    testWidgets('${theme.name} with no prefix + title aligned end + suffix', (tester) async {
+      await tester.pumpWidget(
+        TestScaffold(
+          theme: theme.data,
+          child: FHeader.nested(
+            titleAlignment: .centerRight,
+            title: const Text('Title'),
+            suffixes: [FHeaderAction(icon: const Icon(FLucideIcons.plus), onPress: () {})],
+          ),
+        ),
+      );
+
+      await expectLater(
+        find.byType(TestScaffold),
+        matchesGoldenFile('header/nested/${theme.name}-no-prefix-end-suffix.png'),
+      );
+    });
+
+    testWidgets('${theme.name} with no prefix + title aligned start + no suffix', (tester) async {
+      await tester.pumpWidget(
+        TestScaffold(
+          theme: theme.data,
+          child: const FHeader.nested(titleAlignment: .centerLeft, title: Text('Title')),
+        ),
+      );
+
+      await expectLater(
+        find.byType(TestScaffold),
+        matchesGoldenFile('header/nested/${theme.name}-no-prefix-start-no-suffix.png'),
+      );
+    });
+
+    testWidgets('${theme.name} with no prefix + title aligned end + no suffix', (tester) async {
+      await tester.pumpWidget(
+        TestScaffold(
+          theme: theme.data,
+          child: const FHeader.nested(titleAlignment: .centerRight, title: Text('Title')),
+        ),
+      );
+
+      await expectLater(
+        find.byType(TestScaffold),
+        matchesGoldenFile('header/nested/${theme.name}-no-prefix-end-no-suffix.png'),
+      );
+    });
+  }
+
+  testWidgets('in a tight-width parent', (tester) async {
+    await tester.pumpWidget(
+      TestScaffold(
+        // A tight width constraint, such as one imposed by a ListView, previously crashed FHeader.nested.
+        child: SizedBox(
+          width: 400,
+          child: FHeader.nested(
+            title: const Text('Today'),
+            prefixes: [FHeaderAction.back(onPress: () {})],
+            suffixes: [FHeaderAction(icon: const Icon(FLucideIcons.bell), onPress: () {})],
+          ),
+        ),
+      ),
+    );
+
+    await expectLater(find.byType(TestScaffold), matchesGoldenFile('header/nested/tight-width.png'));
+  });
+}

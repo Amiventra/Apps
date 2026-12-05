@@ -1,0 +1,41 @@
+{
+	"folders": [
+		{
+			"name": "docs",
+			"path": "docs"
+		},
+		{
+			"name": "forui",
+			"path": "forui"
+		},
+		{
+			"name": "forui_lucide",
+			"path": "forui_lucide"
+		},
+		{
+			"name": "forui_phosphor",
+			"path": "forui_phosphor"
+		},
+		{
+			"name": "forui_hooks",
+			"path": "forui_hooks"
+		},
+		{
+			"name": "forui_internal_gen",
+			"path": "forui_internal_gen"
+		},
+		{
+			"name": "forui_internal_lints",
+			"path": "forui_internal_lints"
+		},
+		{
+			"name": "samples",
+			"path": "samples"
+		},
+		{
+			"name": "forui",
+			"path": "."
+		}
+	],
+	"settings": {}
+}

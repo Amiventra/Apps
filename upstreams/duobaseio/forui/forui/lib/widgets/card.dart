@@ -1,0 +1,8 @@
+/// {@category Widgets}
+///
+/// A card.
+///
+/// See https://forui.dev/docs/widgets/data/card for working examples.
+library forui.widgets.card;
+
+export '../src/widgets/card.dart';

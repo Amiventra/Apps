@@ -1,0 +1,151 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "dependencyDashboard": true,
+  "minimumReleaseAge": "5 days",
+  "addLabels": [
+    "dependencies"
+  ],
+  "schedule": [
+    "on wednesday"
+  ],
+  "packageRules": [
+    {
+      "groupName": "GitHub Actions - Major Revisions",
+      "matchFileNames": [
+        ".github/**"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "automerge": false
+    },
+    {
+      "groupName": "GitHub Actions - Minor Revisions",
+      "matchFileNames": [
+        ".github/**"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "pin",
+        "digest"
+      ],
+      "automerge": false
+    },
+    {
+      "groupName": "Docs - Major Revisions",
+      "matchFileNames": [
+        "docs/**"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "automerge": false
+    },
+    {
+      "groupName": "Docs - Minor Revisions",
+      "matchFileNames": [
+        "docs/**"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "pin",
+        "digest"
+      ],
+      "automerge": false
+    },
+    {
+      "groupName": "Forui - Major Revisions",
+      "matchFileNames": [
+        "forui/**"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "automerge": false
+    },
+    {
+      "groupName": "Forui - Minor Revisions",
+      "matchFileNames": [
+        "forui/**"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "pin",
+        "digest"
+      ],
+      "automerge": false
+    },
+    {
+      "groupName": "Forui Gradle - Major Revisions",
+      "matchFileNames": [
+        "forui/example/android/**"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "automerge": false
+    },
+    {
+      "groupName": "Forui Gradle - Minor Revisions",
+      "matchFileNames": [
+        "forui/example/android/**"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "pin",
+        "digest"
+      ],
+      "automerge": false
+    },
+    {
+      "groupName": "Forui Lucide - Major Revisions",
+      "matchFileNames": [
+        "forui_lucide/**"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "automerge": false
+    },
+    {
+      "groupName": "Forui Phosphor - Major Revisions",
+      "matchFileNames": [
+        "forui_phosphor/**"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "automerge": false
+    },
+    {
+      "groupName": "Forui Lucide - Minor Revisions",
+      "matchFileNames": [
+        "forui_lucide/**"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "pin",
+        "digest"
+      ],
+      "automerge": false
+    },
+    {
+      "groupName": "Forui Phosphor - Minor Revisions",
+      "matchFileNames": [
+        "forui_phosphor/**"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "pin",
+        "digest"
+      ],
+      "automerge": false
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
+
+import 'test_scaffold.dart';
+
+Future<void> testExecutable(FutureOr<void> Function() testMain) async {
+  LeakTesting.enable();
+  LeakTesting.settings = .settings.withIgnored(
+    createdByTestHelpers: true,
+    classes: ['Image', 'ImageInfo', 'ImageStreamCompleterHandle', '_CachedImage'],
+  );
+
+  TestWidgetsFlutterBinding.ensureInitialized();
+  WidgetController.hitTestWarningShouldBeFatal = true;
+
+  final inter = FontLoader('packages/forui/Inter');
+  for (final file in Directory('$relativePath/assets/fonts/inter/').listSync().where((e) => e.path.endsWith('.ttf'))) {
+    inter.addFont(rootBundle.load(file.path));
+  }
+  await inter.load();
+
+  for (final family in Directory('$relativePath/test/resources/fonts').listSync().whereType<Directory>()) {
+    final loader = FontLoader(family.path.split(Platform.pathSeparator).last);
+    for (final file in family.listSync().where((e) => e.path.endsWith('.ttf'))) {
+      loader.addFont(File(file.path).readAsBytes().then(ByteData.sublistView));
+    }
+
+    await loader.load();
+  }
+
+  final lucide = FontLoader('packages/forui_lucide/ForuiLucideIcons')
+    ..addFont(rootBundle.load('packages/forui_lucide/assets/lucide.ttf'));
+  await lucide.load();
+
+  goldenFileComparator = LocalFileComparator(
+    // flutter_test's LocalFileComparator expects the test's URI to be passed
+    // as an argument, but it only uses it to parse the baseDir in order to
+    // obtain the directory where the golden images will be placed.
+    // As such, we use the default `testUrl`, which is only the `baseDir` and
+    // append a generically named `test.dart` so that the `baseDir` is
+    // properly extracted.
+    .parse('$relativePath/test/golden/${Platform.operatingSystem}/test.dart'),
+  );
+
+  await testMain();
+}

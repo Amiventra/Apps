@@ -1,0 +1,86 @@
+name: Forui Goldens Commit
+
+on:
+  # Auto-triggers disabled while goldens are paused in CI (see flutter/flutter#184182).
+  # Re-enable by uncommenting the workflow_run block.
+  workflow_dispatch: {}
+  # workflow_run:
+  #   workflows: ["Forui Goldens Generate"]
+  #   types: [completed]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  commit:
+    name: Commit Changes
+    runs-on: ubuntu-latest
+    if: >-
+      ${{ github.event.workflow_run.conclusion == 'success'
+      && github.event.workflow_run.head_repository.full_name == github.repository }}
+    steps:
+      # Download patches from both OS
+      - id: download-patch-macos
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: golden-changes-macos-latest
+          path: ./
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ github.event.workflow_run.id }}
+
+      - id: download-patch-windows
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: golden-changes-windows-latest
+          path: ./
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ github.event.workflow_run.id }}
+
+      - id: check-changes
+        run: |
+          changes=false
+          if [ -f "changes-macos-latest.patch" ] && [ -s "changes-macos-latest.patch" ]; then
+            mv changes-macos-latest.patch ${{ runner.temp }}/changes-macos.patch
+            changes=true
+          fi
+          if [ -f "changes-windows-latest.patch" ] && [ -s "changes-windows-latest.patch" ]; then
+            mv changes-windows-latest.patch ${{ runner.temp }}/changes-windows.patch
+            changes=true
+          fi
+          echo "changes=$changes" >> $GITHUB_OUTPUT
+
+      - if: steps.check-changes.outputs.changes == 'true'
+        uses: actions/create-github-app-token@v3
+        id: generate-token
+        with:
+          app-id: ${{ secrets.AUTO_MAID_APP_ID }}
+          private-key: ${{ secrets.AUTO_MAID_PRIVATE_KEY }}
+
+      - if: steps.check-changes.outputs.changes == 'true'
+        uses: actions/checkout@v7
+        with:
+          token: ${{ steps.generate-token.outputs.token }}
+          ref: ${{ github.event.workflow_run.head_branch }}
+
+      - if: steps.check-changes.outputs.changes == 'true'
+        run: |
+          if [ -f "${{ runner.temp }}/changes-macos.patch" ]; then
+            mv ${{ runner.temp }}/changes-macos.patch .
+            git apply changes-macos.patch
+            rm changes-macos.patch
+          fi
+          if [ -f "${{ runner.temp }}/changes-windows.patch" ]; then
+            mv ${{ runner.temp }}/changes-windows.patch .
+            git apply changes-windows.patch
+            rm changes-windows.patch
+          fi
+
+      - if: steps.check-changes.outputs.changes == 'true'
+        uses: EndBug/add-and-commit@v11
+        with:
+          pull: '--rebase --autostash'
+          message: 'Update goldens'
+          add: '.'

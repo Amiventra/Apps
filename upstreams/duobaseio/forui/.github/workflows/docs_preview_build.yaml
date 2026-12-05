@@ -1,0 +1,70 @@
+name: Docs Preview Build
+on:
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'docs_preview_build.yaml'
+      - 'docs_preview_deploy.yaml'
+      - 'docs/**'
+      - 'docs_snippets/**'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Docs & Snippets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2.23.0
+
+      # Build docs_snippets
+      - working-directory: forui
+        run: |
+          flutter pub get
+          dart run build_runner build
+      - working-directory: ./docs_snippets
+        run: |
+          flutter pub get
+          dart run build_runner build
+          flutter build web
+      - uses: actions/upload-artifact@v7
+        with:
+          name: docs-snippets-build
+          path: ./docs_snippets/build/web
+          retention-days: 1
+
+      # Generate JSON snippets for docs
+      - name: Generate snippets
+        working-directory: ./docs_snippets
+        run: dart run tool/snippet_generator/main.dart
+
+      - id: snippets-slug
+        run: |
+          SHA="${{ github.event.pull_request.head.sha }}"
+          echo "slug=pr-${{ github.event.pull_request.number }}-${SHA:0:7}" >> $GITHUB_OUTPUT
+
+      # Build docs
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12
+      - working-directory: ./docs
+        run: pnpm install
+      - working-directory: ./docs
+        run: pnpm exec opennextjs-cloudflare build
+        env:
+          # We don't use the CLOUDFLARE_SNIPPETS_PROJECT_NAME environment variable since it requires us to set the
+          # environment for this workflow, unintentionally leaking environment secrets.
+          NEXT_PUBLIC_SNIPPETS_URL: https://${{ steps.snippets-slug.outputs.slug }}.forui-docs-snippets-dev.pages.dev
+      - name: Archive docs build
+        working-directory: ./docs
+        run: tar -cf docs-build.tar .open-next
+      - uses: actions/upload-artifact@v7
+        with:
+          name: docs-build
+          path: ./docs/docs-build.tar
+          retention-days: 1

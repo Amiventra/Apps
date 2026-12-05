@@ -1,0 +1,149 @@
+import 'package:flutter/foundation.dart';
+
+import 'package:forui/forui.dart';
+
+part 'line_calendar_controller.control.dart';
+
+class _ProxyController implements FDateSelectionController<DateTime?> {
+  final FDateSelectionController<DateTime?> _controller;
+  ValueChanged<DateTime?> _onChange;
+  DateTime? _unsynced;
+
+  new(this._unsynced, this._onChange) : _controller = .single(initial: _unsynced, toggleable: false);
+
+  void update(DateTime? newValue, ValueChanged<DateTime?> onChange) {
+    _onChange = onChange;
+
+    if (_controller.value != newValue) {
+      _unsynced = newValue;
+      _controller.value = newValue;
+    } else if (_unsynced != newValue) {
+      _unsynced = newValue;
+      notifyListeners();
+    }
+  }
+
+  @override
+  bool contains(DateTime date) => _controller.contains(date);
+
+  @override
+  void select(DateTime date) {
+    if (_controller.value != date) {
+      _unsynced = date;
+      _onChange(date);
+    }
+  }
+
+  @override
+  DateTime? get value => _controller.value;
+
+  @override
+  set value(DateTime? value) {
+    if (_controller.value != value) {
+      _unsynced = value;
+      _onChange(value);
+    }
+  }
+
+  @override
+  void addListener(VoidCallback listener) => _controller.addListener(listener);
+
+  @override
+  void dispose() => _controller.dispose();
+
+  @override
+  bool get hasListeners => _controller.hasListeners;
+
+  @override
+  void notifyListeners() => _controller.notifyListeners();
+
+  @override
+  void removeListener(VoidCallback listener) => _controller.removeListener(listener);
+}
+
+/// A [FLineCalendarControl] defines how a [FLineCalendar] is controlled.
+///
+/// {@macro forui.foundation.doc_templates.control}
+sealed class FLineCalendarControl with Diagnosticable, _$FLineCalendarControlMixin {
+  /// Creates a [FLineCalendarControl].
+  const factory managed({
+    FDateSelectionController<DateTime?>? controller,
+    DateTime? initial,
+    bool? toggleable,
+    ValueChanged<DateTime?>? onChange,
+  }) = FLineCalendarManagedControl;
+
+  /// Creates lifted state control.
+  ///
+  /// The [date] parameter contains the current selected date.
+  /// The [onChange] callback is invoked when the user selects a date.
+  const factory lifted({required DateTime? date, required ValueChanged<DateTime?> onChange}) = _Lifted;
+
+  const new _();
+
+  (FDateSelectionController<DateTime?>, bool) _update(
+    FLineCalendarControl old,
+    FDateSelectionController<DateTime?> controller,
+    VoidCallback callback,
+  );
+}
+
+/// A [FLineCalendarManagedControl] enables widgets to manage their own controller internally while exposing parameters
+/// for common configurations.
+///
+/// {@macro forui.foundation.doc_templates.managed}
+class FLineCalendarManagedControl extends FLineCalendarControl with Diagnosticable, _$FLineCalendarManagedControlMixin {
+  /// The controller.
+  @override
+  final FDateSelectionController<DateTime?>? controller;
+
+  /// The initial date. Defaults to null.
+  ///
+  /// ## Contract
+  /// Throws [AssertionError] if [initial] and [controller] are both provided.
+  @override
+  final DateTime? initial;
+
+  /// Whether the selection is toggleable. Defaults to false.
+  ///
+  /// ## Contract
+  /// Throws [AssertionError] if [toggleable] and [controller] are both provided.
+  @override
+  final bool? toggleable;
+
+  /// Called when the selected date changes.
+  @override
+  final ValueChanged<DateTime?>? onChange;
+
+  /// Creates a [FLineCalendarControl].
+  const new({this.controller, this.initial, this.toggleable, this.onChange})
+    : assert(
+        controller == null || initial == null,
+        'Cannot provide both controller and initial date. Pass initial date to the controller instead.',
+      ),
+      assert(
+        controller == null || toggleable == null,
+        'Cannot provide both controller and toggleable. Pass toggleable to the controller instead.',
+      ),
+      super._();
+
+  @override
+  FDateSelectionController<DateTime?> createController() =>
+      controller ?? .single(initial: initial, toggleable: toggleable ?? false);
+}
+
+class _Lifted extends FLineCalendarControl with _$_LiftedMixin {
+  @override
+  final DateTime? date;
+  @override
+  final ValueChanged<DateTime?> onChange;
+
+  const new({required this.date, required this.onChange}) : super._();
+
+  @override
+  FDateSelectionController<DateTime?> createController() => _ProxyController(date, onChange);
+
+  @override
+  void _updateController(FDateSelectionController<DateTime?> controller) =>
+      (controller as _ProxyController).update(date, onChange);
+}

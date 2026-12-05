@@ -1,0 +1,35 @@
+name: Forui Internal Gen Build
+
+on:
+  workflow_dispatch: {}
+  push:
+    paths:
+      - .github/workflows/forui_internal_gen_build.yaml
+      - forui/**
+  pull_request:
+    paths:
+      - forui/**
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Build & test
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: forui_internal_gen
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        flutter-version: [ 3.x ]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2.23.0
+        with:
+          flutter-version: ${{ matrix.flutter-version }}
+      - run: dart pub get
+      - run: dart run build_runner build
+      - run: dart analyze
+      - run: dart test
