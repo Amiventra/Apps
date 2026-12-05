@@ -187,10 +187,11 @@
       "commit": "9c1f2ad5a26b931af9aefd0b8c1c6898599faace",
       "tree": "4d1cdd5018b5eb6cbf827200895f050a13c3a818",
       "path": "upstreams/fastlane/fastlane",
-      "mode": "snapshot",
+      "mode": "submodule",
       "license": "MIT",
       "group": "release",
-      "description": "Apple and Android signing, metadata and distribution automation"
+      "description": "Apple and Android signing, metadata and distribution automation",
+      "inclusionNote": "GitHub push protection declined the source snapshot. The original commit remains pinned upstream."
     },
     {
       "repo": "mjmirza/app-store-compliance",
