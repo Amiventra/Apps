@@ -1,0 +1,112 @@
+import SwiftUI
+import IdentifiedCollections
+import SwiftUINavigation
+import PowerSync
+
+struct ListView: View {
+    @Environment(SystemManager.self) private var system
+
+    @State private var lists: IdentifiedArrayOf<ListContent> = []
+    @State private var error: Error?
+    @State private var newList: NewListContent?
+    @State private var editing: Bool = false
+
+    var body: some View {
+        let status = system.db.currentStatus.observable
+
+        if status.hasSynced != true {
+            VStack {
+                if status.hasSynced != nil {
+                    Text("Busy with initial sync...")
+                    if let progress = status.downloadProgress {
+                        ProgressView(value: progress.fraction)
+                        
+                        if progress.downloadedOperations == progress.totalOperations {
+                            Text("Applying server-side changes...")
+                        } else {
+                            Text("Downloaded \(progress.downloadedOperations) out of \(progress.totalOperations)")
+                        }
+                    }
+                } else {
+                    ProgressView()
+                        .progressViewStyle(CircularProgressViewStyle())
+                }
+            }
+        }
+
+        List {
+            if let error {
+                ErrorText(error)
+            }
+
+            IfLet($newList) { $newList in
+                AddListView(newList: $newList) { result in
+                    withAnimation {
+                        self.newList = nil
+                    }
+                }
+            }
+
+            ForEach(lists) { list in
+                NavigationLink(destination: TodosScreen(
+                    listId: list.id
+                )) {
+                    ListRow(list: list)
+                }
+            }
+            .onDelete { indexSet in
+                Task {
+                    await $error.catching {
+                        let listsToDelete = indexSet.map { lists[$0] }
+                        try await system.deleteList(id: listsToDelete[0].id)
+                    }
+                }
+            }
+        }
+        .animation(.default, value: lists)
+        .refreshable {
+            await $error.catching {
+                try await system.refreshFromRemote()
+            }
+        }
+        .navigationTitle("Lists")
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                if (newList == nil) {
+                    Button {
+                        withAnimation {
+                            newList = .init(
+                                name: "",
+                                ownerId: "",
+                                createdAt: ""
+                            )
+                        }
+                    } label: {
+                        Label("Add", systemImage: "plus")
+                    }
+                } else {
+                    Button("Cancel", role: .cancel) {
+                        withAnimation {
+                            newList = nil
+                        }
+                    }
+                }
+            }
+        }
+        .task {
+            await system.watchLists { ls in
+                withAnimation {
+                    self.lists = IdentifiedArrayOf(uniqueElements: ls)
+                }
+            }
+        }
+    }
+
+}
+
+#Preview {
+    NavigationStack {
+        ListView()
+            .environment(SystemManager())
+    }
+}
