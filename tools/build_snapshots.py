@@ -191,6 +191,8 @@ def replace_index(index, shadow, original):
         handle = lock.open("xb")
     except FileExistsError as exc:
         raise ImportFailure("Git index is locked by another operation") from exc
+    owned = os.fstat(handle.fileno())
+    published = False
     try:
         with handle:
             if index.read_bytes() != original:
@@ -200,8 +202,17 @@ def replace_index(index, shadow, original):
             handle.flush()
             os.fsync(handle.fileno())
         os.replace(lock, index)
+        published = True
     finally:
-        lock.unlink(missing_ok=True)
+        # A subsequent writer can create a new lock immediately after the rename.
+        # Never unlink that new lock. On failure, only clean up our own inode.
+        if not published:
+            try:
+                current = lock.lstat()
+                if (current.st_dev, current.st_ino) == (owned.st_dev, owned.st_ino):
+                    lock.unlink()
+            except FileNotFoundError:
+                pass
 
 
 def process_group(repo, rows, local_root, commit, gitdir):
