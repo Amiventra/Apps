@@ -1,0 +1,139 @@
+import { BucketDataEvaluator, BucketDataSource, HydrationInput } from '../../BucketSource.js';
+import { idFromData } from '../../cast.js';
+import { ColumnDefinition } from '../../ExpressionType.js';
+import { SourceTableRef } from '../../SourceTableRef.js';
+import { TablePattern } from '../../TablePattern.js';
+import { EvaluateRowOptions, SourceSchema, UnscopedEvaluatedRow, UnscopedEvaluationResult } from '../../types.js';
+import { isValidParameterValue, JSONBucketNameSerialize } from '../../utils.js';
+import { ScalarExpressionEngine } from '../engine/scalar_expression_engine.js';
+import { ExpressionToSqlite } from '../expression_to_sql.js';
+import * as plan from '../plan.js';
+import { SyncPlanSchemaAnalyzer } from '../schema_inference.js';
+import { StreamEvaluationContext } from './index.js';
+import { PendingRowProjection } from './row_projection.js';
+
+export class PreparedStreamBucketDataSource implements BucketDataSource {
+  private readonly sourceTables = new Set<TablePattern>();
+  private readonly pendingSources: PendingStreamDataSource[] = [];
+  readonly defaultSchema: string;
+
+  constructor(
+    readonly source: plan.StreamBucketDataSource,
+    context: StreamEvaluationContext
+  ) {
+    this.defaultSchema = context.defaultSchema;
+
+    for (const data of source.sources) {
+      const pending = new PendingStreamDataSource(data, context.defaultSchema);
+
+      this.pendingSources.push(pending);
+      this.sourceTables.add(pending.tablePattern);
+    }
+  }
+
+  get uniqueName(): string {
+    return this.source.uniqueName;
+  }
+
+  get bucketParameters(): string[] {
+    // We can pick an arbitrary evaluator within the source, since they're all guaranteed to have the same parameters.
+    const evaluator = this.source.sources[0];
+
+    // It doesn't matter what we return here because it's for debugging purposes only.
+    return evaluator.parameters.map((p) => ExpressionToSqlite.toSqlite(p.expr));
+  }
+
+  getSourceTables(): Set<TablePattern> {
+    return this.sourceTables;
+  }
+
+  tableSyncsData(table: SourceTableRef): boolean {
+    for (const source of this.sourceTables) {
+      if (source.matches(table)) return true;
+    }
+
+    return false;
+  }
+
+  createEvaluator(context: HydrationInput): BucketDataEvaluator {
+    const sources = this.pendingSources.map((s) => ({
+      pattern: s.tablePattern,
+      evaluate: s.instantiate(context.scalarExpressions)
+    }));
+
+    return {
+      evaluateRow(options: EvaluateRowOptions): UnscopedEvaluationResult[] {
+        const results: UnscopedEvaluationResult[] = [];
+        for (const { pattern, evaluate } of sources) {
+          if (pattern.matches(options.sourceTable)) {
+            evaluate(options, results);
+          }
+        }
+
+        return results;
+      }
+    };
+  }
+
+  resolveResultSets(schema: SourceSchema, tables: Record<string, Record<string, ColumnDefinition>>): void {
+    const analyzer = new SyncPlanSchemaAnalyzer(this.defaultSchema, schema);
+    for (const source of this.source.sources) {
+      analyzer.resolveResultSets(source, tables);
+    }
+  }
+
+  debugWriteOutputTables(result: Record<string, { query: string }[]>): void {
+    for (const source of this.pendingSources) {
+      const table = source.fixedOutputTableName;
+      if (table != null) {
+        const queries = (result[table] ??= []);
+        queries.push({ query: source.debugSql });
+      }
+    }
+  }
+}
+
+class PendingStreamDataSource {
+  readonly tablePattern: TablePattern;
+  private readonly projection: PendingRowProjection;
+  readonly fixedOutputTableName?: string;
+
+  constructor(evaluator: plan.StreamDataSource, defaultSchema: string) {
+    this.projection = new PendingRowProjection(evaluator, defaultSchema);
+    this.fixedOutputTableName = evaluator.outputTableName;
+    this.tablePattern = this.projection.tablePattern;
+  }
+
+  get debugSql(): string {
+    return this.projection.debugSql;
+  }
+
+  instantiate(engine: ScalarExpressionEngine) {
+    const evaluate = this.projection.instantiate(engine);
+
+    return (options: EvaluateRowOptions, results: UnscopedEvaluationResult[]) => {
+      try {
+        row: for (const projected of evaluate(options)) {
+          const id = idFromData(projected.data);
+          const partitionValues = projected.partitionValues;
+          for (const bucketParameter of partitionValues) {
+            if (!isValidParameterValue(bucketParameter)) {
+              continue row;
+            }
+          }
+
+          results.push({
+            id,
+            data: projected.data,
+            table: this.fixedOutputTableName ?? options.sourceTable.name,
+            serializedBucketParameters: JSONBucketNameSerialize.stringify(partitionValues)
+          } satisfies UnscopedEvaluatedRow);
+        }
+
+        return results;
+      } catch (e) {
+        return results.push({ error: e.message });
+      }
+    };
+  }
+}

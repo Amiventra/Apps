@@ -1,0 +1,13 @@
+{
+  "extends": "../../../tsconfig.tests.json",
+  "compilerOptions": {
+    "paths": {},
+    "rootDir": "src"
+  },
+  "include": ["src"],
+  "references": [
+    {
+      "path": "../"
+    }
+  ]
+}

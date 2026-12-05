@@ -1,0 +1,29 @@
+{
+  "extends": "../../../tsconfig.tests.json",
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["../../../packages/service-core/src/*"],
+      "@module/*": ["../src/*"],
+      "@core-tests/*": ["../../../packages/service-core/test/src/*"]
+    },
+    "rootDir": ".."
+  },
+  "include": ["src", "../benchmarks"],
+  "references": [
+    {
+      "path": "../"
+    },
+    {
+      "path": "../../../packages/rust-types"
+    },
+    {
+      "path": "../../../packages/service-core-tests"
+    },
+    {
+      "path": "../../module-mongodb-storage"
+    },
+    {
+      "path": "../../module-postgres-storage"
+    }
+  ]
+}

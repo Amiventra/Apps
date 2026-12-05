@@ -1,0 +1,33 @@
+.idea
+.vscode
+.DS_Store
+.swc
+
+node_modules
+.pnpm-store
+dist
+
+.env
+**/*.tsbuildinfo
+**/lib
+*/public
+**/coverage
+**/benchmark-artifacts
+
+npm-error.log
+.pnpm-debug.log
+.local-dev
+.probes
+powersync.yaml
+sync-config.yaml
+
+
+packages/*/manifest.json
+
+.clinic
+
+# Local implementation plans
+/plans/
+
+# Rust build directory
+/target/

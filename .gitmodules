@@ -1,9 +1,6 @@
 [submodule "supabase/cli"]
 	path = upstreams/supabase/cli
 	url = https://github.com/supabase/cli.git
-[submodule "powersync-ja/powersync-service"]
-	path = upstreams/powersync-ja/powersync-service
-	url = https://github.com/powersync-ja/powersync-service.git
 [submodule "duobaseio/forui"]
 	path = upstreams/duobaseio/forui
 	url = https://github.com/duobaseio/forui.git

@@ -1,0 +1,27 @@
+{
+  "extends": "../../../tsconfig.tests.json",
+  "compilerOptions": {
+    "rootDir": "..",
+    "paths": {
+      "@/*": ["../../../packages/service-core/src/*"],
+      "@module/*": ["../src/*"],
+      "@core-tests/*": ["../../../packages/service-core/test/src/*"],
+      "@testing-convex/*": ["../convex/*"]
+    }
+  },
+  "include": ["src", "../convex/**/*.ts"],
+  "references": [
+    {
+      "path": "../"
+    },
+    {
+      "path": "../../../packages/service-core-tests"
+    },
+    {
+      "path": "../../module-mongodb-storage"
+    },
+    {
+      "path": "../../module-postgres-storage"
+    }
+  ]
+}

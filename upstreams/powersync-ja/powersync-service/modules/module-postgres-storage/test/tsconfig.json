@@ -1,0 +1,16 @@
+{
+  "extends": "../../../tsconfig.tests.json",
+  "compilerOptions": {
+    "lib": ["es2024", "esnext.disposable"],
+    "rootDir": "src"
+  },
+  "include": ["src"],
+  "references": [
+    {
+      "path": "../"
+    },
+    {
+      "path": "../../../packages/service-core-tests"
+    }
+  ]
+}

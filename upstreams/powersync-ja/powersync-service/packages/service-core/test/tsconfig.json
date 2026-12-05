@@ -1,0 +1,19 @@
+{
+  "extends": "../../../tsconfig.tests.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "paths": {
+      "@/*": ["../src/*"]
+    },
+    "rootDir": "src"
+  },
+  "include": ["src"],
+  "references": [
+    {
+      "path": "../"
+    },
+    {
+      "path": "../../service-core-tests"
+    }
+  ]
+}

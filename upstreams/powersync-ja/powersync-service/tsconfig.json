@@ -1,0 +1,131 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./packages/jpgwire"
+    },
+    {
+      "path": "./packages/jsonbig"
+    },
+    {
+      "path": "./packages/rsocket-router"
+    },
+    {
+      "path": "./packages/rust-types"
+    },
+    {
+      "path": "./packages/service-core"
+    },
+    {
+      "path": "./packages/service-core-benchmarks"
+    },
+    {
+      "path": "./packages/service-client"
+    },
+    {
+      "path": "./packages/service-core-tests"
+    },
+    {
+      "path": "./packages/service-errors"
+    },
+    {
+      "path": "./packages/sync-rules"
+    },
+    {
+      "path": "./modules/module-core"
+    },
+    {
+      "path": "./modules/module-postgres"
+    },
+    {
+      "path": "./modules/module-postgres-storage"
+    },
+    {
+      "path": "./modules/module-mssql"
+    },
+    {
+      "path": "./modules/module-mysql"
+    },
+    {
+      "path": "./modules/module-convex"
+    },
+    {
+      "path": "./modules/module-mongodb"
+    },
+    {
+      "path": "./modules/module-mongodb/tsconfig.scripts.json"
+    },
+    {
+      "path": "./modules/module-mongodb-storage"
+    },
+    {
+      "path": "./libs/lib-services"
+    },
+    {
+      "path": "./libs/lib-mongodb"
+    },
+    {
+      "path": "./libs/lib-postgres"
+    },
+    {
+      "path": "./packages/types"
+    },
+    {
+      "path": "./packages/schema"
+    },
+    {
+      "path": "./service"
+    },
+    {
+      "path": "./test-client"
+    },
+    {
+      "path": "./packages/jpgwire/test"
+    },
+    {
+      "path": "./packages/rsocket-router/test"
+    },
+    {
+      "path": "./packages/service-core/test"
+    },
+    {
+      "path": "./packages/service-errors/test"
+    },
+    {
+      "path": "./packages/sync-rules/test"
+    },
+    {
+      "path": "./modules/module-core/test"
+    },
+    {
+      "path": "./modules/module-postgres/test"
+    },
+    {
+      "path": "./modules/module-postgres-storage/test"
+    },
+    {
+      "path": "./modules/module-mssql/test"
+    },
+    {
+      "path": "./modules/module-mysql/test"
+    },
+    {
+      "path": "./modules/module-convex/test"
+    },
+    {
+      "path": "./modules/module-mongodb/test"
+    },
+    {
+      "path": "./modules/module-mongodb-storage/test"
+    },
+    {
+      "path": "./libs/lib-services/test"
+    },
+    {
+      "path": "./libs/lib-mongodb/test"
+    },
+    {
+      "path": "./libs/lib-postgres/test"
+    }
+  ]
+}

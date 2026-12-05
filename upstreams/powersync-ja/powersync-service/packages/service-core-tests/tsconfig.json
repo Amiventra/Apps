@@ -1,0 +1,22 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": ["src"],
+  "references": [
+    {
+      "path": "../jsonbig"
+    },
+    {
+      "path": "../sync-rules"
+    },
+    {
+      "path": "../service-core"
+    },
+    {
+      "path": "../../libs/lib-services"
+    }
+  ]
+}

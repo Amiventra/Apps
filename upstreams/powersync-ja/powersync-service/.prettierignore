@@ -1,0 +1,14 @@
+**/.git
+**/node_modules
+dist
+lib
+pnpm-lock.yaml
+# Prettier currently fails on most of our sql files, so we primarily use it for inline sql templates for now.
+# We can consider enabling this again if we can fix the parsing/config issues.
+**/*.sql
+# Generated files
+packages/schema/json-schema
+packages/sync-rules/schema
+modules/module-convex/convex/_generated
+# TODO: Remove? Prevents prettier from reformatting the pgwire files
+packages/jpgwire/src/pgwire/

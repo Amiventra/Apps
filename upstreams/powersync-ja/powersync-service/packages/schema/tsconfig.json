@@ -1,0 +1,34 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "rootDir": "src"
+  },
+  "include": ["src"],
+  "references": [
+    {
+      "path": "../types"
+    },
+    {
+      "path": "../../modules/module-postgres"
+    },
+    {
+      "path": "../../modules/module-postgres-storage"
+    },
+    {
+      "path": "../../modules/module-mongodb"
+    },
+    {
+      "path": "../../modules/module-mongodb-storage"
+    },
+    {
+      "path": "../../modules/module-mysql"
+    },
+    {
+      "path": "../../modules/module-convex"
+    },
+    {
+      "path": "../../modules/module-mssql"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+import { mongo } from '@powersync/lib-service-mongodb';
+import { storage } from '@powersync/service-core';
+import {
+  BucketDefinitionId,
+  EvaluatedParameters,
+  EvaluatedRow,
+  ParameterIndexId,
+  RustParameter,
+  RustRow
+} from '@powersync/service-sync-rules';
+import * as bson from 'bson';
+
+export interface SourceRecordLookupEntry {
+  sourceTableId: bson.ObjectId;
+  replicaId: storage.ReplicaId;
+}
+
+export interface SourceRecordBucketState {
+  definitionId: BucketDefinitionId | null;
+  bucket: string;
+  table: string;
+  id: string;
+}
+
+export interface SourceRecordLookupState {
+  indexId: ParameterIndexId | null;
+  lookup: bson.Binary;
+}
+
+export interface LoadedSourceRecord {
+  sourceTableId: bson.ObjectId;
+  replicaId: storage.ReplicaId;
+  data: bson.Binary | null;
+  buckets: SourceRecordBucketState[];
+  lookups: SourceRecordLookupState[];
+  cacheKey: string;
+}
+
+export interface SourceRecordStore {
+  mapEvaluatedBuckets(evaluated: readonly (EvaluatedRow | RustRow)[]): SourceRecordBucketState[];
+  mapParameterLookups(paramEvaluated: readonly (EvaluatedParameters | RustParameter)[]): SourceRecordLookupState[];
+  loadSizes(session: mongo.ClientSession, entries: SourceRecordLookupEntry[]): Promise<Map<string, number>>;
+  loadDocuments(
+    session: mongo.ClientSession,
+    entries: SourceRecordLookupEntry[],
+    idsOnly: boolean
+  ): Promise<Map<string, LoadedSourceRecord>>;
+  loadTruncateBatch(
+    session: mongo.ClientSession,
+    sourceTableId: bson.ObjectId,
+    limit: number
+  ): Promise<LoadedSourceRecord[]>;
+}
