@@ -1,6 +1,3 @@
-[submodule "android/skills"]
-	path = upstreams/android/skills
-	url = https://github.com/android/skills.git
 [submodule "twostraws/SwiftUI-Agent-Skill"]
 	path = upstreams/twostraws/SwiftUI-Agent-Skill
 	url = https://github.com/twostraws/SwiftUI-Agent-Skill.git
