@@ -43,6 +43,14 @@ class PackageTests(unittest.TestCase):
         self.assertIn("supabase", signals["backends"])
         self.assertEqual(before, {p: p.read_bytes() for p in project.rglob("*") if p.is_file()})
 
+    def test_release_guide_has_conditional_deletion_gate(self):
+        guide = (self.installed / "references/release.md").read_text()
+        for marker in ("Account deletion acceptance gate", "signed test build", "Backend completion",
+                       "Sessions and identity providers", "Offline and retry behavior",
+                       "Google Play external route", "Deferred or rejected request"):
+            self.assertIn(marker, guide)
+        self.assertIn("account deletion acceptance gate", (self.installed / "SKILL.md").read_text())
+
     def test_delete_guide_and_route_is_rejected(self):
         for name in sorted(REQUIRED_GUIDES):
             guide = self.installed / "references" / name

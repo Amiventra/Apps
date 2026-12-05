@@ -36,6 +36,23 @@ Sentry SDKs can report crashes and instrument selected operations. Select a feat
 4. Inspect the current fastlane lanes and their destinations before invoking them. Use fastlane for repeatable signing workflows, screenshots and distribution. Its precheck action reviews Apple listing metadata. Store credentials in the project's secret provider, exclude them from logs and take distribution actions within the user's requested scope.
 5. For a release decision, record the tested build, hardware, distribution channel, scenarios, results, exclusions, outstanding blockers and rollback owner or action. Mark simulated, physical, packaged and store-delivered evidence accurately. If hardware or signing is unavailable, deliver the checks that ran and identify the specific remaining verification.
 
+## Account deletion acceptance gate
+
+Apply this gate if the app supports account creation. Record applicability for each store and consult the current rules before submission. Apple's App Store requires users to be able to initiate account deletion inside applicable apps; Google Play requires both an in-app path and a discoverable external web resource entered in Play Console. A temporary account suspension or uninstall alone is not account deletion. Review [Apple account management](https://developer.apple.com/design/human-interface-guidelines/managing-accounts), [Apple token revocation](https://developer.apple.com/documentation/technotes/tn3194-handling-account-deletions-and-revoking-tokens-for-sign-in-with-apple), and [Google Play User Data policy](https://support.google.com/googleplay/android-developer/answer/10144311).
+
+Use a signed test build with a staging backend and synthetic identity; never delete a real user for a release test. Map owned records, files, third-party identity credentials, active sessions, subscriptions, analytics and queued writes to the documented deletion and retention policy. Distinguish deletion requests, confirmed deletion and any legally required or disclosed retention; record expected deadlines and how completion is communicated.
+
+| Scenario | Required evidence |
+|---|---|
+| In-app discovery and confirmation | A test user can find the deletion path in account settings, understand the consequences, authenticate if necessary, cancel or confirm, and receive an accurate outcome. |
+| Backend completion | A privileged, scoped staging observation verifies the account and associated data are removed or handled under documented retention rules. The request is idempotent, and another user's records remain intact. |
+| Sessions and identity providers | Previously issued sessions, device credentials and applicable third-party tokens are invalidated; a second device cannot continue authorized operations. Revoke Sign in with Apple tokens where applicable. |
+| Offline and retry behavior | Prepare a queued mutation on a second device before requesting deletion. Restore connectivity, replay it, and verify a deleted identity cannot recreate data or reauthorize itself. Local cached data and queued work follow the deletion policy. |
+| Google Play external route | Open the exact Play Console web resource without the app installed. The resource identifies the app or developer and lets the user request deletion without reinstalling the app. Verify the submitted URL and Data safety declaration. |
+| Deferred or rejected request | Test interruption and retry. Show a pending state until authoritative completion, explain retained data and relevant timelines, and provide the documented recovery or contact path. |
+
+Record the signed build, device, OS, backend environment, synthetic account identifier (not credentials), request/result timestamps, independent evidence, retained data categories and policy basis, and the web-path result. A mocked delete endpoint or static scan cannot close this gate. Report each missing device, backend or web-path test as blocked rather than passed. No store submission is authorized by this checklist.
+
 ## Release record
 
 | Field | Value to capture |

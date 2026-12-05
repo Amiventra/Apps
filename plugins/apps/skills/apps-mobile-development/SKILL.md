@@ -36,6 +36,6 @@ Start with the requested user journey and deliver the smallest complete change t
 
 ## Demonstrate the result
 
-Run the repository's own formatter, type checks, targeted tests and build where available. Exercise the journey on the requested devices or simulators and check any durable backend outcome independently. For a store release, record the exact binary or store build, platform, environment, exclusions and rollback route. Track code, simulator, physical-device, store-delivered and production-service evidence separately. Make clear which claims the available evidence supports.
+Run the repository's own formatter, type checks, targeted tests and build where available. Exercise the journey on the requested devices or simulators and check any durable backend outcome independently. For a store release, record the exact binary or store build, platform, environment, exclusions and rollback route. For apps supporting account creation, apply the account deletion acceptance gate in the release guide, including backend evidence and the external Google Play deletion resource where applicable. Track code, simulator, physical-device, store-delivered and production-service evidence separately. Make clear which claims the available evidence supports.
 
 Report what changed, where it runs, what was tested, what failed, and the next blocked verification if any. Keep signing credentials, raw user content and production tokens out of examples, recordings and commits.
