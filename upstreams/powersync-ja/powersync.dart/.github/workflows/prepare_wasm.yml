@@ -1,0 +1,44 @@
+name: Build SQLite3 WASM
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  compile_sqlite3_wasm:
+    name: Compile sqlite3 wasm
+    runs-on: macos-latest
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/cache@v6.1.0
+        id: cache_build
+        with:
+          path: packages/sqlite3_wasm_build/dist/
+          key: wasm-${{ runner.os }}-${{ hashFiles('packages/sqlite3_wasm_build/build.sh') }}
+
+      - name: Setup Homebrew
+        if: steps.cache_build.outputs.cache-hit != 'true'
+        id: set-up-homebrew
+        uses: Homebrew/actions/setup-homebrew@main
+      - name: Install Dart SDK
+        if: steps.cache_build.outputs.cache-hit != 'true'
+        uses: dart-lang/setup-dart@v1
+      - name: Setup macOS build dependencies
+        if: steps.cache_build.outputs.cache-hit != 'true'
+        run: brew install llvm lld binaryen wasi-libc wasi-runtimes
+      - name: Compile sqlite3.wasm on macOS
+        if: steps.cache_build.outputs.cache-hit != 'true'
+        working-directory: packages/sqlite3_wasm_build
+        run: ./build.sh
+
+      - name: Upload built sqlite3 binaries
+        uses: actions/upload-artifact@v7
+        with:
+          name: sqlite3-wasm
+          path: packages/sqlite3_wasm_build/dist/
+          if-no-files-found: error
+          retention-days: 1

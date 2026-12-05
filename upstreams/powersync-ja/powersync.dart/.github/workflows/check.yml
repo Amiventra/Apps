@@ -1,0 +1,114 @@
+name: Check packages and demos
+
+concurrency:
+  group: packages-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+
+permissions: {}
+
+jobs:
+  zizmor:
+    permissions:
+      security-events: write # Needed to upload findings as code scanning results.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Run zizmor 🌈
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          persona: pedantic
+
+  setup:
+    if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)
+    uses: ./.github/workflows/prepare_wasm.yml
+
+  build:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)
+    needs: [setup]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare
+      - name: Vendor skills
+        run: dart run tool/vendor_skills.dart
+        working-directory: packages/powersync
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Check formatting
+        run:  dart format --set-exit-if-changed -o none .
+      - name: Prepare templates for analysis
+        # Copy templates to make dart analyze work in demos
+        run: |
+          find . -name "app_config_template.dart" -exec sh -c 'cp "$1" "$(dirname "$1")/app_config.dart"' _ {} \;
+          touch demos/supabase-trello/.env
+      - name: Lint
+        run: dart analyze --fatal-infos --fatal-warnings
+      - run: corepack enable
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+          cache-dependency-path: |
+            packages/diagnostics-integration/pnpm-lock.yaml
+            packages/js-assets/pnpm-lock.yaml
+      - name: Build DevTools extension
+        run: ./tool/build.sh
+        working-directory: packages/diagnostics-integration
+      - name: Publish dry-run
+        run: dart run melos publish --dry-run --yes
+
+      - working-directory: packages/js-assets
+        run: |
+          pnpm build
+          pnpm pack
+
+  pana:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)
+    needs: [setup]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare
+
+      - name: Install pana
+        run: dart pub global activate pana
+
+      - name: Check powersync package
+        run: dart pub global run pana --no-warning --exit-code-threshold 10
+        working-directory: packages/powersync
+
+  test:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)
+    needs: [setup]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare
+      - name: Test powersync package
+        working-directory: packages/powersync
+        run: dart test -p chrome,vm
+
+      - name: Enable SQLite3 Multiple Ciphers
+        run: dart tool/enable_encryption.dart sqlite3mc
+      - name: Encryption tests with sqlite3mc
+        working-directory: packages/powersync
+        run: dart test -p vm -P encryption
+
+      - name: Enable SQLCipher
+        run: dart tool/enable_encryption.dart sqlcipher
+      - name: Encryption tests with sqlcipher
+        working-directory: packages/powersync
+        run: dart test -p vm -P encryption

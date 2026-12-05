@@ -1,0 +1,34 @@
+{
+  "name": "@powersync/dart-wasm-bundles",
+  "version": "2.6.3",
+  "description": "Pre-compiled PowerSync Dart SDK assets.",
+  "type": "module",
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
+  "exports": {
+    "./worker.js": "./dist/powersync_db.worker.js",
+    "./sqlite3.wasm": "./dist/sqlite3.wasm",
+    "./sqlite3mc.wasm": "./dist/sqlite3mc.wasm"
+  },
+  "scripts": {
+    "copy:assets": "cp -r ../powersync/assets/* dist",
+    "build": "pnpm copy:assets"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "package.json"
+  ],
+  "keywords": [],
+  "author": "PowerSync",
+  "license": "Apache-2.0",
+  "repository": "https://github.com/powersync-ja/powersync.dart",
+  "homepage": "https://docs.powersync.com",
+  "bugs": {
+    "url": "https://github.com/powersync-ja/powersync.dart/issues"
+  },
+  "packageManager": "pnpm@12.5.1+sha512.e3f305bc784a2bc89f5ad3b6138889470fae8d2af5f36b61216ec91c2c3d64089775f9de38aac331044ea40f245cb0d5666392dfdf65824e1907ef6a2c62de5f"
+}

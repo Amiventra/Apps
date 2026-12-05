@@ -1,0 +1,118 @@
+name: Publish packages
+on:
+  push:
+    tags:
+      - "powersync-v[0-9]+.[0-9]+.[0-9]+*"
+      - "powersync_attachments_helper-v[0-9]+.[0-9]+.[0-9]+*"
+      - "powersync_flutter_libs-v[0-9]+.[0-9]+.[0-9]+*"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  setup:
+    uses: ./.github/workflows/prepare_wasm.yml
+
+  github_release:
+    runs-on: ubuntu-latest
+    if: "${{ startsWith(github.ref_name, 'powersync-') }}"
+    needs: [setup]
+    permissions:
+      contents: write # Needed to create a release
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare
+      - name: Create Draft Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          version="${tag#powersync-v}"
+          changes=$(awk "/## $version/{flag=1;next}/##/{flag=0}flag" packages/powersync/CHANGELOG.md)
+          body="Release $tag
+          $changes"
+          gh release create "$tag" --title "$tag" --notes "$body" --draft
+          gh release upload "$tag" packages/powersync/assets/*.wasm
+          gh release upload "$tag" packages/powersync/assets/powersync_db.worker.js
+          gh release edit "$tag" --draft=false
+
+  publish_powersync:
+    needs: [setup]
+    permissions:
+      id-token: write # Needed to create an OIDC token for pub.dev
+    if: "${{ startsWith(github.ref_name, 'powersync-') }}"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # Install Dart to install an OIDC token for publishing
+      - uses: dart-lang/setup-dart@v1
+      - name: Install Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: "3.x"
+          channel: "stable"
+      - run: dart pub get
+      - run: corepack enable
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          package-manager-cache: false
+      - run: tool/build.sh
+        name: Build and copy devtools extension
+        working-directory: packages/diagnostics-integration
+
+      - name: Vendor skills
+        run: dart run tool/vendor_skills.dart
+        working-directory: packages/powersync
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Publish to pub.dev
+        run: dart pub publish -f
+        working-directory: packages/powersync
+
+  publish_npm:
+    needs: [setup]
+    permissions:
+      id-token: write # Needed to create an OIDC token for npm
+    if: "${{ startsWith(github.ref_name, 'powersync-') }}"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare
+
+      - run: corepack enable
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          package-manager-cache: false
+      - run: pnpm build
+        working-directory: packages/js-assets
+      - run: pnpm publish --no-git-checks
+        working-directory: packages/js-assets
+
+  publish_powersync_flutter_libs:
+    permissions:
+      id-token: write # Needed to create an OIDC token for pub.dev
+    if: "${{ startsWith(github.ref_name, 'powersync_flutter_libs-') }}"
+    uses: dart-lang/setup-dart/.github/workflows/publish.yml@v1
+    with:
+      working-directory: packages/powersync_flutter_libs
+
+  publish_powersync_attachments_helper:
+    permissions:
+      id-token: write # Needed to create an OIDC token for pub.dev
+    if: "${{ startsWith(github.ref_name, 'powersync_attachments_helper-') }}"
+    uses: dart-lang/setup-dart/.github/workflows/publish.yml@v1
+    with:
+      working-directory: packages/powersync_attachments_helper

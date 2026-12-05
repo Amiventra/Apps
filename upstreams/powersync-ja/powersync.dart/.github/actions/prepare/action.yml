@@ -1,0 +1,27 @@
+name: Prepare
+description: Prepare CI environment
+
+runs:
+  using: composite
+  steps:
+    - name: Install Flutter
+      uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      with:
+        flutter-version: "3.x"
+        channel: "stable"
+    - name: Download sqlite3.wasm
+      uses: actions/download-artifact@v8
+      with:
+        name: sqlite3-wasm
+        path: packages/sqlite3_wasm_build/dist/
+    - name: Install dependencies
+      shell: sh
+      run: dart pub get
+    - name: Install dependencies
+      shell: sh
+      env:
+        IS_IN_POWERSYNC_CI: 1
+      run: dart run melos run prepare
+    - name: List assets
+      shell: sh
+      run: ls -al packages/powersync/assets/
