@@ -1,6 +1,3 @@
-[submodule "twostraws/SwiftUI-Agent-Skill"]
-	path = upstreams/twostraws/SwiftUI-Agent-Skill
-	url = https://github.com/twostraws/SwiftUI-Agent-Skill.git
 [submodule "widgetbook/widgetbook"]
 	path = upstreams/widgetbook/widgetbook
 	url = https://github.com/widgetbook/widgetbook.git
