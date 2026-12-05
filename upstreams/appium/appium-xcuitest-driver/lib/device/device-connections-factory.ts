@@ -1,0 +1,419 @@
+import type {Socket} from 'node:net';
+
+import type {AppiumLogger} from '@appium/types';
+import type {DevicePortForwarder} from 'appium-ios-remotexpc';
+import {util, timing, net} from 'appium/support.js';
+import {waitForCondition} from 'asyncbox';
+
+import {isEmpty} from '../utils/index.js';
+import type {RemoteXPCFacade} from './remote-xpc/index.js';
+
+const LOCALHOST = '127.0.0.1';
+const TERMINATION_SIGNALS: NodeJS.Signals[] = ['SIGINT', 'SIGTERM'];
+const terminationCallbacks = new Set<() => void>();
+const PORT_CLOSE_TIMEOUT = 15 * 1000; // 15 seconds
+const SPLITTER = ':';
+
+interface ConnectionMapping {
+  [key: string]: {
+    portForwarder?: PortForwarder;
+  };
+}
+
+/** Options for {@link DeviceConnectionsFactory.requestConnection}. */
+interface RequestConnectionOptions {
+  usePortForwarding?: boolean;
+  devicePort?: number | null;
+  remoteXPCFacade?: RemoteXPCFacade | null;
+}
+
+interface PortForwarder {
+  start(): Promise<void>;
+  stop(): Promise<void>;
+}
+
+/** Holds a slot in the shared SIGINT/SIGTERM dispatch; {@link dispose} unregisters the callback. */
+class TerminationSubscription {
+  private unsubscribe: (() => void) | null = null;
+
+  subscribe(onTerminate: () => void): void {
+    this.dispose();
+    this.unsubscribe = registerTerminationCallback(onTerminate);
+  }
+
+  dispose(): void {
+    if (this.unsubscribe) {
+      this.unsubscribe();
+      this.unsubscribe = null;
+    }
+  }
+}
+
+class RemotexpcPortForwarder implements PortForwarder {
+  private readonly termination = new TerminationSubscription();
+
+  constructor(
+    private readonly forwarder: DevicePortForwarder,
+    private readonly log: AppiumLogger,
+    private readonly localPort: number,
+    private readonly devicePort: number,
+  ) {}
+
+  async start(): Promise<void> {
+    this.forwarder.on('upstreamConnectError', this.onUpstreamConnectError);
+    this.forwarder.on('clientDisconnected', this.onClientDisconnected);
+    this.forwarder.on('upstreamDisconnected', this.onUpstreamDisconnected);
+    this.forwarder.on('clientConnected', this.onClientConnected);
+    this.forwarder.on('upstreamConnected', this.onUpstreamConnected);
+    try {
+      await this.forwarder.start();
+    } catch (e) {
+      this.cleanupForwarder();
+      throw e;
+    }
+
+    this.termination.subscribe(() => this._scheduleEmergencyStop());
+  }
+
+  async stop(): Promise<void> {
+    this.termination.dispose();
+    try {
+      await this.forwarder.stop();
+    } finally {
+      this.cleanupForwarder();
+    }
+  }
+
+  private cleanupForwarder(): void {
+    this.forwarder.off('upstreamConnectError', this.onUpstreamConnectError);
+    this.forwarder.off('clientDisconnected', this.onClientDisconnected);
+    this.forwarder.off('upstreamDisconnected', this.onUpstreamDisconnected);
+    this.forwarder.off('clientConnected', this.onClientConnected);
+    this.forwarder.off('upstreamConnected', this.onUpstreamConnected);
+  }
+
+  private adjustSocketOptions(socket: Socket): void {
+    socket.setTimeout(0);
+    socket.setNoDelay(true);
+    socket.setKeepAlive(true, 30_000);
+  }
+
+  private readonly onClientConnected = (socket: Socket) => {
+    this.log.debug(`RemoteXPC downstream socket connected (local ${this.localPort} -> device ${this.devicePort})`);
+    this.adjustSocketOptions(socket);
+  };
+
+  private readonly onUpstreamConnected = (socket: Socket) => {
+    this.log.debug(`RemoteXPC upstream socket connected (local ${this.localPort} -> device ${this.devicePort})`);
+    this.adjustSocketOptions(socket);
+  };
+
+  private readonly onUpstreamConnectError = (err: unknown) => {
+    const msg = err instanceof Error ? err.message : String(err);
+    this.log.warn(`RemoteXPC upstream connect error (local ${this.localPort} -> device ${this.devicePort}): ${msg}`);
+  };
+
+  private readonly onClientDisconnected = (_socket: Socket, err?: Error): void => {
+    if (err) {
+      this.log.warn(
+        `RemoteXPC downstream socket error (local ${this.localPort} -> device ${this.devicePort}): ${err.message}`,
+      );
+    } else {
+      this.log.debug(`RemoteXPC downstream socket disconnected (local ${this.localPort} -> device ${this.devicePort})`);
+    }
+  };
+
+  private readonly onUpstreamDisconnected = (_socket: Socket, err?: Error): void => {
+    if (err) {
+      this.log.warn(
+        `RemoteXPC upstream socket error (local ${this.localPort} -> device ${this.devicePort}): ${err.message}`,
+      );
+    } else {
+      this.log.debug(`RemoteXPC upstream socket disconnected (local ${this.localPort} -> device ${this.devicePort})`);
+    }
+  };
+
+  /** Best-effort stop when the process receives SIGINT/SIGTERM (errors are logged, not thrown). */
+  private _scheduleEmergencyStop(): void {
+    void (async () => {
+      try {
+        await this.forwarder.stop();
+      } catch (err: unknown) {
+        this.log.debug(err);
+      }
+    })();
+  }
+}
+
+/**
+ * Manages cached local device connections and optional TCP port forwarding to real iOS devices.
+ *
+ * Forwarding uses `appium-ios-remotexpc` (usbmux or tunnel).
+ */
+export class DeviceConnectionsFactory {
+  /** Shared across factory instances so parallel sessions coordinate the same local ports. */
+  private static _connectionsMapping: ConnectionMapping = {};
+
+  /**
+   * @param log - Logger for this factory
+   */
+  constructor(private readonly log: AppiumLogger) {}
+
+  /**
+   * Lists cache keys (`udid:localPort`) matching the given filters.
+   *
+   * @param udid - If set, only keys whose UDID prefix matches
+   * @param port - If set, only keys whose local port suffix matches
+   * @param strict - If true and both `udid` and `port` are set, only the exact `udid:port` key;
+   *   otherwise keys matching either filter are included
+   * @returns Matching connection keys (empty if both `udid` and `port` are omitted)
+   */
+  listConnections(udid: string | null = null, port: number | null = null, strict: boolean = false): string[] {
+    if (!udid && !port) {
+      return [];
+    }
+
+    // `this._connectionMapping` keys have format `udid:port`
+    // the `strict` argument enforces to match keys having both `udid` and `port`
+    // if they are defined
+    // while in non-strict mode keys having any of these are going to be matched
+    return Object.keys(DeviceConnectionsFactory._connectionsMapping).filter((key) =>
+      strict && udid && port
+        ? key === this._toKey(udid, port)
+        : (udid && key.startsWith(this._udidAsToken(udid))) || (port && key.endsWith(this._portAsToken(port))),
+    );
+  }
+
+  /**
+   * Registers a connection for the device, optionally starting local TCP forwarding to `devicePort`.
+   *
+   * When `usePortForwarding` is true, ensures the local port is free (may release stale forwarders)
+   * then starts forwarding. When false, only records an empty cache entry for the key.
+   *
+   * @param udid - Device UDID
+   * @param port - Local port on the host
+   * @param options - Forwarding options; `devicePort` is used when `usePortForwarding` is true
+   *   (the RemoteXPC facade is required in that case)
+   * @throws If `usePortForwarding` is true but `devicePort` is not an integer
+   * @throws If the local port is still in use after attempting cleanup
+   */
+  async requestConnection(
+    udid?: string | null,
+    port?: number | null,
+    options: RequestConnectionOptions = {},
+  ): Promise<void> {
+    if (!udid || !port) {
+      this._warnMissingRequestConnectionParams(udid, port);
+      return;
+    }
+
+    const {usePortForwarding, devicePort} = options;
+
+    this.log.info(
+      `Requesting connection for device ${udid} on local port ${port}` +
+        (devicePort ? `, device port ${devicePort}` : ''),
+    );
+    this.log.debug(`Cached connections count: ${Object.keys(DeviceConnectionsFactory._connectionsMapping).length}`);
+    const connectionsOnPort = this.listConnections(null, port);
+    if (!isEmpty(connectionsOnPort)) {
+      this.log.info(`Found cached connections on port #${port}: ${JSON.stringify(connectionsOnPort)}`);
+    }
+
+    if (usePortForwarding) {
+      await this._ensureForwardingPortIsFree(port, connectionsOnPort);
+    }
+
+    const currentKey = this._toKey(udid, port);
+    if (usePortForwarding) {
+      if (!Number.isInteger(devicePort)) {
+        throw new Error('devicePort is required when usePortForwarding is true');
+      }
+      if (!options.remoteXPCFacade) {
+        throw new Error('The RemoteXPC facade is required when usePortForwarding is true');
+      }
+      await this._startAndRegisterPortForwarder(currentKey, port, Number(devicePort), options.remoteXPCFacade);
+    } else {
+      DeviceConnectionsFactory._connectionsMapping[currentKey] = {};
+    }
+    this.log.info(`Successfully requested the connection for ${currentKey}`);
+  }
+
+  /**
+   * Removes matching entries from the cache and stops any associated port forwarders.
+   *
+   * @param udid - If set, only connections for this device; use with `port` for a single exact key
+   * @param port - If set, only connections on this local port
+   */
+  async releaseConnection(udid: string | null = null, port: number | null = null): Promise<void> {
+    if (!udid && !port) {
+      this.log.warn('Neither device UDID nor local port is set. ' + 'Did not know how to release the connection');
+      return;
+    }
+    this.log.info(`Releasing connections for ${udid || 'any'} device on ${port || 'any'} port number`);
+
+    const keys = this.listConnections(udid, port, true);
+    if (isEmpty(keys)) {
+      this.log.info('No cached connections have been found');
+      return;
+    }
+    this.log.info(`Found cached connections to release: ${JSON.stringify(keys)}`);
+    await this._releaseProxiedConnections(keys);
+    for (const key of keys) {
+      delete DeviceConnectionsFactory._connectionsMapping[key];
+    }
+    this.log.debug(`Cached connections count: ${Object.keys(DeviceConnectionsFactory._connectionsMapping).length}`);
+  }
+
+  private _warnMissingRequestConnectionParams(udid: string | null | undefined, port: number | null | undefined): void {
+    this.log.warn('Did not know how to request the connection:');
+    if (!udid) {
+      this.log.warn('- Device UDID is unset');
+    }
+    if (!port) {
+      this.log.warn('- The local port number is unset');
+    }
+  }
+
+  private async _ensureForwardingPortIsFree(port: number, connectionsOnPort: string[]): Promise<void> {
+    let isPortBusy = (await net.checkPortStatus(port, {host: LOCALHOST})) === 'open';
+    if (isPortBusy) {
+      this.log.warn(`Port #${port} is busy. Did you quit the previous driver session(s) properly?`);
+      if (!isEmpty(connectionsOnPort)) {
+        this.log.info('Trying to release the port');
+        for (const key of await this._releaseProxiedConnections(connectionsOnPort)) {
+          delete DeviceConnectionsFactory._connectionsMapping[key];
+        }
+        const timer = new timing.Timer().start();
+        try {
+          await waitForCondition(
+            async () => {
+              try {
+                if ((await net.checkPortStatus(port, {host: LOCALHOST})) !== 'open') {
+                  this.log.info(
+                    `Port #${port} has been successfully released after ` +
+                      `${timer.getDuration().asMilliSeconds.toFixed(0)}ms`,
+                  );
+                  isPortBusy = false;
+                  return true;
+                }
+              } catch {}
+              return false;
+            },
+            {
+              waitMs: PORT_CLOSE_TIMEOUT,
+              intervalMs: 300,
+            },
+          );
+        } catch {
+          this.log.warn(
+            `Did not know how to release port #${port} in ` + `${timer.getDuration().asMilliSeconds.toFixed(0)}ms`,
+          );
+        }
+      }
+    }
+
+    if (isPortBusy) {
+      throw new Error(
+        `The port #${port} is occupied by an other process. ` +
+          `You can either quit that process or select another free port.`,
+      );
+    }
+  }
+
+  private async _startAndRegisterPortForwarder(
+    currentKey: string,
+    port: number,
+    devicePort: number,
+    remoteXPCFacade: RemoteXPCFacade,
+  ): Promise<void> {
+    const portForwarder = await this._createPortForwarder(port, devicePort, remoteXPCFacade);
+    try {
+      await portForwarder.start();
+      DeviceConnectionsFactory._connectionsMapping[currentKey] = {portForwarder};
+    } catch (e) {
+      try {
+        await portForwarder.stop();
+      } catch (e1) {
+        this.log.debug(e1);
+      }
+      throw e;
+    }
+  }
+
+  private _udidAsToken(udid?: string | null): string {
+    return `${util.hasValue(udid) ? udid : ''}${SPLITTER}`;
+  }
+
+  private _portAsToken(port?: number | null): string {
+    return `${SPLITTER}${util.hasValue(port) ? port : ''}`;
+  }
+
+  private _toKey(udid: string | null = null, port: number | null = null): string {
+    return `${util.hasValue(udid) ? udid : ''}${SPLITTER}${util.hasValue(port) ? port : ''}`;
+  }
+
+  /**
+   * Stops forwarders for the given keys. Snapshots `portForwarder` references before any `await`
+   * so `releaseConnection` can delete mapping entries only after stops complete (no stale reads).
+   */
+  private async _releaseProxiedConnections(connectionKeys: string[]): Promise<string[]> {
+    const jobs = connectionKeys
+      .map((key) => {
+        const forwarder = DeviceConnectionsFactory._connectionsMapping[key]?.portForwarder;
+        return forwarder ? {key, forwarder} : null;
+      })
+      .filter((job): job is {key: string; forwarder: PortForwarder} => job != null);
+    return Promise.all(
+      jobs.map(async ({key, forwarder}) => {
+        this.log.info(`Releasing the listener for '${key}'`);
+        try {
+          await forwarder.stop();
+        } catch (e) {
+          this.log.debug(e);
+        }
+        return key;
+      }),
+    );
+  }
+
+  private async _createPortForwarder(
+    localPort: number,
+    devicePort: number,
+    remoteXPCFacade: RemoteXPCFacade,
+  ): Promise<PortForwarder> {
+    const forwarder = await remoteXPCFacade.createDevicePortForwarder(localPort, devicePort);
+    return new RemotexpcPortForwarder(forwarder, this.log, localPort, devicePort);
+  }
+}
+
+function dispatchProcessTermination(): void {
+  // Copy: callbacks may add/remove entries while we iterate
+  for (const fn of Array.from(terminationCallbacks)) {
+    try {
+      fn();
+    } catch {
+      // isolate callbacks so one failure does not skip the rest
+    }
+  }
+}
+
+/**
+ * Registers a callback to run on SIGINT/SIGTERM. Uses one shared listener per signal for the
+ * whole process; returns an unsubscribe that removes this callback from the dispatch set.
+ */
+function registerTerminationCallback(onTerminate: () => void): () => void {
+  terminationCallbacks.add(onTerminate);
+  if (terminationCallbacks.size === 1) {
+    for (const sig of TERMINATION_SIGNALS) {
+      process.on(sig, dispatchProcessTermination);
+    }
+  }
+  return () => {
+    terminationCallbacks.delete(onTerminate);
+    if (terminationCallbacks.size === 0) {
+      for (const sig of TERMINATION_SIGNALS) {
+        process.off(sig, dispatchProcessTermination);
+      }
+    }
+  };
+}

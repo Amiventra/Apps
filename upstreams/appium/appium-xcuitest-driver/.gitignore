@@ -1,0 +1,17 @@
+node_modules
+build
+coverage
+*.log
+*.xcconfig
+.DS_Store
+ci-metrics
+.nyc_output/
+test-results.xml
+.vscode
+.idea/
+npm-shrinkwrap.json
+package-lock.json*
+site
+test/functional/local/
+# Downloaded e2e app bundles (fetched by test/setup.ts)
+test/fixtures/*.app

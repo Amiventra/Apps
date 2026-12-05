@@ -1,0 +1,44 @@
+name: Unit Tests
+on:
+  pull_request:
+    branches: [master, beta]
+    paths-ignore:
+      - 'docs/**'
+      - '*.md'
+      - 'mkdocs.yml'
+  push:
+    branches: [master, beta]
+    paths-ignore:
+      - 'docs/**'
+      - '*.md'
+      - 'mkdocs.yml'
+
+jobs:
+  node_matrix:
+    uses: appium/appium-workflows/.github/workflows/node-lts-matrix.yml@main
+
+  test:
+    runs-on: ubuntu-latest
+    needs:
+      - node_matrix
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ${{ fromJSON(needs.node_matrix.outputs.versions) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v3
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v3
+        with:
+          node-version: ${{ matrix.node-version }}
+      - uses: SocketDev/action@v1
+        with:
+          mode: firewall-free
+      - run: sfw npm install --no-package-lock
+        name: Install dev dependencies
+      - run: npm run lint
+        name: Run linter
+      - run: npm run format:check
+        name: Run format check
+      - run: npm run test
+        name: Unit Tests
