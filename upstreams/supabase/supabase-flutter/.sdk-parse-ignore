@@ -1,0 +1,49 @@
+# Paths excluded from the SDK capability-matrix public API scan.
+#
+# The extractor over-approximates: it treats every non-underscore top-level
+# declaration under lib/** as public API. Files under lib/src are private to
+# the package by Dart convention and are not exported from the public library.
+#
+# Prefer annotating such declarations with `@internal` (from package:meta): the
+# extractor honours it and excludes them from the scan. Use this file only for
+# paths that cannot carry that annotation, e.g. generated sources.
+
+# supabase_common is an internal, cross-package helper library. Its public
+# symbols are imported by the other packages, so they cannot be marked
+# @internal (that would trigger invalid_use_of_internal_member in the
+# consumers). Exclude its sources from the public-API scan instead, except for
+# the retry options, the sort direction and the Postgres value types, which the
+# clients re-export as user facing API and so are registered in the capability
+# matrix.
+packages/supabase_common/lib/
+!packages/supabase_common/lib/src/retry_options.dart
+!packages/supabase_common/lib/src/sort_direction.dart
+!packages/supabase_common/lib/src/postgres/
+
+# supabase_typegen is a development-time code generator, not SDK client surface,
+# so its public symbols are not capability-matrix symbols.
+packages/supabase_typegen/
+
+# supabase_test holds test helpers for consumers, not SDK client surface,
+# so its public symbols are not capability-matrix symbols.
+packages/supabase_test/
+
+# The testing library of supabase_flutter holds helpers for the tests of an
+# app, not SDK client surface, so its public symbols are not capability-matrix
+# symbols.
+packages/supabase_flutter/lib/testing.dart
+
+# The examples are standalone demo apps, not part of the published SDK, so their
+# public classes are not capability-matrix symbols. Each package also ships its
+# own example app, which the extractor treats as a package of its own because it
+# has a pubspec.yaml.
+examples/
+packages/*/example/
+
+# version.dart is rewritten wholesale by the release tooling
+# (`echo "const version = '$version';" > $d/lib/src/version.dart`), so it cannot
+# carry an @internal annotation.
+packages/*/lib/src/version.dart
+
+# The skill snippet harness only compiles the snippets of the package skills.
+tool/

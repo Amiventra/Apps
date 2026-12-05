@@ -1,0 +1,54 @@
+name: supabase_flutter
+description: Flutter integration for Supabase. This package makes it simple for developers to build secure and scalable products.
+version: 3.0.0-dev.19
+homepage: 'https://supabase.com'
+repository: 'https://github.com/supabase/supabase-flutter/tree/main/packages/supabase_flutter'
+issue_tracker: 'https://github.com/supabase/supabase-flutter/issues'
+documentation: 'https://supabase.com/docs/reference/dart/introduction'
+topics:
+  - supabase
+  - flutter
+  - backend
+  - auth
+  - database
+
+environment:
+  sdk: '>=3.9.0 <4.0.0'
+  flutter: '>=3.35.0'
+
+resolution: workspace
+
+dependencies:
+  app_links: ">=6.4.1 <8.0.0"
+  clock: ^1.1.2
+  flutter:
+    sdk: flutter
+  http: ^1.6.0
+  meta: ^1.16.0
+  passkeys_platform_interface: ^2.10.0
+  supabase: 3.0.0-dev.19
+  supabase_common: 3.0.0-dev.12
+  url_launcher: ^6.3.2
+  shared_preferences: ^2.5.5
+  logging: ^1.3.0
+  web: ^1.0.0
+
+dev_dependencies:
+  app_links_platform_interface: ^2.0.2
+  flutter_test:
+    sdk: flutter
+  shared_preferences_platform_interface: ^2.4.0
+  supabase_lints: ^0.1.2
+  supabase_test: 0.9.1
+  url_launcher_platform_interface: ^2.3.2
+  web_socket_channel: '>=3.0.0 <4.0.0'
+
+platforms:
+  android:
+  ios:
+  macos:
+  web:
+  windows:
+  linux:
+
+flutter:

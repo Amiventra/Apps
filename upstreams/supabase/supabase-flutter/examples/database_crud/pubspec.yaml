@@ -1,0 +1,28 @@
+name: database_crud_example
+description: Demonstrates database CRUD with PostgREST using supabase_flutter.
+
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.9.0 <4.0.0'
+  flutter: '>=3.35.0'
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  supabase_flutter: ^3.0.0-dev.19
+
+dev_dependencies:
+  supabase_typegen: ^0.9.2
+  supabase_lints: ^0.1.2
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

@@ -13,9 +13,6 @@
 [submodule "wiredashio/wiredash-sdk"]
 	path = upstreams/wiredashio/wiredash-sdk
 	url = https://github.com/wiredashio/wiredash-sdk.git
-[submodule "supabase/supabase-flutter"]
-	path = upstreams/supabase/supabase-flutter
-	url = https://github.com/supabase/supabase-flutter.git
 [submodule "supabase/supabase-swift"]
 	path = upstreams/supabase/supabase-swift
 	url = https://github.com/supabase/supabase-swift.git

@@ -1,0 +1,3845 @@
+# Compliance with the canonical Supabase SDK capability matrix.
+# Spec: https://github.com/supabase/sdk
+#
+# This file declares which canonical capability IDs supabase-flutter implements,
+# grouped by area (auth, database, storage, realtime, functions, client).
+#
+# Statuses:
+#   - implemented           present and functionally equivalent to the reference
+#                           supabase-js implementation (naming differences aside).
+#   - partially_implemented present but with a behavioral difference or gap vs
+#                           supabase-js; a note describes the difference.
+#   - not_implemented       not available.
+#   - not_applicable        does not map onto Dart/Flutter; the only faithful
+#                           implementation would add no real capability. A note
+#                           explains why.
+#
+# Verified against the source in this repository (packages/supabase_auth,
+# postgrest, supabase_storage, supabase_realtime, supabase_functions, supabase,
+# supabase_flutter).
+# Unlisted features default to not_implemented.
+
+sdk: flutter
+
+features:
+  # auth — sign in / sign up
+  auth.sign_in.sign_up:
+    status: implemented
+    symbols:
+      - AuthClient.signUp
+  auth.sign_in.sign_in_with_password:
+    status: implemented
+    symbols:
+      - AuthClient.signInWithPassword
+  auth.sign_in.sign_in_with_otp:
+    status: implemented
+    symbols:
+      - AuthClient.signInWithOtp
+    supporting_symbols:
+      - OtpChannel
+      - SignInWithOtpResponse
+      - SignInWithOtpResponse.SignInWithOtpResponse
+      - SignInWithOtpResponse.messageId
+  auth.sign_in.sign_in_with_oauth:
+    status: implemented
+    note: "getOAuthSignInUrl returns an OAuthResponse whose url is a Uri rather than the string JS returns, and supabase_flutter's signInWithOAuth launches that URL in the browser and returns Future<bool>."
+    symbols:
+      - AuthClient.getOAuthSignInUrl
+      - AuthClientSignInProvider.signInWithOAuth
+      - OAuthProvider
+      - OAuthProvider.OAuthProvider
+    supporting_symbols:
+      - FlutterAuthClientOptions.oauthLauncher
+      - FlutterWebAuth2OAuthLauncher
+      - FlutterWebAuth2OAuthLauncher.FlutterWebAuth2OAuthLauncher
+      - FlutterWebAuth2OAuthLauncher.launch
+      - OAuthLauncher
+      - OAuthLauncher.OAuthLauncher
+      - OAuthLauncher.launch
+      - OAuthProvider.==
+      - OAuthProvider.apple
+      - OAuthProvider.azure
+      - OAuthProvider.bitbucket
+      - OAuthProvider.discord
+      - OAuthProvider.facebook
+      - OAuthProvider.figma
+      - OAuthProvider.github
+      - OAuthProvider.gitlab
+      - OAuthProvider.google
+      - OAuthProvider.hashCode
+      - OAuthProvider.kakao
+      - OAuthProvider.keycloak
+      - OAuthProvider.linkedin
+      - OAuthProvider.linkedinOidc
+      - OAuthProvider.name
+      - OAuthProvider.notion
+      - OAuthProvider.slack
+      - OAuthProvider.slackOidc
+      - OAuthProvider.spotify
+      - OAuthProvider.toString
+      - OAuthProvider.twitch
+      - OAuthProvider.twitter
+      - OAuthProvider.values
+      - OAuthProvider.workos
+      - OAuthProvider.x
+      - OAuthProvider.zoom
+      - OAuthResponse
+      - OAuthResponse.OAuthResponse
+      - OAuthResponse.provider
+      - OAuthResponse.url
+      - Supabase.oauthLauncher
+      - UrlLauncherOAuthLauncher
+      - UrlLauncherOAuthLauncher.UrlLauncherOAuthLauncher
+      - UrlLauncherOAuthLauncher.launch
+  auth.sign_in.sign_in_with_id_token:
+    status: implemented
+    symbols:
+      - AuthClient.signInWithIdToken
+    supporting_symbols:
+      - AuthClientSignInProvider.generateRawNonce
+  auth.sign_in.sign_in_with_sso:
+    status: implemented
+    note: "Split across two methods: getSSOSignInUrl returns an SSOResponse whose url is a Uri rather than the string JS returns, and supabase_flutter's signInWithSSO launches that URL in the browser and returns Future<bool>."
+    symbols:
+      - AuthClient.getSSOSignInUrl
+      - AuthClientSignInProvider.signInWithSSO
+    supporting_symbols:
+      - SSOResponse
+      - SSOResponse.SSOResponse
+      - SSOResponse.url
+  auth.sign_in.sign_in_with_web3:
+    status: implemented
+    note: "Callers sign the SIWE/SIWS message with their own wallet library and pass the message and signature; the SDK does not auto-detect browser wallets or build the message, since window.ethereum/window.solana have no Flutter equivalent."
+    symbols:
+      - AuthClient.signInWithWeb3
+      - Web3Chain
+  auth.sign_in.sign_in_anonymously:
+    status: implemented
+    symbols:
+      - AuthClient.signInAnonymously
+  auth.sign_in.verify_otp:
+    status: implemented
+    symbols:
+      - AuthClient.verifyOTP
+    supporting_symbols:
+      - OtpType
+  auth.sign_in.exchange_code_for_session:
+    status: implemented
+    symbols:
+      - AuthClient.exchangeCodeForSession
+  auth.sign_in.resend_confirmation:
+    status: implemented
+    symbols:
+      - AuthClient.resend
+    supporting_symbols:
+      - ResendResponse
+      - ResendResponse.ResendResponse
+      - ResendResponse.messageId
+  auth.sign_in.reauthenticate:
+    status: implemented
+    symbols:
+      - AuthClient.reauthenticate
+  auth.sign_in.send_password_reset_email:
+    status: implemented
+    symbols:
+      - AuthClient.resetPasswordForEmail
+  auth.sign_in.concurrent_pkce_flows:
+    status: implemented
+    symbols:
+      - AuthClient.appendPkceFlowIdToRedirects
+      - AuthClientOptions.appendPkceFlowIdToRedirects
+      - OAuthResponse.flowId
+      - SSOResponse.flowId
+
+  # auth — session & user
+  auth.session.get_session:
+    status: implemented
+    symbols:
+      - AuthClient.currentSession
+      - AuthClient.getSession
+  auth.session.set_session:
+    status: implemented
+    symbols:
+      - AuthClient.setSession
+  auth.session.refresh_session:
+    status: implemented
+    symbols:
+      - AuthClient.refreshSession
+  auth.session.get_user:
+    status: implemented
+    symbols:
+      - AuthClient.currentUser
+      - AuthClient.getUser
+  auth.session.update_user:
+    status: implemented
+    symbols:
+      - AuthClient.updateUser
+      - UserAttributes.currentPassword
+    supporting_symbols:
+      - UserAttributes
+      - UserAttributes.==
+      - UserAttributes.UserAttributes
+      - UserAttributes.data
+      - UserAttributes.email
+      - UserAttributes.hashCode
+      - UserAttributes.nonce
+      - UserAttributes.password
+      - UserAttributes.phone
+      - UserAttributes.toJson
+  auth.session.get_claims:
+    status: implemented
+    symbols:
+      - AuthClient.getClaims
+    supporting_symbols:
+      - DecodedJwt
+      - DecodedJwt.DecodedJwt
+      - DecodedJwt.header
+      - DecodedJwt.payload
+      - DecodedJwt.raw
+      - DecodedJwt.signature
+      - GetClaimsOptions
+      - GetClaimsOptions.GetClaimsOptions
+      - GetClaimsOptions.allowExpired
+      - GetClaimsResponse
+      - GetClaimsResponse.GetClaimsResponse
+      - GetClaimsResponse.claims
+      - GetClaimsResponse.header
+      - GetClaimsResponse.signature
+      - JWK
+      - JWK.JWK
+      - JWK.[]
+      - JWK.algorithm
+      - JWK.fromJson
+      - JWK.keyOperations
+      - JWK.keyId
+      - JWK.keyType
+      - JWK.publicKey
+      - JWK.toJson
+      - JWKSet
+      - JWKSet.JWKSet
+      - JWKSet.fromJson
+      - JWKSet.keys
+      - JWKSet.toJson
+      - JwtHeader
+      - JwtHeader.JwtHeader
+      - JwtHeader.algorithm
+      - JwtHeader.fromJson
+      - JwtHeader.keyId
+      - JwtHeader.toJson
+      - JwtHeader.type
+      - JwtPayload
+      - JwtPayload.JwtPayload
+      - JwtPayload.audience
+      - JwtPayload.claims
+      - JwtPayload.expiresAt
+      - JwtPayload.fromJson
+      - JwtPayload.issuedAt
+      - JwtPayload.issuer
+      - JwtPayload.jwtId
+      - JwtPayload.notBefore
+      - JwtPayload.subject
+      - JwtPayload.toJson
+      - JwtRawParts
+      - JwtRawParts.JwtRawParts
+      - JwtRawParts.header
+      - JwtRawParts.payload
+      - JwtRawParts.signature
+      - decodeJwt
+      - validateExpiration
+  auth.session.sign_out:
+    status: implemented
+    symbols:
+      - AuthClient.signOut
+    supporting_symbols:
+      - AuthSessionsNotRevokedException
+      - AuthSessionsNotRevokedException.==
+      - AuthSessionsNotRevokedException.AuthSessionsNotRevokedException
+      - AuthSessionsNotRevokedException.cause
+      - AuthSessionsNotRevokedException.exceptionName
+      - AuthSessionsNotRevokedException.hashCode
+      - AuthSessionsNotRevokedException.scope
+      - AuthSessionsNotRevokedException.toString
+      - SignOutScope
+  auth.session.auto_refresh:
+    status: implemented
+    symbols:
+      - AuthClient.startAutoRefresh
+      - AuthClient.stopAutoRefresh
+    supporting_symbols:
+      - AuthClientOptions.autoRefreshToken
+      - AuthClient.retryOptions
+      - AuthClientOptions.retryOptions
+  auth.session.subscribe_auth_events:
+    status: implemented
+    symbols:
+      - AuthClient.onAuthStateChange
+    supporting_symbols:
+      - AuthChangeEvent
+      - AuthChangeEvent.value
+      - AuthState
+      - AuthState.AuthState
+      - AuthState.event
+      - AuthState.fromBroadcast
+      - AuthState.session
+      - AuthState.toString
+      - AuthInitialSession
+      - AuthInitialSession.AuthInitialSession
+      - AuthInitialSession.event
+      - AuthInitialSession.session
+      - AuthSignedIn
+      - AuthSignedIn.AuthSignedIn
+      - AuthSignedIn.event
+      - AuthSignedIn.session
+      - AuthSignedOut
+      - AuthSignedOut.AuthSignedOut
+      - AuthSignedOut.event
+      - AuthSignedOut.session
+      - AuthSignedOut.toString
+      - AuthTokenRefreshed
+      - AuthTokenRefreshed.AuthTokenRefreshed
+      - AuthTokenRefreshed.event
+      - AuthTokenRefreshed.session
+      - AuthUserUpdated
+      - AuthUserUpdated.AuthUserUpdated
+      - AuthUserUpdated.event
+      - AuthUserUpdated.session
+      - AuthPasswordRecovery
+      - AuthPasswordRecovery.AuthPasswordRecovery
+      - AuthPasswordRecovery.event
+      - AuthPasswordRecovery.session
+      - AuthMfaChallengeVerified
+      - AuthMfaChallengeVerified.AuthMfaChallengeVerified
+      - AuthMfaChallengeVerified.event
+      - AuthMfaChallengeVerified.session
+  auth.session.sign_out_reason:
+    status: implemented
+    symbols:
+      - AuthSignedOut.reason
+      - SignOutReason
+
+  # auth — identities
+  auth.identities.link_identity:
+    status: implemented
+    note: "Split into getLinkIdentityUrl (OAuth) and linkIdentityWithIdToken (ID token) rather than a single overloaded method. getLinkIdentityUrl's OAuthResponse carries a Uri rather than the string url JS returns."
+    symbols:
+      - AuthClient.getLinkIdentityUrl
+      - AuthClient.linkIdentityWithIdToken
+      - AuthClientSignInProvider.linkIdentity
+  auth.identities.list_identities:
+    status: implemented
+    symbols:
+      - AuthClient.getUserIdentities
+  auth.identities.unlink_identity:
+    status: implemented
+    symbols:
+      - AuthClient.unlinkIdentity
+
+  # auth — MFA
+  auth.mfa.enroll:
+    status: implemented
+    symbols:
+      - AuthMFAApi.enroll
+    supporting_symbols:
+      - AuthMFAEnrollResponse
+      - AuthMFAEnrollResponse.AuthMFAEnrollResponse
+      - AuthMFAEnrollResponse.fromJson
+      - AuthMFAEnrollResponse.id
+      - AuthMFAEnrollResponse.phone
+      - AuthMFAEnrollResponse.totp
+      - AuthMFAEnrollResponse.type
+      - PhoneEnrollment
+      - PhoneEnrollment.PhoneEnrollment
+      - PhoneEnrollment.fromJson
+      - PhoneEnrollment.phone
+      - TOTPEnrollment
+      - TOTPEnrollment.TOTPEnrollment
+      - TOTPEnrollment.fromJson
+      - TOTPEnrollment.qrCode
+      - TOTPEnrollment.secret
+      - TOTPEnrollment.uri
+  auth.mfa.challenge:
+    status: implemented
+    symbols:
+      - AuthMFAApi.challenge
+    supporting_symbols:
+      - AuthMFAChallengeResponse
+      - AuthMFAChallengeResponse.AuthMFAChallengeResponse
+      - AuthMFAChallengeResponse.expiresAt
+      - AuthMFAChallengeResponse.fromJson
+      - AuthMFAChallengeResponse.id
+  auth.mfa.verify:
+    status: implemented
+    symbols:
+      - AuthMFAApi.verify
+  auth.mfa.challenge_and_verify:
+    status: implemented
+    symbols:
+      - AuthMFAApi.challengeAndVerify
+  auth.mfa.unenroll:
+    status: implemented
+    symbols:
+      - AuthMFAApi.unenroll
+    supporting_symbols:
+      - AuthMFAUnenrollResponse
+      - AuthMFAUnenrollResponse.AuthMFAUnenrollResponse
+      - AuthMFAUnenrollResponse.fromJson
+      - AuthMFAUnenrollResponse.id
+  auth.mfa.list_factors:
+    status: implemented
+    symbols:
+      - AuthMFAApi.listFactors
+    supporting_symbols:
+      - AuthMFAListFactorsResponse
+      - AuthMFAListFactorsResponse.AuthMFAListFactorsResponse
+      - AuthMFAListFactorsResponse.all
+      - AuthMFAListFactorsResponse.phone
+      - AuthMFAListFactorsResponse.recoveryCode
+      - AuthMFAListFactorsResponse.totp
+      - AuthMFAListFactorsResponse.webauthn
+  auth.mfa.get_authenticator_assurance_level:
+    status: implemented
+    symbols:
+      - AuthenticatorAssuranceLevel
+      - AuthMFAApi.getAuthenticatorAssuranceLevel
+    supporting_symbols:
+      - AuthenticationMethodReferenceEntry
+      - AuthenticationMethodReferenceEntry.AuthenticationMethodReferenceEntry
+      - AuthenticationMethodReferenceEntry.fromJson
+      - AuthenticationMethodReferenceEntry.method
+      - AuthenticationMethodReferenceEntry.timestamp
+      - AuthenticationMethodReference
+      - AuthenticationMethodReference.AuthenticationMethodReference
+      - AuthenticationMethodReference.value
+      - AuthMFAGetAuthenticatorAssuranceLevelResponse
+      - AuthMFAGetAuthenticatorAssuranceLevelResponse.AuthMFAGetAuthenticatorAssuranceLevelResponse
+      - AuthMFAGetAuthenticatorAssuranceLevelResponse.currentAuthenticationMethods
+      - AuthMFAGetAuthenticatorAssuranceLevelResponse.currentLevel
+      - AuthMFAGetAuthenticatorAssuranceLevelResponse.nextLevel
+
+  # auth — MFA recovery codes
+  auth.mfa_recovery_codes.get_status:
+    status: implemented
+    symbols:
+      - AuthMFARecoveryCodesApi.getStatus
+    supporting_symbols:
+      - AuthMFAApi.recoveryCodes
+      - AuthMFARecoveryCodesApi
+      - AuthMFARecoveryCodesApi.AuthMFARecoveryCodesApi
+      - AuthMFARecoveryCodesStatusResponse
+      - AuthMFARecoveryCodesStatusResponse.AuthMFARecoveryCodesStatusResponse
+      - AuthMFARecoveryCodesStatusResponse.fromJson
+      - AuthMFARecoveryCodesStatusResponse.id
+      - AuthMFARecoveryCodesStatusResponse.remaining
+      - AuthMFARecoveryCodesStatusResponse.total
+  auth.mfa_recovery_codes.generate:
+    status: implemented
+    symbols:
+      - AuthMFARecoveryCodesApi.generate
+    supporting_symbols:
+      - AuthMFARecoveryCodesGenerateResponse
+      - AuthMFARecoveryCodesGenerateResponse.AuthMFARecoveryCodesGenerateResponse
+      - AuthMFARecoveryCodesGenerateResponse.codes
+      - AuthMFARecoveryCodesGenerateResponse.friendlyName
+      - AuthMFARecoveryCodesGenerateResponse.fromJson
+      - AuthMFARecoveryCodesGenerateResponse.id
+      - AuthMFARecoveryCodesGenerateResponse.total
+  auth.mfa_recovery_codes.verify:
+    status: implemented
+    symbols:
+      - AuthMFARecoveryCodesApi.verify
+  auth.mfa_recovery_codes.regenerate:
+    status: implemented
+    symbols:
+      - AuthMFARecoveryCodesApi.regenerate
+  auth.mfa_recovery_codes.unenroll:
+    status: implemented
+    symbols:
+      - AuthMFARecoveryCodesApi.unenroll
+
+  # auth — passkeys (experimental)
+  auth.passkey.register_passkey:
+    status: implemented
+    symbols:
+      - AuthClientPasskey.registerPasskey
+      - AuthClientRestoreCredential.createRestoreKey
+      - AuthPasskeyApi.startRegistration
+      - AuthPasskeyApi.verifyRegistration
+    supporting_symbols:
+      - AuthClientRestoreCredential
+      - PasskeyRegistrationOptionsResponse
+      - PasskeyRegistrationOptionsResponse.PasskeyRegistrationOptionsResponse
+      - PasskeyRegistrationOptionsResponse.challengeId
+      - PasskeyRegistrationOptionsResponse.expiresAt
+      - PasskeyRegistrationOptionsResponse.fromJson
+      - PasskeyRegistrationOptionsResponse.options
+  auth.passkey.sign_in_with_passkey:
+    status: implemented
+    symbols:
+      - AuthClientPasskey.signInWithPasskey
+      - AuthClientRestoreCredential.signInWithRestoreKey
+      - AuthPasskeyApi.startAuthentication
+      - AuthPasskeyApi.verifyAuthentication
+    supporting_symbols:
+      - PasskeyAuthenticationOptionsResponse
+      - PasskeyAuthenticationOptionsResponse.PasskeyAuthenticationOptionsResponse
+      - PasskeyAuthenticationOptionsResponse.challengeId
+      - PasskeyAuthenticationOptionsResponse.expiresAt
+      - PasskeyAuthenticationOptionsResponse.fromJson
+      - PasskeyAuthenticationOptionsResponse.options
+  auth.passkey.list_passkeys:
+    status: implemented
+    symbols:
+      - AuthPasskeyApi.list
+  auth.passkey.update_passkey:
+    status: implemented
+    symbols:
+      - AuthPasskeyApi.update
+  auth.passkey.delete_passkey:
+    status: implemented
+    symbols:
+      - AuthPasskeyApi.delete
+
+  # auth — OAuth server (Supabase acting as an OAuth provider)
+  auth.oauth_server.get_authorization_details:
+    status: implemented
+    symbols:
+      - AuthClient.oauth
+      - AuthOAuthApi
+      - AuthOAuthApi.AuthOAuthApi
+      - AuthOAuthApi.getAuthorizationDetails
+      - OAuthAuthorizationResponse
+      - OAuthAuthorizationResponse.OAuthAuthorizationResponse
+      - OAuthAuthorizationResponse.fromJson
+      - OAuthAuthorizationDetailsResponse
+      - OAuthAuthorizationDetailsResponse.OAuthAuthorizationDetailsResponse
+      - OAuthAuthorizationDetailsResponse.authorizationId
+      - OAuthAuthorizationDetailsResponse.client
+      - OAuthAuthorizationDetailsResponse.fromJson
+      - OAuthAuthorizationDetailsResponse.redirectUri
+      - OAuthAuthorizationDetailsResponse.scope
+      - OAuthAuthorizationDetailsResponse.user
+      - OAuthAuthorizationRedirectResponse
+      - OAuthAuthorizationRedirectResponse.OAuthAuthorizationRedirectResponse
+      - OAuthAuthorizationRedirectResponse.fromJson
+      - OAuthAuthorizationRedirectResponse.redirectUrl
+      - OAuthAuthorizedClient
+      - OAuthAuthorizedClient.OAuthAuthorizedClient
+      - OAuthAuthorizedClient.clientId
+      - OAuthAuthorizedClient.clientName
+      - OAuthAuthorizedClient.fromJson
+      - OAuthAuthorizingUser
+      - OAuthAuthorizingUser.OAuthAuthorizingUser
+      - OAuthAuthorizingUser.email
+      - OAuthAuthorizingUser.fromJson
+      - OAuthAuthorizingUser.id
+  auth.oauth_server.approve_authorization:
+    status: implemented
+    symbols:
+      - AuthOAuthApi.approveAuthorization
+      - OAuthConsentResponse
+      - OAuthConsentResponse.OAuthConsentResponse
+      - OAuthConsentResponse.fromJson
+      - OAuthConsentResponse.redirectUrl
+  auth.oauth_server.deny_authorization:
+    status: implemented
+    symbols:
+      - AuthOAuthApi.denyAuthorization
+  auth.oauth_server.list_grants:
+    status: implemented
+    symbols:
+      - AuthOAuthApi.listGrants
+      - OAuthGrant
+      - OAuthGrant.OAuthGrant
+      - OAuthGrant.client
+      - OAuthGrant.fromJson
+      - OAuthGrant.grantedAt
+      - OAuthGrant.scopes
+      - OAuthAuthorizedClient.clientUri
+      - OAuthAuthorizedClient.logoUri
+  auth.oauth_server.revoke_grant:
+    status: implemented
+    symbols:
+      - AuthOAuthApi.revokeGrant
+
+  # auth — admin
+  auth.admin.create_user:
+    status: implemented
+    symbols:
+      - AuthAdminApi.createUser
+  auth.admin.get_user:
+    status: implemented
+    symbols:
+      - AuthAdminApi.getUserById
+  auth.admin.update_user:
+    status: implemented
+    symbols:
+      - AuthAdminApi.updateUserById
+  auth.admin.delete_user:
+    status: implemented
+    symbols:
+      - AuthAdminApi.deleteUser
+  auth.admin.list_users:
+    status: implemented
+    symbols:
+      - AuthAdminApi.listUsers
+      - AuthAdminApi.listAllUsers
+      - ListUsersResponse
+      - ListUsersResponse.ListUsersResponse
+      - ListUsersResponse.audience
+      - ListUsersResponse.lastPage
+      - ListUsersResponse.nextPage
+      - ListUsersResponse.total
+      - ListUsersResponse.users
+  auth.admin.invite_user:
+    status: implemented
+    symbols:
+      - AuthAdminApi.inviteUserByEmail
+  auth.admin.generate_link:
+    status: implemented
+    symbols:
+      - AuthAdminApi.generateLink
+    supporting_symbols:
+      - GenerateLinkProperties
+      - GenerateLinkProperties.actionLink
+      - GenerateLinkProperties.emailOtp
+      - GenerateLinkProperties.fromJson
+      - GenerateLinkProperties.hashedToken
+      - GenerateLinkProperties.redirectTo
+      - GenerateLinkProperties.verificationType
+      - GenerateLinkResponse
+      - GenerateLinkResponse.fromJson
+      - GenerateLinkResponse.properties
+      - GenerateLinkResponse.user
+      - GenerateLinkType
+  auth.admin.sign_out:
+    status: implemented
+    symbols:
+      - AuthAdminApi.signOut
+  auth.admin.list_mfa_factors:
+    status: implemented
+    symbols:
+      - AuthAdminMFAApi.listFactors
+    supporting_symbols:
+      - AuthMFAAdminListFactorsResponse
+      - AuthMFAAdminListFactorsResponse.AuthMFAAdminListFactorsResponse
+      - AuthMFAAdminListFactorsResponse.factors
+      - AuthMFAAdminListFactorsResponse.fromJson
+      - AuthAdminApi.mfa
+  auth.admin.delete_mfa_factor:
+    status: implemented
+    symbols:
+      - AuthAdminMFAApi.deleteFactor
+    supporting_symbols:
+      - AuthMFAAdminDeleteFactorResponse
+      - AuthMFAAdminDeleteFactorResponse.AuthMFAAdminDeleteFactorResponse
+      - AuthMFAAdminDeleteFactorResponse.fromJson
+      - AuthMFAAdminDeleteFactorResponse.id
+  auth.admin.update_mfa_factor:
+    status: implemented
+    symbols:
+      - AuthAdminMFAApi.updateFactor
+    supporting_symbols:
+      - AuthMFAAdminUpdateFactorResponse
+      - AuthMFAAdminUpdateFactorResponse.AuthMFAAdminUpdateFactorResponse
+      - AuthMFAAdminUpdateFactorResponse.factor
+      - AuthMFAAdminUpdateFactorResponse.fromJson
+  auth.admin.create_provider:
+    status: implemented
+    symbols:
+      - AuthAdminApi.customProviders
+      - AuthAdminCustomProvidersApi
+      - AuthAdminCustomProvidersApi.AuthAdminCustomProvidersApi
+      - AuthAdminCustomProvidersApi.createProvider
+      - CustomProviderType
+      - CustomProviderType.fromValue
+      - CreateCustomProviderOptions
+      - CreateCustomProviderOptions.CreateCustomProviderOptions
+      - CreateCustomProviderOptions.acceptableClientIds
+      - CreateCustomProviderOptions.attributeMapping
+      - CreateCustomProviderOptions.authorizationParameters
+      - CreateCustomProviderOptions.authorizationUrl
+      - CreateCustomProviderOptions.clientId
+      - CreateCustomProviderOptions.clientSecret
+      - CreateCustomProviderOptions.customClaimsAllowlist
+      - CreateCustomProviderOptions.discoveryUrl
+      - CreateCustomProviderOptions.emailOptional
+      - CreateCustomProviderOptions.enabled
+      - CreateCustomProviderOptions.identifier
+      - CreateCustomProviderOptions.issuer
+      - CreateCustomProviderOptions.jwksUri
+      - CreateCustomProviderOptions.name
+      - CreateCustomProviderOptions.pkceEnabled
+      - CreateCustomProviderOptions.providerType
+      - CreateCustomProviderOptions.scopes
+      - CreateCustomProviderOptions.skipNonceCheck
+      - CreateCustomProviderOptions.toJson
+      - CreateCustomProviderOptions.tokenUrl
+      - CreateCustomProviderOptions.userInfoUrl
+      - CustomOAuthProvider
+      - CustomOAuthProvider.CustomOAuthProvider
+      - CustomOAuthProvider.acceptableClientIds
+      - CustomOAuthProvider.attributeMapping
+      - CustomOAuthProvider.authorizationParameters
+      - CustomOAuthProvider.authorizationUrl
+      - CustomOAuthProvider.clientId
+      - CustomOAuthProvider.createdAt
+      - CustomOAuthProvider.customClaimsAllowlist
+      - CustomOAuthProvider.discoveryDocument
+      - CustomOAuthProvider.discoveryUrl
+      - CustomOAuthProvider.emailOptional
+      - CustomOAuthProvider.enabled
+      - CustomOAuthProvider.fromJson
+      - CustomOAuthProvider.id
+      - CustomOAuthProvider.identifier
+      - CustomOAuthProvider.issuer
+      - CustomOAuthProvider.jwksUri
+      - CustomOAuthProvider.name
+      - CustomOAuthProvider.pkceEnabled
+      - CustomOAuthProvider.providerType
+      - CustomOAuthProvider.scopes
+      - CustomOAuthProvider.skipNonceCheck
+      - CustomOAuthProvider.tokenUrl
+      - CustomOAuthProvider.updatedAt
+      - CustomOAuthProvider.userInfoUrl
+      - OIDCDiscoveryDocument
+      - OIDCDiscoveryDocument.OIDCDiscoveryDocument
+      - OIDCDiscoveryDocument.authorizationEndpoint
+      - OIDCDiscoveryDocument.fromJson
+      - OIDCDiscoveryDocument.issuer
+      - OIDCDiscoveryDocument.jwksUri
+      - OIDCDiscoveryDocument.revocationEndpoint
+      - OIDCDiscoveryDocument.supportedIdTokenSigningAlgorithms
+      - OIDCDiscoveryDocument.supportedResponseTypes
+      - OIDCDiscoveryDocument.supportedScopes
+      - OIDCDiscoveryDocument.supportedSubjectTypes
+      - OIDCDiscoveryDocument.tokenEndpoint
+      - OIDCDiscoveryDocument.userInfoEndpoint
+  auth.admin.get_provider:
+    status: implemented
+    symbols:
+      - AuthAdminCustomProvidersApi.getProvider
+  auth.admin.update_provider:
+    status: implemented
+    symbols:
+      - AuthAdminCustomProvidersApi.updateProvider
+      - UpdateCustomProviderOptions
+      - UpdateCustomProviderOptions.UpdateCustomProviderOptions
+      - UpdateCustomProviderOptions.acceptableClientIds
+      - UpdateCustomProviderOptions.attributeMapping
+      - UpdateCustomProviderOptions.authorizationParameters
+      - UpdateCustomProviderOptions.authorizationUrl
+      - UpdateCustomProviderOptions.clientId
+      - UpdateCustomProviderOptions.clientSecret
+      - UpdateCustomProviderOptions.customClaimsAllowlist
+      - UpdateCustomProviderOptions.discoveryUrl
+      - UpdateCustomProviderOptions.emailOptional
+      - UpdateCustomProviderOptions.enabled
+      - UpdateCustomProviderOptions.issuer
+      - UpdateCustomProviderOptions.jwksUri
+      - UpdateCustomProviderOptions.name
+      - UpdateCustomProviderOptions.pkceEnabled
+      - UpdateCustomProviderOptions.scopes
+      - UpdateCustomProviderOptions.skipNonceCheck
+      - UpdateCustomProviderOptions.toJson
+      - UpdateCustomProviderOptions.tokenUrl
+      - UpdateCustomProviderOptions.userInfoUrl
+  auth.admin.delete_provider:
+    status: implemented
+    symbols:
+      - AuthAdminCustomProvidersApi.deleteProvider
+  auth.admin.list_providers:
+    status: implemented
+    symbols:
+      - AuthAdminCustomProvidersApi.listProviders
+
+  # auth — admin OAuth clients
+  auth.oauth_admin.create_client:
+    status: implemented
+    symbols:
+      - AuthAdminOAuthApi.createClient
+    supporting_symbols:
+      - CreateOAuthClientOptions
+      - CreateOAuthClientOptions.CreateOAuthClientOptions
+      - CreateOAuthClientOptions.clientName
+      - CreateOAuthClientOptions.clientUri
+      - CreateOAuthClientOptions.grantTypes
+      - CreateOAuthClientOptions.logoUri
+      - CreateOAuthClientOptions.redirectUris
+      - CreateOAuthClientOptions.responseTypes
+      - CreateOAuthClientOptions.toJson
+  auth.oauth_admin.get_client:
+    status: implemented
+    symbols:
+      - AuthAdminOAuthApi.getClient
+  auth.oauth_admin.update_client:
+    status: implemented
+    symbols:
+      - AuthAdminOAuthApi.updateClient
+    supporting_symbols:
+      - UpdateOAuthClientOptions
+      - UpdateOAuthClientOptions.UpdateOAuthClientOptions
+      - UpdateOAuthClientOptions.clientName
+      - UpdateOAuthClientOptions.clientUri
+      - UpdateOAuthClientOptions.grantTypes
+      - UpdateOAuthClientOptions.logoUri
+      - UpdateOAuthClientOptions.redirectUris
+      - UpdateOAuthClientOptions.responseTypes
+      - UpdateOAuthClientOptions.toJson
+  auth.oauth_admin.delete_client:
+    status: implemented
+    symbols:
+      - AuthAdminOAuthApi.deleteClient
+  auth.oauth_admin.list_clients:
+    status: implemented
+    symbols:
+      - AuthAdminOAuthApi.listClients
+    supporting_symbols:
+      - AuthAdminApi.oauth
+  auth.oauth_admin.regenerate_client_secret:
+    status: implemented
+    symbols:
+      - AuthAdminOAuthApi.regenerateClientSecret
+
+  # auth — admin passkeys (experimental)
+  auth.passkey_admin.list_passkeys:
+    status: implemented
+    symbols:
+      - AuthAdminPasskeyApi.listPasskeys
+    supporting_symbols:
+      - AuthAdminApi.passkey
+  auth.passkey_admin.delete_passkey:
+    status: implemented
+    symbols:
+      - AuthAdminPasskeyApi.deletePasskey
+
+  # auth — admin SSO providers
+  auth.sso_admin.create_provider:
+    status: implemented
+    symbols:
+      - AuthAdminSSOApi.createProvider
+    supporting_symbols:
+      - AuthAdminApi.sso
+      - AuthAdminSSOApi
+      - AuthAdminSSOApi.AuthAdminSSOApi
+      - CreateSSOProviderOptions
+      - CreateSSOProviderOptions.CreateSSOProviderOptions
+      - CreateSSOProviderOptions.attributeMapping
+      - CreateSSOProviderOptions.disabled
+      - CreateSSOProviderOptions.domains
+      - CreateSSOProviderOptions.metadata
+      - CreateSSOProviderOptions.nameIdFormat
+      - CreateSSOProviderOptions.resourceId
+      - CreateSSOProviderOptions.toJson
+      - SAMLAttribute
+      - SAMLAttribute.SAMLAttribute
+      - SAMLAttribute.array
+      - SAMLAttribute.defaultValue
+      - SAMLAttribute.fromJson
+      - SAMLAttribute.name
+      - SAMLAttribute.names
+      - SAMLAttribute.toJson
+      - SAMLAttributeMapping
+      - SAMLAttributeMapping.SAMLAttributeMapping
+      - SAMLAttributeMapping.fromJson
+      - SAMLAttributeMapping.keys
+      - SAMLAttributeMapping.toJson
+      - SAMLMetadata
+      - SAMLMetadata.SAMLMetadata
+      - SAMLMetadata.toJson
+      - SAMLMetadata.url
+      - SAMLMetadata.xml
+      - SAMLMetadataUrl
+      - SAMLMetadataUrl.SAMLMetadataUrl
+      - SAMLMetadataUrl.toJson
+      - SAMLMetadataUrl.url
+      - SAMLMetadataXml
+      - SAMLMetadataXml.SAMLMetadataXml
+      - SAMLMetadataXml.toJson
+      - SAMLMetadataXml.xml
+      - SAMLNameIdFormat
+      - SAMLNameIdFormat.SAMLNameIdFormat
+      - SAMLNameIdFormat.fromUrn
+      - SAMLNameIdFormat.urn
+      - SAMLProvider
+      - SAMLProvider.SAMLProvider
+      - SAMLProvider.attributeMapping
+      - SAMLProvider.entityId
+      - SAMLProvider.fromJson
+      - SAMLProvider.metadataUrl
+      - SAMLProvider.metadataXml
+      - SAMLProvider.nameIdFormat
+      - SSOProvider
+      - SSOProvider.SSOProvider
+      - SSOProvider.createdAt
+      - SSOProvider.disabled
+      - SSOProvider.domains
+      - SSOProvider.fromJson
+      - SSOProvider.id
+      - SSOProvider.resourceId
+      - SSOProvider.saml
+      - SSOProvider.updatedAt
+  auth.sso_admin.get_provider:
+    status: implemented
+    symbols:
+      - AuthAdminSSOApi.getProvider
+  auth.sso_admin.list_providers:
+    status: implemented
+    symbols:
+      - AuthAdminSSOApi.listProviders
+  auth.sso_admin.update_provider:
+    status: implemented
+    symbols:
+      - AuthAdminSSOApi.updateProvider
+    supporting_symbols:
+      - UpdateSSOProviderOptions
+      - UpdateSSOProviderOptions.UpdateSSOProviderOptions
+      - UpdateSSOProviderOptions.attributeMapping
+      - UpdateSSOProviderOptions.disabled
+      - UpdateSSOProviderOptions.domains
+      - UpdateSSOProviderOptions.metadata
+      - UpdateSSOProviderOptions.nameIdFormat
+      - UpdateSSOProviderOptions.resourceId
+      - UpdateSSOProviderOptions.toJson
+  auth.sso_admin.delete_provider:
+    status: implemented
+    symbols:
+      - AuthAdminSSOApi.deleteProvider
+
+  # database — query
+  database.query.from_table:
+    status: implemented
+    symbols:
+      - PostgrestClient.from
+      - SupabaseClient.from
+      - PostgrestClient.table
+      - SupabaseClient.table
+      - PostgrestTable
+      - PostgrestTable.PostgrestTable
+      - PostgrestTable.name
+      - PostgrestTable.schema
+      - PostgrestTable.rowFromJson
+      - PostgrestTable.primaryKey
+      - PostgrestTable.relations
+      - PostgrestTable.computedFields
+      - PostgrestTable.allColumns
+      - PostgrestAllColumns
+      - PostgrestAllColumns.expression
+      - PostgrestAllColumns.responseKey
+      - RowConverter
+      - PostgrestTypedBuilder.request
+      - PostgrestTableRequest
+      - PostgrestTableRequest.PostgrestTableRequest
+      - PostgrestTableRequest.table
+      - PostgrestTableRequest.operation
+      - PostgrestTableRequest.schema
+      - PostgrestTableRequest.columns
+      - PostgrestTableRequest.filter
+      - PostgrestTableRequest.orderings
+      - PostgrestTableRequest.limit
+      - PostgrestTableRequest.offset
+      - PostgrestTableRequest.embeddedScopes
+      - PostgrestTableRequest.shape
+      - PostgrestTableRequest.countOption
+      - PostgrestTableRequest.payload
+      - PostgrestTableRequest.readOnly
+      - PostgrestTableRequest.onConflict
+      - PostgrestTableRequest.ignoreDuplicates
+      - PostgrestTableRequest.maxAffected
+      - PostgrestTableRequest.stripNulls
+      - PostgrestTableRequest.dryRun
+      - PostgrestTableRequest.explainOptions
+      - PostgrestTableRequest.returning
+      - PostgrestTableRequest.copyWith
+      - PostgrestTableRequest.options
+      - PostgrestTableOperation
+      - PostgrestTableOperation.isMutation
+      - PostgrestResultShape
+      - PostgrestExplainOptions
+      - PostgrestExplainOptions.PostgrestExplainOptions
+      - PostgrestExplainOptions.analyze
+      - PostgrestExplainOptions.verbose
+      - PostgrestExplainOptions.settings
+      - PostgrestExplainOptions.buffers
+      - PostgrestExplainOptions.wal
+      - PostgrestExplainOptions.format
+      - PostgrestRequestOptions
+      - PostgrestRequestOptions.PostgrestRequestOptions
+      - PostgrestRequestOptions.headers
+      - PostgrestRequestOptions.retryEnabled
+      - PostgrestRequestOptions.retryCount
+      - PostgrestRequestOptions.requestTimeout
+      - PostgrestRequestOptions.abortSignal
+      - PostgrestRequestOptions.copyWith
+      - PostgrestTableResult
+      - PostgrestTableResult.PostgrestTableResult
+      - PostgrestTableResult.data
+      - PostgrestTableResult.count
+      - PostgrestTableExecutor
+      - PostgrestTableExecutor.execute
+      - PostgrestHttpTableExecutor
+      - PostgrestHttpTableExecutor.PostgrestHttpTableExecutor
+      - PostgrestHttpTableExecutor.client
+      - PostgrestHttpTableExecutor.execute
+      - PostgrestSelectable
+      - PostgrestSelectable.expression
+      - PostgrestSelectable.responseKey
+      - PostgrestSelectable.toString
+      - PostgrestColumnExpression
+      - PostgrestFilterableExpression
+      - PostgrestOrderableExpression
+      - PostgrestNullableExpression
+      - PostgrestStoredColumn
+      - PostgrestStoredColumn.name
+      - PostgrestStoredColumn.expression
+      - PostgrestStoredColumn.responseKey
+      - PostgrestColumn
+      - PostgrestColumn.PostgrestColumn
+      - PostgrestNullableColumn
+      - PostgrestNullableColumn.PostgrestNullableColumn
+      - PostgrestComputedField
+      - PostgrestComputedField.PostgrestComputedField
+      - PostgrestComputedField.name
+      - PostgrestComputedField.expression
+      - PostgrestComputedField.responseKey
+      - PostgrestComputedField.jsonText
+      - PostgrestComputedField.jsonTextAt
+      - PostgrestComputedField.jsonObject
+      - PostgrestComputedField.jsonObjectAt
+      - PostgrestReadable
+      - PostgrestReadable.responseKey
+      - PostgrestPartialRow
+      - PostgrestPartialRow.fromJson
+      - PostgrestPartialRow.read
+      - PostgrestPartialRow.toRow
+      - PostgrestPartialRow.toJson
+      - PostgrestPartialRow.toString
+      - PostgresValue
+      - PostgresValue.literal
+      - PostgresRange
+      - PostgresRange.closedOpen
+      - PostgresRange.closed
+      - PostgresRange.open
+      - PostgresRange.openClosed
+      - PostgresRange.empty
+      - PostgresRange.parse
+      - PostgresRange.lower
+      - PostgresRange.upper
+      - PostgresRange.lowerInclusive
+      - PostgresRange.upperInclusive
+      - PostgresRange.isEmpty
+      - PostgresRange.render
+      - PostgresRange.literal
+      - PostgresRange.toString
+      - PostgresRange.==
+      - PostgresRange.hashCode
+      - PostgresMultirange
+      - PostgresMultirange.PostgresMultirange
+      - PostgresMultirange.parse
+      - PostgresMultirange.ranges
+      - PostgresMultirange.render
+      - PostgresMultirange.literal
+      - PostgresMultirange.toString
+      - PostgresMultirange.==
+      - PostgresMultirange.hashCode
+      - PostgresByteaCodec
+      - PostgresByteaCodec.PostgresByteaCodec
+      - PostgresByteaCodec.encoder
+      - PostgresByteaCodec.decoder
+      - PostgresByteaCodec.decode
+      - postgresBytea
+      - PostgresTimestampCodec
+      - PostgresTimestampCodec.PostgresTimestampCodec
+      - PostgresTimestampCodec.infinity
+      - PostgresTimestampCodec.negativeInfinity
+      - PostgresTimestampCodec.encoder
+      - PostgresTimestampCodec.decoder
+      - postgresTimestamp
+      - PostgresVectorCodec
+      - PostgresVectorCodec.PostgresVectorCodec
+      - PostgresVectorCodec.encoder
+      - PostgresVectorCodec.decoder
+      - postgresVector
+      - PostgrestVectorColumn
+      - PostgrestVectorColumn.PostgrestVectorColumn
+      - PostgrestNullableVectorColumn
+      - PostgrestNullableVectorColumn.PostgrestNullableVectorColumn
+      - PostgrestIntegerVectorColumn
+      - PostgrestIntegerVectorColumn.PostgrestIntegerVectorColumn
+      - PostgrestNullableIntegerVectorColumn
+      - PostgrestNullableIntegerVectorColumn.PostgrestNullableIntegerVectorColumn
+      - PostgrestJson
+      - PostgrestJsonColumn
+      - PostgrestJsonColumn.PostgrestJsonColumn
+      - PostgrestNullableJsonColumn
+      - PostgrestNullableJsonColumn.PostgrestNullableJsonColumn
+      - PostgrestJsonComputedField
+      - PostgrestJsonComputedField.PostgrestJsonComputedField
+      - PostgresDate
+      - PostgresDate.PostgresDate
+      - PostgresDate.fromDateTime
+      - PostgresDate.parse
+      - PostgresDate.infinity
+      - PostgresDate.negativeInfinity
+      - PostgresDate.year
+      - PostgresDate.month
+      - PostgresDate.day
+      - PostgresDate.isFinite
+      - PostgresDate.isInfinite
+      - PostgresDate.toDateTime
+      - PostgresDate.literal
+      - PostgresDate.compareTo
+      - PostgresDate.toString
+      - PostgresDate.==
+      - PostgresDate.hashCode
+      - PostgresTime
+      - PostgresTime.PostgresTime
+      - PostgresTime.fromDateTime
+      - PostgresTime.parse
+      - PostgresTime.hour
+      - PostgresTime.minute
+      - PostgresTime.second
+      - PostgresTime.microsecond
+      - PostgresTime.offset
+      - PostgresTime.literal
+      - PostgresTime.compareTo
+      - PostgresTime.toString
+      - PostgresTime.==
+      - PostgresTime.hashCode
+      - PostgresInterval
+      - PostgresInterval.PostgresInterval
+      - PostgresInterval.fromDuration
+      - PostgresInterval.parse
+      - PostgresInterval.zero
+      - PostgresInterval.months
+      - PostgresInterval.days
+      - PostgresInterval.microseconds
+      - PostgresInterval.toDuration
+      - PostgresInterval.literal
+      - PostgresInterval.compareTo
+      - PostgresInterval.toString
+      - PostgresInterval.==
+      - PostgresInterval.hashCode
+      - PostgresLogSequenceNumber
+      - PostgresLogSequenceNumber.PostgresLogSequenceNumber
+      - PostgresLogSequenceNumber.parse
+      - PostgresLogSequenceNumber.high
+      - PostgresLogSequenceNumber.low
+      - PostgresLogSequenceNumber.literal
+      - PostgresLogSequenceNumber.compareTo
+      - PostgresLogSequenceNumber.toString
+      - PostgresLogSequenceNumber.==
+      - PostgresLogSequenceNumber.hashCode
+      - PostgresMacAddress
+      - PostgresMacAddress.PostgresMacAddress
+      - PostgresMacAddress.parse
+      - PostgresMacAddress.bytes
+      - PostgresMacAddress.literal
+      - PostgresMacAddress.toString
+      - PostgresMacAddress.==
+      - PostgresMacAddress.hashCode
+      - PostgresNetworkAddress
+      - PostgresNetworkAddress.PostgresNetworkAddress
+      - PostgresNetworkAddress.parse
+      - PostgresNetworkAddress.bytes
+      - PostgresNetworkAddress.prefixLength
+      - PostgresNetworkAddress.isIpv6
+      - PostgresNetworkAddress.literal
+      - PostgresNetworkAddress.toString
+      - PostgresNetworkAddress.==
+      - PostgresNetworkAddress.hashCode
+      - PostgresPoint
+      - PostgresPoint.PostgresPoint
+      - PostgresPoint.parse
+      - PostgresPoint.x
+      - PostgresPoint.y
+      - PostgresPoint.literal
+      - PostgresPoint.toString
+      - PostgresPoint.==
+      - PostgresPoint.hashCode
+      - PostgresLine
+      - PostgresLine.PostgresLine
+      - PostgresLine.parse
+      - PostgresLine.a
+      - PostgresLine.b
+      - PostgresLine.c
+      - PostgresLine.literal
+      - PostgresLine.toString
+      - PostgresLine.==
+      - PostgresLine.hashCode
+      - PostgresLineSegment
+      - PostgresLineSegment.PostgresLineSegment
+      - PostgresLineSegment.parse
+      - PostgresLineSegment.start
+      - PostgresLineSegment.end
+      - PostgresLineSegment.literal
+      - PostgresLineSegment.toString
+      - PostgresLineSegment.==
+      - PostgresLineSegment.hashCode
+      - PostgresBox
+      - PostgresBox.PostgresBox
+      - PostgresBox.parse
+      - PostgresBox.upperRight
+      - PostgresBox.lowerLeft
+      - PostgresBox.literal
+      - PostgresBox.toString
+      - PostgresBox.==
+      - PostgresBox.hashCode
+      - PostgresPath
+      - PostgresPath.PostgresPath
+      - PostgresPath.parse
+      - PostgresPath.points
+      - PostgresPath.isClosed
+      - PostgresPath.literal
+      - PostgresPath.toString
+      - PostgresPath.==
+      - PostgresPath.hashCode
+      - PostgresPolygon
+      - PostgresPolygon.PostgresPolygon
+      - PostgresPolygon.parse
+      - PostgresPolygon.points
+      - PostgresPolygon.literal
+      - PostgresPolygon.toString
+      - PostgresPolygon.==
+      - PostgresPolygon.hashCode
+      - PostgresCircle
+      - PostgresCircle.PostgresCircle
+      - PostgresCircle.parse
+      - PostgresCircle.center
+      - PostgresCircle.radius
+      - PostgresCircle.literal
+      - PostgresCircle.toString
+      - PostgresCircle.==
+      - PostgresCircle.hashCode
+      - PostgrestTypedQueryBuilder
+      - PostgrestTypedQueryBuilder.PostgrestTypedQueryBuilder
+      - PostgrestTypedQueryBuilder.table
+      - SupabaseTypedQueryBuilder
+      - SupabaseTypedQueryBuilder.SupabaseTypedQueryBuilder
+      - PostgrestTypedBuilder
+      - PostgrestTypedBuilder.asStream
+      - PostgrestTypedBuilder.catchError
+      - PostgrestTypedBuilder.then
+      - PostgrestTypedBuilder.timeout
+      - PostgrestTypedBuilder.whenComplete
+  database.query.select:
+    status: implemented
+    symbols:
+      - PostgrestQueryBuilder.select
+      - PostgrestTypedQueryBuilder.select
+      - PostgrestTypedQueryBuilder.selectOnly
+      - PostgrestTypedQueryBuilder.count
+      - PostgrestTypedCountBuilder
+      - PostgrestTypedCountBuilder.where
+      - PostgrestTypedTransformBuilder
+      - PostgrestTypedTransformBuilder.count
+    supporting_symbols:
+      - PostgrestColumnExpression.cast
+      - PostgrestColumnExpression.jsonText
+      - PostgrestColumnExpression.jsonTextAt
+      - PostgrestColumnExpression.jsonObject
+      - PostgrestColumnExpression.jsonObjectAt
+      - PostgrestStoredColumn.jsonText
+      - PostgrestStoredColumn.jsonTextAt
+      - PostgrestStoredColumn.jsonObject
+      - PostgrestStoredColumn.jsonObjectAt
+      - PostgrestCastTarget
+      - PostgrestCastTarget.PostgrestCastTarget
+      - PostgrestCastTarget.sqlType
+      - PostgrestCastTarget.text
+      - PostgrestCastTarget.integer
+      - PostgrestCastTarget.doublePrecision
+      - PostgrestCastTarget.boolean
+      - PostgrestColumnExpression.sum
+      - PostgrestColumnExpression.avg
+      - PostgrestColumnExpression.min
+      - PostgrestColumnExpression.max
+      - PostgrestColumnExpression.count
+      - PostgrestDerivedExpression
+      - PostgrestDerivedExpression.countAll
+      - PostgrestDerivedExpression.jsonText
+      - PostgrestDerivedExpression.jsonTextAt
+      - PostgrestDerivedExpression.jsonObject
+      - PostgrestDerivedExpression.jsonObjectAt
+      - PostgrestJsonPath
+      - PostgrestJsonPath.expression
+      - PostgrestJsonPath.responseKey
+      - PostgrestJsonPath.jsonText
+      - PostgrestJsonPath.jsonTextAt
+      - PostgrestJsonPath.jsonObject
+      - PostgrestJsonPath.jsonObjectAt
+  database.query.rpc:
+    status: implemented
+    note: "head and count are applied via type-safe chaining (.head()/.count()) rather than inline call options, which is the idiomatic Dart builder pattern; inline options cannot preserve the distinct return types."
+    symbols:
+      - PostgrestClient.rpc
+      - SupabaseClient.rpc
+    supporting_symbols:
+      - PostgrestQueryBuilder.count
+      - PostgrestRpc
+      - PostgrestRpc.call
+      - PostgrestRpc.rows
+      - PostgrestRpc.value
+      - PostgrestRpcBuilder.rpc
+      - PostgrestBuilder.count
+      - PostgrestTransformBuilder.head
+      - PostgrestTypedTransformBuilder.head
+  database.query.schema_selection:
+    status: implemented
+    symbols:
+      - PostgrestClient.schema
+      - SupabaseClient.schema
+    supporting_symbols:
+      - PostgrestClientOptions.schema
+      - SupabaseQuerySchema
+      - SupabaseQuerySchema.from
+      - SupabaseQuerySchema.rpc
+      - SupabaseQuerySchema.schema
+      - SupabaseQuerySchema.table
+  database.query.openapi_spec:
+    status: not_applicable
+    note: "The document is an untyped OpenAPI 2.0 JSON blob that no other part of the SDK consumes, and fetching it is a plain `GET` on the PostgREST root with `Accept: application/openapi+json` that callers can already issue with `package:http`. Dart consumers get typed tables and functions from `supabase_typegen`, which introspects the database through the Supabase CLI, so a client method would only rename that one request."
+
+  # database — mutate
+  database.mutate.insert:
+    status: implemented
+    note: "The typed insertAll and upsertAll always send Prefer: missing=default and take no defaultToNull, since their Insert types tell an absent field from an explicit null; the untyped insert and upsert keep defaultToNull with its default of true. The spec change is proposed in https://github.com/supabase/sdk/pull/306."
+    symbols:
+      - PostgrestQueryBuilder.insert
+      - PostgrestTypedQueryBuilder.insert
+      - PostgrestTypedQueryBuilder.insertAll
+  database.mutate.update:
+    status: implemented
+    symbols:
+      - PostgrestQueryBuilder.update
+      - PostgrestTypedQueryBuilder.update
+    supporting_symbols:
+      - PostgrestTypedUnscopedBuilder
+      - PostgrestTypedUnscopedBuilder.all
+      - PostgrestTypedUnscopedBuilder.where
+  database.mutate.upsert:
+    status: implemented
+    note: "The typed insertAll and upsertAll always send Prefer: missing=default and take no defaultToNull, since their Insert types tell an absent field from an explicit null; the untyped insert and upsert keep defaultToNull with its default of true. The spec change is proposed in https://github.com/supabase/sdk/pull/306."
+    symbols:
+      - PostgrestQueryBuilder.upsert
+      - PostgrestTypedQueryBuilder.upsert
+      - PostgrestTypedQueryBuilder.upsertAll
+  database.mutate.delete:
+    status: implemented
+    symbols:
+      - PostgrestQueryBuilder.delete
+      - PostgrestTypedDelete.delete
+    supporting_symbols:
+      - PostgrestTypedDelete
+      - PostgrestTypedReadOnlyDelete
+      - PostgrestTypedReadOnlyDelete.delete
+      - PostgrestTypedUnscopedBuilder
+      - PostgrestTypedUnscopedBuilder.all
+      - PostgrestTypedUnscopedBuilder.where
+  database.mutate.select_after_mutation:
+    status: implemented
+    symbols:
+      - PostgrestTransformBuilder.select
+      - PostgrestTypedTransformBuilder.select
+      - PostgrestTypedTransformBuilder.selectOnly
+  database.mutate.bulk_rows_with_differing_fields:
+    status: implemented
+    symbols:
+      - PostgrestQueryBuilder.insert
+      - PostgrestQueryBuilder.upsert
+      - PostgrestTypedQueryBuilder.insertAll
+      - PostgrestTypedQueryBuilder.upsertAll
+  database.mutate.missing_defaults:
+    status: implemented
+    note: "The typed insertAll and upsertAll always send Prefer: missing=default and take no defaultToNull, since their Insert types tell an absent field from an explicit null; the untyped insert and upsert keep defaultToNull with its default of true. The spec change is proposed in https://github.com/supabase/sdk/pull/306."
+    symbols:
+      - PostgrestQueryBuilder.insert
+      - PostgrestQueryBuilder.upsert
+      - PostgrestTypedQueryBuilder.insertAll
+      - PostgrestTypedQueryBuilder.upsertAll
+  database.mutate.count:
+    status: implemented
+    symbols:
+      - PostgrestBuilder.count
+      - PostgrestTypedTransformBuilder.count
+
+  # database — filters
+  database.using_filters.eq:
+    status: implemented
+    symbols:
+      - PostgrestFilterBuilder.eq
+      - SupabaseStreamFilterBuilder.eq
+      - PostgrestFilterableExpression.eq
+  database.using_filters.neq:
+    status: implemented
+    symbols:
+      - PostgrestFilterBuilder.neq
+      - SupabaseStreamFilterBuilder.neq
+      - PostgrestFilterableExpression.neq
+  database.using_filters.gt:
+    status: implemented
+    symbols:
+      - PostgrestFilterBuilder.gt
+      - SupabaseStreamFilterBuilder.gt
+      - PostgrestFilterableExpression.gt
+  database.using_filters.gte:
+    status: implemented
+    symbols:
+      - PostgrestFilterBuilder.gte
+      - SupabaseStreamFilterBuilder.gte
+      - PostgrestFilterableExpression.gte
+  database.using_filters.lt:
+    status: implemented
+    symbols:
+      - PostgrestFilterBuilder.lt
+      - SupabaseStreamFilterBuilder.lt
+      - PostgrestFilterableExpression.lt
+  database.using_filters.lte:
+    status: implemented
+    symbols:
+      - PostgrestFilterBuilder.lte
+      - SupabaseStreamFilterBuilder.lte
+      - PostgrestFilterableExpression.lte
+  database.using_filters.like:
+    status: implemented
+    symbols:
+      - PostgrestFilterBuilder.like
+      - SupabaseStreamFilterBuilder.like
+      - PostgrestTextFilters
+      - PostgrestTextFilters.like
+  database.using_filters.like_all:
+    status: implemented
+    symbols:
+      - PostgrestFilterBuilder.likeAllOf
+      - PostgrestTextFilters.likeAllOf
+  database.using_filters.like_any:
+    status: implemented
+    symbols:
+      - PostgrestFilterBuilder.likeAnyOf
+      - PostgrestTextFilters.likeAnyOf
+  database.using_filters.ilike:
+    status: implemented
+    symbols:
+      - PostgrestFilterBuilder.ilike
+      - SupabaseStreamFilterBuilder.ilike
+      - PostgrestTextFilters.ilike
+  database.using_filters.ilike_all:
+    status: implemented
+    symbols:
+      - PostgrestFilterBuilder.ilikeAllOf
+      - PostgrestTextFilters.ilikeAllOf
+  database.using_filters.ilike_any:
+    status: implemented
+    symbols:
+      - PostgrestFilterBuilder.ilikeAnyOf
+      - PostgrestTextFilters.ilikeAnyOf
+  database.using_filters.is:
+    status: implemented
+    symbols:
+      - PostgrestFilterBuilder.isFilter
+      - PostgrestFilterBuilder.isUnknown
+      - SupabaseStreamFilterBuilder.isFilter
+      - PostgrestBooleanFilters
+      - PostgrestBooleanFilters.isTrue
+      - PostgrestBooleanFilters.isFalse
+      - PostgrestNullableExpression.isNull
+  database.using_filters.is_distinct:
+    status: implemented
+    symbols:
+      - PostgrestFilterBuilder.isDistinct
+      - SupabaseStreamFilterBuilder.isDistinct
+      - PostgrestFilterableExpression.isDistinct
+  database.using_filters.in:
+    status: implemented
+    symbols:
+      - PostgrestFilterBuilder.inFilter
+      - SupabaseStreamFilterBuilder.inFilter
+      - PostgrestFilterableExpression.inFilter
+  database.using_filters.not_in:
+    status: implemented
+    note: "The column-expression surface has no dedicated notIn: negation is `not()` on the filter tree, so `Books.id.inFilter([1, 2]).not()` renders `id=not.in.(1,2)`."
+    symbols:
+      - PostgrestFilterBuilder.notInFilter
+      - PostgrestFilterBuilder.not
+  database.using_filters.contains:
+    status: implemented
+    note: "The operand literal is chosen by the column's Postgres type, not by the operator: `cs.{a,b}` for an array, `cs.[1,3)` for a range, `cs.{\"a\":1}` for jsonb. On the column-expression surface the array and range forms exist only on columns of that type, taking a List or a PostgresRange, and the JSON form is `containsJson` on JSON columns, which Postgres supports for `jsonb` only; the string builder takes one list, string or map argument."
+    symbols:
+      - PostgrestFilterBuilder.contains
+      - PostgrestArrayFilters
+      - PostgrestArrayFilters.contains
+      - PostgrestRangeFilters
+      - PostgrestRangeFilters.contains
+      - PostgrestMultirangeFilters
+      - PostgrestMultirangeFilters.contains
+      - PostgrestRangeFilters.containsElement
+      - PostgrestJsonFilters
+      - PostgrestJsonFilters.containsJson
+  database.using_filters.contained_by:
+    status: implemented
+    symbols:
+      - PostgrestFilterBuilder.containedBy
+      - PostgrestArrayFilters.containedBy
+      - PostgrestRangeFilters.containedBy
+      - PostgrestMultirangeFilters.containedBy
+      - PostgrestJsonFilters.containedByJson
+  database.using_filters.overlaps:
+    status: implemented
+    symbols:
+      - PostgrestFilterBuilder.overlaps
+      - PostgrestArrayFilters.overlaps
+      - PostgrestRangeFilters.overlaps
+      - PostgrestMultirangeFilters.overlaps
+  database.using_filters.match:
+    status: implemented
+    symbols:
+      - PostgrestFilterBuilder.match
+  database.using_filters.not:
+    status: implemented
+    symbols:
+      - PostgrestFilterBuilder.not
+      - PostgrestFilter.not
+      - SupabaseStreamFilterBuilder.not
+  database.using_filters.or:
+    status: implemented
+    symbols:
+      - PostgrestFilterBuilder.or
+      - PostgrestFilter.|
+  database.using_filters.range_gt:
+    status: implemented
+    symbols:
+      - PostgrestFilterBuilder.rangeGt
+      - PostgrestRangeFilters.rangeGt
+      - PostgrestMultirangeFilters.rangeGt
+  database.using_filters.range_gte:
+    status: implemented
+    symbols:
+      - PostgrestFilterBuilder.rangeGte
+      - PostgrestRangeFilters.rangeGte
+      - PostgrestMultirangeFilters.rangeGte
+  database.using_filters.range_lt:
+    status: implemented
+    symbols:
+      - PostgrestFilterBuilder.rangeLt
+      - PostgrestRangeFilters.rangeLt
+      - PostgrestMultirangeFilters.rangeLt
+  database.using_filters.range_lte:
+    status: implemented
+    symbols:
+      - PostgrestFilterBuilder.rangeLte
+      - PostgrestRangeFilters.rangeLte
+      - PostgrestMultirangeFilters.rangeLte
+  database.using_filters.range_adjacent:
+    status: implemented
+    symbols:
+      - PostgrestFilterBuilder.rangeAdjacent
+      - PostgrestRangeFilters.rangeAdjacent
+      - PostgrestMultirangeFilters.rangeAdjacent
+  database.using_filters.text_search:
+    status: implemented
+    symbols:
+      - PostgrestFilterBuilder.textSearch
+      - PostgrestFilterableExpression.textSearch
+    supporting_symbols:
+      - TextSearchType
+  database.using_filters.regex:
+    status: implemented
+    symbols:
+      - PostgrestFilterBuilder.matchRegex
+      - SupabaseStreamFilterBuilder.matchRegex
+      - PostgrestTextFilters.matchRegex
+  database.using_filters.regex_icase:
+    status: implemented
+    symbols:
+      - PostgrestFilterBuilder.imatchRegex
+      - SupabaseStreamFilterBuilder.imatchRegex
+      - PostgrestTextFilters.imatchRegex
+  database.using_filters.raw:
+    status: implemented
+    symbols:
+      - PostgrestFilterBuilder.filter
+      - PostgrestTypedFilterBuilder
+      - PostgrestTypedFilterBuilder.where
+      - PostgrestFilter
+      - PostgrestFilter.raw
+      - PostgrestFilter.&
+      - PostgrestFilterableExpression.raw
+      - PostgrestFilterOperator
+      - PostgrestFilterOperator.token
+      - PostgrestFilterOperator.PostgrestFilterOperator
+
+  # database — modifiers
+  database.using_modifiers.order:
+    status: implemented
+    symbols:
+      - PostgrestTransformBuilder.order
+      - SupabaseStreamBuilder.order
+      - PostgrestTypedTransformBuilder.order
+      - SupabaseTypedStreamBuilder.order
+      - PostgrestOrderableExpression.asc
+      - PostgrestOrderableExpression.desc
+      - PostgrestOrderableExpression.nullsFirst
+      - PostgrestOrderableExpression.nullsLast
+      - PostgrestOrderableExpression.orderKey
+      - PostgrestStoredColumn.asc
+      - PostgrestStoredColumn.desc
+    supporting_symbols:
+      - PostgrestOrdering
+      - PostgrestOrdering.orderKey
+      - PostgrestOrdering.asc
+      - PostgrestOrdering.desc
+      - PostgrestOrdering.nullsFirst
+      - PostgrestOrdering.nullsLast
+      - PostgrestColumnOrdering
+      - PostgrestColumnOrdering.asc
+      - PostgrestColumnOrdering.desc
+  database.using_modifiers.limit:
+    status: implemented
+    symbols:
+      - PostgrestTransformBuilder.limit
+      - SupabaseStreamBuilder.limit
+      - PostgrestTypedTransformBuilder.limit
+      - SupabaseTypedStreamBuilder.limit
+  database.using_modifiers.range:
+    status: implemented
+    symbols:
+      - PostgrestTransformBuilder.range
+      - PostgrestTypedTransformBuilder.range
+  database.using_modifiers.single_row:
+    status: implemented
+    symbols:
+      - PostgrestTransformBuilder.single
+      - PostgrestTypedRowsBuilder.single
+    supporting_symbols:
+      - PostgrestTypedRowsBuilder
+  database.using_modifiers.maybe_single_row:
+    status: implemented
+    symbols:
+      - PostgrestTransformBuilder.maybeSingle
+      - PostgrestTypedRowsBuilder.maybeSingle
+  database.using_modifiers.max_affected_rows:
+    status: implemented
+    symbols:
+      - PostgrestTransformBuilder.maxAffected
+      - PostgrestTypedTransformBuilder.maxAffected
+  database.using_modifiers.format_csv:
+    status: implemented
+    symbols:
+      - PostgrestTransformBuilder.csv
+      - PostgrestTypedTransformBuilder.csv
+  database.using_modifiers.format_geojson:
+    status: implemented
+    symbols:
+      - PostgrestTransformBuilder.geojson
+      - PostgrestTypedTransformBuilder.geojson
+  database.using_modifiers.relationship_embed:
+    status: implemented
+    note: "Two spellings. The string builder takes query-string syntax in select(), for example `author(*)`. The column-expression surface declares a relation once on the table's namespace class as a PostgrestToOneRelation or PostgrestToManyRelation and either projects a column through it, `Books.author(Authors.name)`, which is compile-time checked in select position and, for the to-one direction only, in order position (a to-many order key is PGRST118 on the server), or selects the embed as a whole with `Books.author.select([Authors.id, Authors.name])` and `Books.author.select()` for `author(*)`. Entries of one relation in a select list are merged into a single embed. Filtering, ordering and limiting the rows inside an embed is a scope on the builder, `.embedded(Authors.books, (books) => books.where(Books.title.eq('Dune')).limit(1))`, typed against the embedded table; scopes nest into dotted paths. `.requiring(relation, scope)` takes the same scope and sends the embed as `!inner`, and `relation.isNull()` is a filter for the parent rows without a match."
+    symbols:
+      - PostgrestTransformBuilder.select
+      - PostgrestToOneRelation.call
+      - PostgrestToManyRelation.call
+      - PostgrestRelation.select
+      - PostgrestToOneRelation.select
+      - PostgrestToManyRelation.select
+      - PostgrestToManyRelation.count
+      - PostgrestTypedTransformBuilder.embedded
+      - PostgrestTypedTransformBuilder.requiring
+      - PostgrestRelation.isNull
+    supporting_symbols:
+      - PostgrestEmbeddedScope
+      - PostgrestEmbeddedScope.where
+      - PostgrestEmbeddedScope.requiring
+      - PostgrestEmbeddedScope.requiresMatch
+      - PostgrestEmbeddedScope.filter
+      - PostgrestEmbeddedScope.order
+      - PostgrestEmbeddedScope.limit
+      - PostgrestEmbeddedScope.range
+      - PostgrestEmbeddedScope.embedded
+      - PostgrestEmbeddedScope.relation
+      - PostgrestEmbeddedScope.orderings
+      - PostgrestEmbeddedScope.rowLimit
+      - PostgrestEmbeddedScope.rowOffset
+      - PostgrestEmbeddedScope.scopes
+      - PostgrestEmbed
+      - PostgrestEmbed.relation
+      - PostgrestEmbed.selections
+      - PostgrestEmbed.expression
+      - PostgrestToOneEmbed
+      - PostgrestToManyEmbed
+      - PostgrestEmbeddedCount
+      - PostgrestEmbeddedCount.relation
+      - PostgrestEmbeddedCount.expression
+      - PostgrestEmbeddedCount.responseKey
+      - PostgrestToOneRelation
+      - PostgrestToOneRelation.PostgrestToOneRelation
+      - PostgrestToOneRelation.computed
+      - PostgrestRelation
+      - PostgrestRelation.PostgrestRelation
+      - PostgrestRelation.computed
+      - PostgrestRelation.name
+      - PostgrestRelation.alias
+      - PostgrestRelation.key
+      - PostgrestRelation.responseKey
+      - PostgrestRelation.columns
+      - PostgrestRelation.referencedTable
+      - PostgrestRelation.referencedColumns
+      - PostgrestToManyRelation
+      - PostgrestToManyRelation.PostgrestToManyRelation
+      - PostgrestToManyRelation.computed
+      - PostgrestToOneColumn
+      - PostgrestToOneColumn.jsonText
+      - PostgrestToOneColumn.jsonTextAt
+      - PostgrestToOneColumn.jsonObject
+      - PostgrestToOneColumn.jsonObjectAt
+      - PostgrestToManyColumn
+      - PostgrestToManyColumn.jsonText
+      - PostgrestToManyColumn.jsonTextAt
+      - PostgrestToManyColumn.jsonObject
+      - PostgrestToManyColumn.jsonObjectAt
+  database.using_modifiers.explain:
+    status: implemented
+    symbols:
+      - ExplainFormat
+      - PostgrestTransformBuilder.explain
+      - PostgrestTypedTransformBuilder.explain
+  database.using_modifiers.dry_run:
+    status: implemented
+    symbols:
+      - PostgrestTransformBuilder.dryRun
+      - PostgrestTypedTransformBuilder.dryRun
+  database.using_modifiers.strip_nulls:
+    status: implemented
+    symbols:
+      - PostgrestTransformBuilder.stripNulls
+      - PostgrestTypedTransformBuilder.stripNulls
+  database.using_modifiers.request_cancellation:
+    status: implemented
+    symbols:
+      - PostgrestBuilder.abortSignal
+    supporting_symbols:
+      - PostgrestFilterBuilder.abortSignal
+      - PostgrestQueryBuilder.abortSignal
+      - PostgrestTransformBuilder.abortSignal
+      - PostgrestTypedBuilder.abortSignal
+      - PostgrestTypedCountBuilder.abortSignal
+      - PostgrestTypedFilterBuilder.abortSignal
+      - PostgrestTypedQueryBuilder.abortSignal
+      - PostgrestTypedTransformBuilder.abortSignal
+
+  # database — configuration
+  database.configuration.auto_retry:
+    status: implemented
+    symbols:
+      - PostgrestClient.retryOptions
+      - PostgrestClientOptions.retryOptions
+      - PostgrestClient.retryableStatusCodes
+      - PostgrestBuilder.retry
+      - SupabaseRetryOptions
+      - SupabaseRetryOptions.enabled
+      - SupabaseRetryOptions.count
+      - SupabaseRetryOptions.initialDelay
+      - SupabaseRetryOptions.maxDelay
+      - SupabaseRetryOptions.randomizationFactor
+    supporting_symbols:
+      - PostgrestFilterBuilder.retry
+      - PostgrestQueryBuilder.retry
+      - PostgrestTransformBuilder.retry
+      - PostgrestTypedBuilder.retry
+      - PostgrestTypedCountBuilder.retry
+      - PostgrestTypedFilterBuilder.retry
+      - PostgrestTypedQueryBuilder.retry
+      - PostgrestTypedTransformBuilder.retry
+      - SupabaseRetryOptions.SupabaseRetryOptions
+      - SupabaseRetryOptions.copyWith
+      - SupabaseRetryOptions.delay
+      - SupabaseRetryOptions.==
+      - SupabaseRetryOptions.hashCode
+      - SupabaseRetryOptions.toString
+  database.configuration.request_timeout:
+    status: implemented
+    symbols:
+      - PostgrestClient.requestTimeout
+      - PostgrestClientOptions.requestTimeout
+      - PostgrestBuilder.requestTimeout
+    supporting_symbols:
+      - PostgrestBuilder.timeout
+      - PostgrestFilterBuilder.requestTimeout
+      - PostgrestQueryBuilder.requestTimeout
+      - PostgrestTransformBuilder.requestTimeout
+      - PostgrestTypedBuilder.requestTimeout
+      - PostgrestTypedCountBuilder.requestTimeout
+      - PostgrestTypedFilterBuilder.requestTimeout
+      - PostgrestTypedQueryBuilder.requestTimeout
+      - PostgrestTypedTransformBuilder.requestTimeout
+  database.configuration.access_token:
+    status: implemented
+    note: "There is no setter. The token is supplied as an accessToken callback on PostgrestClient that is resolved before every request, so a rotating token is picked up without a call to update it. Through SupabaseClient it is wired up automatically. A single request can override it with accessToken, which sends the raw token with the Bearer scheme."
+    symbols:
+      - PostgrestClient.PostgrestClient
+      - PostgrestBuilder.setHeader
+      - PostgrestBuilder.accessToken
+      - SupabaseClient.accessToken
+    supporting_symbols:
+      - PostgrestFilterBuilder.accessToken
+      - PostgrestQueryBuilder.accessToken
+      - PostgrestTransformBuilder.accessToken
+      - PostgrestTypedBuilder.accessToken
+      - PostgrestTypedCountBuilder.accessToken
+      - PostgrestTypedFilterBuilder.accessToken
+      - PostgrestTypedQueryBuilder.accessToken
+      - PostgrestTypedTransformBuilder.accessToken
+      - PostgrestFilterBuilder.setHeader
+      - PostgrestQueryBuilder.setHeader
+      - PostgrestTransformBuilder.setHeader
+      - PostgrestTypedBuilder.setHeader
+      - PostgrestTypedCountBuilder.setHeader
+      - PostgrestTypedFilterBuilder.setHeader
+      - PostgrestTypedQueryBuilder.setHeader
+      - PostgrestTypedTransformBuilder.setHeader
+
+  # database — generated types
+  database.generated_types.typed_queries:
+    status: implemented
+    symbols:
+      - PostgrestClient.table
+      - SupabaseClient.table
+      - SupabaseQuerySchema.table
+    supporting_symbols:
+      - PostgrestTable
+      - PostgrestTypedQueryBuilder
+      - PostgrestTypedFilterBuilder
+      - PostgrestTypedTransformBuilder
+      - PostgrestTypedBuilder
+  database.generated_types.typed_rpc:
+    status: implemented
+    symbols:
+      - PostgrestRpc.rows
+      - PostgrestRpc.value
+    supporting_symbols:
+      - PostgrestRpc
+
+  database.generated_types.server_time:
+    status: implemented
+    symbols:
+      - PostgresTimestamp.serverTime
+      - PostgresDate.serverTime
+      - PostgresTime.serverTime
+    supporting_symbols:
+      - PostgresTimestamp
+
+  # storage — file buckets
+  storage.file_buckets.access_bucket:
+    status: implemented
+    symbols:
+      - SupabaseStorageClient.from
+  storage.file_buckets.upload:
+    status: implemented
+    symbols:
+      - StorageFileApi.upload
+      - StorageFileApi.uploadBinary
+      - StorageFileApi.uploadStream
+    supporting_symbols:
+      - File
+      - FileOptions
+      - FileOptions.FileOptions
+      - FileOptions.cacheControl
+      - FileOptions.contentType
+      - FileOptions.headers
+      - FileOptions.upsert
+      - UploadResponse
+      - UploadResponse.UploadResponse
+      - UploadResponse.id
+      - UploadResponse.path
+      - UploadResponse.fullPath
+      - UploadResponse.toString
+  storage.file_buckets.transfer_progress:
+    status: implemented
+    symbols:
+      - StorageFileApi.upload
+      - StorageFileApi.uploadBinary
+      - StorageFileApi.uploadStream
+      - StorageFileApi.uploadToSignedUrl
+      - StorageFileApi.uploadBinaryToSignedUrl
+      - StorageFileApi.uploadStreamToSignedUrl
+      - StorageFileApi.update
+      - StorageFileApi.updateBinary
+      - StorageFileApi.updateStream
+      - StorageFileApi.download
+      - StorageFileApi.downloadStream
+    supporting_symbols:
+      - DownloadProgressCallback
+      - UploadProgressCallback
+  storage.file_buckets.upload_with_metadata:
+    status: implemented
+    symbols:
+      - FileOptions.metadata
+  storage.file_buckets.upload_with_signed_url:
+    status: implemented
+    symbols:
+      - StorageFileApi.uploadToSignedUrl
+      - StorageFileApi.uploadBinaryToSignedUrl
+      - StorageFileApi.uploadStreamToSignedUrl
+  storage.file_buckets.resumable_upload:
+    status: implemented
+    symbols:
+      - StorageFileApi.resumableUpload
+      - StorageFileApi.resumableUploadBinary
+      - SupabaseStorageClient.resumableUploads
+      - SupabaseStorageClient.resumeUpload
+      - SupabaseStorageClient.resumeUploadBinary
+      - SupabaseStorageClient.discardResumableUpload
+    supporting_symbols:
+      - MemoryResumableUploadStorage
+      - MemoryResumableUploadStorage.getItem
+      - MemoryResumableUploadStorage.removeItem
+      - MemoryResumableUploadStorage.setItem
+      - ResumableUpload
+      - ResumableUpload.bucketId
+      - ResumableUpload.cancel
+      - ResumableUpload.done
+      - ResumableUpload.id
+      - ResumableUpload.path
+      - ResumableUpload.pause
+      - ResumableUpload.progress
+      - ResumableUpload.resume
+      - ResumableUpload.status
+      - ResumableUploadCancelledException
+      - ResumableUploadCancelledException.ResumableUploadCancelledException
+      - ResumableUploadCancelledException.exceptionName
+      - ResumableUploadCancelledException.uploadId
+      - ResumableUploadOptions
+      - ResumableUploadOptions.ResumableUploadOptions
+      - ResumableUploadOptions.chunkSize
+      - ResumableUploadOptions.copyWith
+      - ResumableUploadOptions.defaultChunkSize
+      - ResumableUploadOptions.defaultRetryDelays
+      - ResumableUploadOptions.retryDelays
+      - ResumableUploadOptions.retryTimeout
+      - ResumableUploadOptions.storage
+      - ResumableUploadProgress
+      - ResumableUploadProgress.==
+      - ResumableUploadProgress.ResumableUploadProgress
+      - ResumableUploadProgress.bytesUploaded
+      - ResumableUploadProgress.hashCode
+      - ResumableUploadProgress.status
+      - ResumableUploadProgress.toString
+      - ResumableUploadProgress.totalBytes
+      - ResumableUploadRecord
+      - ResumableUploadRecord.bucketId
+      - ResumableUploadRecord.createdAt
+      - ResumableUploadRecord.id
+      - ResumableUploadRecord.path
+      - ResumableUploadRecord.toString
+      - ResumableUploadRecord.totalBytes
+      - ResumableUploadStatus
+      - ResumableUploadStorage
+      - ResumableUploadStorage.ResumableUploadStorage
+      - ResumableUploadStorage.getItem
+      - ResumableUploadStorage.removeItem
+      - ResumableUploadStorage.setItem
+      - StorageClientOptions.copyWith
+      - StorageClientOptions.resumableUploadOptions
+      - UploadResponse.versionId
+  storage.file_buckets.update_file:
+    status: implemented
+    symbols:
+      - StorageFileApi.update
+      - StorageFileApi.updateBinary
+      - StorageFileApi.updateStream
+  storage.file_buckets.download:
+    status: implemented
+    symbols:
+      - StorageFileApi.download
+    supporting_symbols:
+      - ByteRange
+      - ByteRange.ByteRange
+      - ByteRange.end
+      - ByteRange.start
+      - ByteRange.toString
+  storage.file_buckets.download_with_transform:
+    status: implemented
+    symbols:
+      - TransformOptions
+    supporting_symbols:
+      - RequestImageFormat
+      - ResizeMode
+      - TransformOptions.TransformOptions
+      - TransformOptions.format
+      - TransformOptions.height
+      - TransformOptions.quality
+      - TransformOptions.resize
+      - TransformOptions.width
+  storage.file_buckets.download_as_stream:
+    status: implemented
+    symbols:
+      - StorageFileApi.downloadStream
+      - StorageByteStream.collectBytes
+      - StorageByteStream.writeToFile
+    supporting_symbols:
+      - StorageByteStream
+      - StorageDownload
+      - StorageDownload.StorageDownload
+      - StorageDownload.contentLength
+      - StorageDownload.contentRange
+      - StorageDownload.contentType
+      - StorageDownload.headers
+      - StorageDownload.statusCode
+      - StorageDownloadTooLargeException
+      - StorageDownloadTooLargeException.StorageDownloadTooLargeException
+      - StorageDownloadTooLargeException.exceptionName
+      - StorageDownloadTooLargeException.maxBytes
+  storage.file_buckets.list_files:
+    status: implemented
+    note: "Only the cursor-based list-v2 endpoint is exposed, as list; the legacy offset-based list endpoint is not."
+    symbols:
+      - StorageFileApi.list
+    supporting_symbols:
+      - FileSort
+      - FileSort.FileSort
+      - FileSort.column
+      - FileSort.order
+      - FileSortColumn
+      - ListFilesOptions
+      - ListFilesOptions.ListFilesOptions
+      - ListFilesOptions.cursor
+      - ListFilesOptions.exactMatch
+      - ListFilesOptions.limit
+      - ListFilesOptions.prefix
+      - ListFilesOptions.sortBy
+      - ListFilesOptions.withDelimiter
+      - ListFilesResult
+      - ListFilesResult.ListFilesResult
+      - ListFilesResult.folders
+      - ListFilesResult.fromJson
+      - ListFilesResult.hasNext
+      - ListFilesResult.nextCursor
+      - ListFilesResult.objects
+      - ListedFile
+      - ListedFile.ListedFile
+      - ListedFile.createdAt
+      - ListedFile.fromJson
+      - ListedFile.id
+      - ListedFile.key
+      - ListedFile.metadata
+      - ListedFile.name
+      - ListedFile.updatedAt
+      - ListedFolder
+      - ListedFolder.ListedFolder
+      - ListedFolder.fromJson
+      - ListedFolder.key
+      - ListedFolder.name
+  storage.file_buckets.move:
+    status: implemented
+    symbols:
+      - StorageFileApi.move
+  storage.file_buckets.move_cross_bucket:
+    status: implemented
+    symbols:
+      - StorageFileApi.move
+  storage.file_buckets.copy:
+    status: implemented
+    symbols:
+      - StorageFileApi.copy
+  storage.file_buckets.copy_cross_bucket:
+    status: implemented
+    symbols:
+      - StorageFileApi.copy
+  storage.file_buckets.remove:
+    status: implemented
+    symbols:
+      - StorageFileApi.remove
+    supporting_symbols:
+      - FileObject
+      - FileObject.FileObject
+      - FileObject.bucketId
+      - FileObject.buckets
+      - FileObject.createdAt
+      - FileObject.fromJson
+      - FileObject.id
+      - FileObject.metadata
+      - FileObject.name
+      - FileObject.owner
+      - FileObject.updatedAt
+  storage.file_buckets.purge_cache:
+    status: implemented
+    symbols:
+      - StorageFileApi.purgeCache
+  storage.file_buckets.purge_bucket_cache:
+    status: implemented
+    symbols:
+      - StorageBucketApi.purgeBucketCache
+  storage.file_buckets.purge_project_cache:
+    status: implemented
+    symbols:
+      - StorageBucketApi.purgeProjectCache
+  storage.file_buckets.create_signed_url:
+    status: implemented
+    symbols:
+      - DownloadBehavior
+      - DownloadBehavior.named
+      - DownloadBehavior.withOriginalName
+      - StorageFileApi.createSignedUrl
+  storage.file_buckets.create_signed_urls:
+    status: implemented
+    symbols:
+      - StorageFileApi.createSignedUrls
+    supporting_symbols:
+      - SignedUrlFailure
+      - SignedUrlFailure.SignedUrlFailure
+      - SignedUrlFailure.error
+      - SignedUrlFailure.toString
+      - SignedUrlResult
+      - SignedUrlResult.SignedUrlResult
+      - SignedUrlResult.path
+      - SignedUrlSuccess
+      - SignedUrlSuccess.SignedUrlSuccess
+      - SignedUrlSuccess.signedUrl
+      - SignedUrlSuccess.toString
+  storage.file_buckets.create_signed_upload_url:
+    status: implemented
+    symbols:
+      - StorageFileApi.createSignedUploadUrl
+    supporting_symbols:
+      - SignedUploadUrlResponse
+      - SignedUploadUrlResponse.==
+      - SignedUploadUrlResponse.SignedUploadUrlResponse
+      - SignedUploadUrlResponse.hashCode
+      - SignedUploadUrlResponse.path
+      - SignedUploadUrlResponse.signedUrl
+      - SignedUploadUrlResponse.toString
+      - SignedUploadUrlResponse.token
+  storage.file_buckets.get_public_url:
+    status: implemented
+    symbols:
+      - StorageFileApi.getPublicUrl
+  storage.file_buckets.url_cache_nonce:
+    status: implemented
+    symbols:
+      - StorageFileApi.getPublicUrl
+  storage.file_buckets.file_exists:
+    status: implemented
+    symbols:
+      - StorageFileApi.exists
+  storage.file_buckets.file_info:
+    status: implemented
+    symbols:
+      - StorageFileApi.getMetadata
+    supporting_symbols:
+      - FileObjectV2
+      - FileObjectV2.FileObjectV2
+      - FileObjectV2.bucketId
+      - FileObjectV2.cacheControl
+      - FileObjectV2.contentType
+      - FileObjectV2.createdAt
+      - FileObjectV2.etag
+      - FileObjectV2.fromJson
+      - FileObjectV2.id
+      - FileObjectV2.lastModified
+      - FileObjectV2.metadata
+      - FileObjectV2.name
+      - FileObjectV2.size
+      - FileObjectV2.updatedAt
+      - FileObjectV2.version
+  storage.file_buckets.create_file_bucket:
+    status: implemented
+    symbols:
+      - StorageBucketApi.createBucket
+  storage.file_buckets.get_bucket:
+    status: implemented
+    symbols:
+      - StorageBucketApi.getBucket
+  storage.file_buckets.list_file_buckets:
+    status: implemented
+    symbols:
+      - StorageBucketApi.listBuckets
+      - ListBucketsOptions
+      - ListBucketsOptions.ListBucketsOptions
+      - ListBucketsOptions.limit
+      - ListBucketsOptions.offset
+      - ListBucketsOptions.search
+      - ListBucketsOptions.sortColumn
+      - ListBucketsOptions.sortOrder
+      - BucketSortColumn
+  storage.file_buckets.update_bucket:
+    status: implemented
+    symbols:
+      - StorageBucketApi.updateBucket
+  storage.file_buckets.delete_file_bucket:
+    status: implemented
+    symbols:
+      - StorageBucketApi.deleteBucket
+  storage.file_buckets.empty_bucket:
+    status: implemented
+    symbols:
+      - StorageBucketApi.emptyBucket
+  storage.file_buckets.request_cancellation:
+    status: implemented
+    symbols:
+      - StorageFileApi.upload
+      - StorageFileApi.uploadBinary
+      - StorageFileApi.uploadStream
+      - StorageFileApi.uploadToSignedUrl
+      - StorageFileApi.uploadBinaryToSignedUrl
+      - StorageFileApi.uploadStreamToSignedUrl
+      - StorageFileApi.update
+      - StorageFileApi.updateBinary
+      - StorageFileApi.updateStream
+      - StorageFileApi.download
+      - StorageFileApi.downloadStream
+  storage.file_buckets.bucket_versioning_status:
+    status: implemented
+    symbols:
+      - Bucket.versioningStatus
+      - BucketOptions.versioningStatus
+      - StorageBucketApi.createBucket
+      - StorageBucketApi.updateBucket
+    supporting_symbols:
+      - VersioningStatus
+  storage.file_buckets.get_bucket_lifecycle:
+    status: implemented
+    symbols:
+      - StorageBucketApi.getBucketLifecycle
+    supporting_symbols:
+      - LifecycleRule
+      - LifecycleRule.LifecycleRule
+      - LifecycleRule.fromJson
+      - LifecycleRule.id
+      - LifecycleRule.noncurrentVersionExpiration
+      - LifecycleRule.status
+      - LifecycleRuleStatus
+      - NoncurrentVersionExpiration
+      - NoncurrentVersionExpiration.NoncurrentVersionExpiration
+      - NoncurrentVersionExpiration.fromJson
+      - NoncurrentVersionExpiration.newerNoncurrentVersions
+      - NoncurrentVersionExpiration.noncurrentDays
+  storage.file_buckets.update_bucket_lifecycle:
+    status: implemented
+    symbols:
+      - StorageBucketApi.updateBucketLifecycle
+  storage.file_buckets.delete_bucket_lifecycle:
+    status: implemented
+    symbols:
+      - StorageBucketApi.deleteBucketLifecycle
+  storage.file_buckets.list_file_versions:
+    status: implemented
+    symbols:
+      - ListFilesOptions.deleteMarkers
+      - ListFilesOptions.noncurrentVersions
+    supporting_symbols:
+      - ListInclusion
+      - ListedFile.archivedAt
+      - ListedFile.isDeleteMarker
+      - ListedFile.isVersioned
+      - ListedFile.version
+  storage.file_buckets.file_info_specific_version:
+    status: implemented
+    symbols:
+      - StorageFileApi.getMetadata
+    supporting_symbols:
+      - FileObjectV2.archivedAt
+      - FileObjectV2.isDeleteMarker
+      - FileObjectV2.isVersioned
+  storage.file_buckets.download_specific_version:
+    status: implemented
+    symbols:
+      - StorageFileApi.download
+      - StorageFileApi.downloadStream
+      - StorageFileApi.createSignedUrl
+      - StorageFileApi.getPublicUrl
+  storage.file_buckets.copy_specific_version:
+    status: implemented
+    symbols:
+      - StorageFileApi.copy
+  storage.file_buckets.move_specific_version:
+    status: implemented
+    symbols:
+      - StorageFileApi.move
+  storage.file_buckets.remove_specific_version:
+    status: implemented
+    note: "Exposed as a dedicated removeVersions method taking FileVersion path and version pairs, rather than widening remove to accept both plain paths and pairs."
+    symbols:
+      - StorageFileApi.removeVersions
+    supporting_symbols:
+      - FileObject.archivedAt
+      - FileObject.isDeleteMarker
+      - FileObject.isVersioned
+      - FileObject.version
+      - FileVersion
+      - FileVersion.FileVersion
+      - FileVersion.path
+      - FileVersion.versionId
+
+  # storage — vector buckets
+  storage.vector_buckets.create_vector_bucket:
+    status: implemented
+    symbols:
+      - SupabaseStorageClient.vectors
+      - SupabaseVectorsClient
+      - SupabaseVectorsClient.createBucket
+  storage.vector_buckets.get_vector_bucket:
+    status: implemented
+    symbols:
+      - SupabaseVectorsClient.getBucket
+    supporting_symbols:
+      - VectorBucket
+      - VectorBucket.VectorBucket
+      - VectorBucket.name
+      - VectorBucket.creationTime
+      - VectorBucket.encryption
+      - VectorBucket.fromJson
+      - VectorBucketEncryption
+      - VectorBucketEncryption.VectorBucketEncryption
+      - VectorBucketEncryption.kmsKeyArn
+      - VectorBucketEncryption.serverSideEncryptionType
+      - VectorBucketEncryption.fromJson
+  storage.vector_buckets.list_vector_buckets:
+    status: implemented
+    symbols:
+      - SupabaseVectorsClient.listBuckets
+    supporting_symbols:
+      - VectorBucketList
+      - VectorBucketList.VectorBucketList
+      - VectorBucketList.buckets
+      - VectorBucketList.nextToken
+      - VectorBucketList.fromJson
+  storage.vector_buckets.delete_vector_bucket:
+    status: implemented
+    symbols:
+      - SupabaseVectorsClient.deleteBucket
+  storage.vector_buckets.access_vector_index:
+    status: implemented
+    symbols:
+      - SupabaseVectorsClient.from
+      - StorageVectorBucketApi
+      - StorageVectorBucketApi.bucketName
+      - StorageVectorBucketApi.index
+      - StorageVectorIndexApi
+      - StorageVectorIndexApi.bucketName
+      - StorageVectorIndexApi.indexName
+  storage.vector_buckets.create_index:
+    status: implemented
+    symbols:
+      - StorageVectorBucketApi.createIndex
+      - VectorDataType
+      - VectorDataType.value
+      - VectorDataType.fromValue
+      - DistanceMetric
+      - DistanceMetric.value
+      - DistanceMetric.fromValue
+  storage.vector_buckets.get_index:
+    status: implemented
+    symbols:
+      - StorageVectorBucketApi.getIndex
+      - VectorIndex
+      - VectorIndex.VectorIndex
+      - VectorIndex.name
+      - VectorIndex.bucketName
+      - VectorIndex.dataType
+      - VectorIndex.dimension
+      - VectorIndex.distanceMetric
+      - VectorIndex.nonFilterableMetadataKeys
+      - VectorIndex.creationTime
+      - VectorIndex.fromJson
+  storage.vector_buckets.list_indexes:
+    status: implemented
+    symbols:
+      - StorageVectorBucketApi.listIndexes
+      - VectorIndexList
+      - VectorIndexList.VectorIndexList
+      - VectorIndexList.indexes
+      - VectorIndexList.nextToken
+      - VectorIndexList.fromJson
+  storage.vector_buckets.delete_index:
+    status: implemented
+    symbols:
+      - StorageVectorBucketApi.deleteIndex
+  storage.vector_buckets.put_vectors:
+    status: implemented
+    symbols:
+      - StorageVectorIndexApi.putVectors
+      - Vector
+      - Vector.Vector
+      - Vector.key
+      - Vector.data
+      - Vector.metadata
+  storage.vector_buckets.get_vectors:
+    status: implemented
+    symbols:
+      - StorageVectorIndexApi.getVectors
+      - VectorMatch
+      - VectorMatch.VectorMatch
+      - VectorMatch.key
+      - VectorMatch.data
+      - VectorMatch.metadata
+      - VectorMatch.distance
+      - VectorMatch.fromJson
+  storage.vector_buckets.list_vectors:
+    status: implemented
+    symbols:
+      - StorageVectorIndexApi.listVectors
+      - VectorList
+      - VectorList.VectorList
+      - VectorList.vectors
+      - VectorList.nextToken
+      - VectorList.fromJson
+  storage.vector_buckets.delete_vectors:
+    status: implemented
+    symbols:
+      - StorageVectorIndexApi.deleteVectors
+  storage.vector_buckets.query_vectors:
+    status: implemented
+    symbols:
+      - StorageVectorIndexApi.queryVectors
+      - VectorQueryResult
+      - VectorQueryResult.VectorQueryResult
+      - VectorQueryResult.matches
+      - VectorQueryResult.distanceMetric
+      - VectorQueryResult.fromJson
+  storage.vector_buckets.parallel_scan:
+    status: implemented
+    note: "Exposed through listVectors' segmentCount/segmentIndex parameters rather than a separate method; both are validated client-side."
+    symbols:
+      - StorageVectorIndexApi.listVectors
+  # storage — analytics (Iceberg) buckets
+  storage.analytics.create_analytics_bucket:
+    status: implemented
+    symbols:
+      - StorageBucketApi.createAnalyticsBucket
+      - AnalyticsBucket
+      - AnalyticsBucket.AnalyticsBucket
+      - AnalyticsBucket.createdAt
+      - AnalyticsBucket.fromJson
+      - AnalyticsBucket.id
+      - AnalyticsBucket.name
+      - AnalyticsBucket.updatedAt
+  storage.analytics.list_analytics_buckets:
+    status: implemented
+    symbols:
+      - StorageBucketApi.listAnalyticsBuckets
+  storage.analytics.delete_analytics_bucket:
+    status: implemented
+    symbols:
+      - StorageBucketApi.deleteAnalyticsBucket
+  storage.analytics.create_namespace:
+    status: implemented
+    symbols:
+      - IcebergRestCatalog.createNamespace
+      - IcebergRestCatalog.createNamespaceIfNotExists
+  storage.analytics.list_namespaces:
+    status: implemented
+    symbols:
+      - IcebergRestCatalog.listNamespaces
+    supporting_symbols:
+      - ListNamespacesOptions
+      - ListNamespacesOptions.ListNamespacesOptions
+      - ListNamespacesOptions.pageSize
+      - ListNamespacesOptions.pageToken
+      - ListNamespacesOptions.parent
+      - ListNamespacesResult
+      - ListNamespacesResult.ListNamespacesResult
+      - ListNamespacesResult.namespaces
+      - ListNamespacesResult.nextPageToken
+  storage.analytics.delete_namespace:
+    status: implemented
+    symbols:
+      - IcebergRestCatalog.dropNamespace
+  storage.analytics.update_namespace_properties:
+    status: implemented
+    symbols:
+      - IcebergRestCatalog.updateNamespaceProperties
+    supporting_symbols:
+      - UpdateNamespacePropertiesResult
+      - UpdateNamespacePropertiesResult.UpdateNamespacePropertiesResult
+      - UpdateNamespacePropertiesResult.fromJson
+      - UpdateNamespacePropertiesResult.missing
+      - UpdateNamespacePropertiesResult.removed
+      - UpdateNamespacePropertiesResult.updated
+  storage.analytics.create_table:
+    status: implemented
+    symbols:
+      - IcebergRestCatalog.createTable
+      - IcebergRestCatalog.createTableIfNotExists
+      - IcebergRestCatalog.createTableResult
+    supporting_symbols:
+      - CreateTableRequest
+      - CreateTableRequest.CreateTableRequest
+      - CreateTableRequest.location
+      - CreateTableRequest.name
+      - CreateTableRequest.partitionSpecification
+      - CreateTableRequest.properties
+      - CreateTableRequest.schema
+      - CreateTableRequest.stageCreate
+      - CreateTableRequest.toJson
+      - CreateTableRequest.writeOrder
+  storage.analytics.list_tables:
+    status: implemented
+    symbols:
+      - IcebergRestCatalog.listTables
+    supporting_symbols:
+      - ListTablesOptions
+      - ListTablesOptions.ListTablesOptions
+      - ListTablesOptions.pageSize
+      - ListTablesOptions.pageToken
+      - ListTablesResult
+      - ListTablesResult.ListTablesResult
+      - ListTablesResult.identifiers
+      - ListTablesResult.nextPageToken
+  storage.analytics.load_table:
+    status: implemented
+    symbols:
+      - IcebergRestCatalog.loadTable
+      - IcebergRestCatalog.loadTableResult
+    supporting_symbols:
+      - LoadTableOptions
+      - LoadTableOptions.LoadTableOptions
+      - LoadTableOptions.ifNoneMatch
+      - LoadTableOptions.snapshots
+      - TableSnapshotScope
+  storage.analytics.update_table:
+    status: implemented
+    note: Data definition table updates (schema, partition spec, sort order, properties, location) are modelled as typed TableUpdate subclasses; snapshot, statistics and encryption key updates are sent through the TableUpdate.raw escape hatch.
+    symbols:
+      - IcebergRestCatalog.updateTable
+    supporting_symbols:
+      - AddPartitionSpecificationUpdate
+      - AddPartitionSpecificationUpdate.AddPartitionSpecificationUpdate
+      - AddPartitionSpecificationUpdate.specification
+      - AddPartitionSpecificationUpdate.toJson
+      - AddSchemaUpdate
+      - AddSchemaUpdate.AddSchemaUpdate
+      - AddSchemaUpdate.schema
+      - AddSchemaUpdate.toJson
+      - AddSortOrderUpdate
+      - AddSortOrderUpdate.AddSortOrderUpdate
+      - AddSortOrderUpdate.sortOrder
+      - AddSortOrderUpdate.toJson
+      - AssertCreate
+      - AssertCreate.AssertCreate
+      - AssertCreate.toJson
+      - AssertCurrentSchemaId
+      - AssertCurrentSchemaId.AssertCurrentSchemaId
+      - AssertCurrentSchemaId.currentSchemaId
+      - AssertCurrentSchemaId.toJson
+      - AssertDefaultSortOrderId
+      - AssertDefaultSortOrderId.AssertDefaultSortOrderId
+      - AssertDefaultSortOrderId.defaultSortOrderId
+      - AssertDefaultSortOrderId.toJson
+      - AssertDefaultSpecificationId
+      - AssertDefaultSpecificationId.AssertDefaultSpecificationId
+      - AssertDefaultSpecificationId.defaultSpecificationId
+      - AssertDefaultSpecificationId.toJson
+      - AssertLastAssignedFieldId
+      - AssertLastAssignedFieldId.AssertLastAssignedFieldId
+      - AssertLastAssignedFieldId.lastAssignedFieldId
+      - AssertLastAssignedFieldId.toJson
+      - AssertLastAssignedPartitionId
+      - AssertLastAssignedPartitionId.AssertLastAssignedPartitionId
+      - AssertLastAssignedPartitionId.lastAssignedPartitionId
+      - AssertLastAssignedPartitionId.toJson
+      - AssertReferenceSnapshotId
+      - AssertReferenceSnapshotId.AssertReferenceSnapshotId
+      - AssertReferenceSnapshotId.reference
+      - AssertReferenceSnapshotId.snapshotId
+      - AssertReferenceSnapshotId.toJson
+      - AssertTableUuid
+      - AssertTableUuid.AssertTableUuid
+      - AssertTableUuid.toJson
+      - AssertTableUuid.uuid
+      - AssignUuidUpdate
+      - AssignUuidUpdate.AssignUuidUpdate
+      - AssignUuidUpdate.toJson
+      - AssignUuidUpdate.uuid
+      - CommitTableResult
+      - CommitTableResult.CommitTableResult
+      - CommitTableResult.metadata
+      - CommitTableResult.metadataLocation
+      - RawTableUpdate
+      - RawTableUpdate.RawTableUpdate
+      - RawTableUpdate.action
+      - RawTableUpdate.body
+      - RawTableUpdate.toJson
+      - RemovePartitionSpecificationsUpdate
+      - RemovePartitionSpecificationsUpdate.RemovePartitionSpecificationsUpdate
+      - RemovePartitionSpecificationsUpdate.specificationIds
+      - RemovePartitionSpecificationsUpdate.toJson
+      - RemovePropertiesUpdate
+      - RemovePropertiesUpdate.RemovePropertiesUpdate
+      - RemovePropertiesUpdate.removals
+      - RemovePropertiesUpdate.toJson
+      - RemoveSchemasUpdate
+      - RemoveSchemasUpdate.RemoveSchemasUpdate
+      - RemoveSchemasUpdate.schemaIds
+      - RemoveSchemasUpdate.toJson
+      - RemoveSnapshotReferenceUpdate
+      - RemoveSnapshotReferenceUpdate.RemoveSnapshotReferenceUpdate
+      - RemoveSnapshotReferenceUpdate.referenceName
+      - RemoveSnapshotReferenceUpdate.toJson
+      - RemoveSnapshotsUpdate
+      - RemoveSnapshotsUpdate.RemoveSnapshotsUpdate
+      - RemoveSnapshotsUpdate.snapshotIds
+      - RemoveSnapshotsUpdate.toJson
+      - SetCurrentSchemaUpdate
+      - SetCurrentSchemaUpdate.SetCurrentSchemaUpdate
+      - SetCurrentSchemaUpdate.schemaId
+      - SetCurrentSchemaUpdate.toJson
+      - SetDefaultSortOrderUpdate
+      - SetDefaultSortOrderUpdate.SetDefaultSortOrderUpdate
+      - SetDefaultSortOrderUpdate.sortOrderId
+      - SetDefaultSortOrderUpdate.toJson
+      - SetDefaultSpecificationUpdate
+      - SetDefaultSpecificationUpdate.SetDefaultSpecificationUpdate
+      - SetDefaultSpecificationUpdate.specificationId
+      - SetDefaultSpecificationUpdate.toJson
+      - SetLocationUpdate
+      - SetLocationUpdate.SetLocationUpdate
+      - SetLocationUpdate.location
+      - SetLocationUpdate.toJson
+      - SetPropertiesUpdate
+      - SetPropertiesUpdate.SetPropertiesUpdate
+      - SetPropertiesUpdate.toJson
+      - SetPropertiesUpdate.updates
+      - SetSnapshotReferenceUpdate
+      - SetSnapshotReferenceUpdate.SetSnapshotReferenceUpdate
+      - SetSnapshotReferenceUpdate.reference
+      - SetSnapshotReferenceUpdate.referenceName
+      - SetSnapshotReferenceUpdate.toJson
+      - TableRequirement
+      - TableRequirement.TableRequirement
+      - TableRequirement.toJson
+      - TableUpdate
+      - TableUpdate.TableUpdate
+      - TableUpdate.raw
+      - TableUpdate.toJson
+      - UpgradeFormatVersionUpdate
+      - UpgradeFormatVersionUpdate.UpgradeFormatVersionUpdate
+      - UpgradeFormatVersionUpdate.formatVersion
+      - UpgradeFormatVersionUpdate.toJson
+  storage.analytics.delete_table:
+    status: implemented
+    symbols:
+      - IcebergRestCatalog.dropTable
+  storage.analytics.rename_table:
+    status: implemented
+    symbols:
+      - IcebergRestCatalog.renameTable
+  storage.analytics.register_table:
+    status: implemented
+    symbols:
+      - IcebergRestCatalog.registerTable
+    supporting_symbols:
+      - RegisterTableRequest
+      - RegisterTableRequest.RegisterTableRequest
+      - RegisterTableRequest.metadataLocation
+      - RegisterTableRequest.name
+      - RegisterTableRequest.overwrite
+      - RegisterTableRequest.toJson
+  storage.analytics.load_namespace_metadata:
+    status: implemented
+    symbols:
+      - IcebergRestCatalog.loadNamespaceMetadata
+  storage.analytics.namespace_exists:
+    status: implemented
+    symbols:
+      - IcebergRestCatalog.namespaceExists
+  storage.analytics.table_exists:
+    status: implemented
+    symbols:
+      - IcebergRestCatalog.tableExists
+  storage.analytics.access_catalog:
+    status: implemented
+    symbols:
+      - SupabaseStorageClient.analyticsCatalog
+    supporting_symbols:
+      - IcebergRestCatalog
+      - IcebergRestCatalog.IcebergRestCatalog
+      - IcebergRestCatalog.dispose
+
+  # storage — configuration
+  storage.configuration.auto_retry:
+    status: implemented
+    symbols:
+      - StorageClientOptions.retryOptions
+      - SupabaseStorageClient.retryOptions
+
+  # storage — errors
+  storage.errors.error_codes:
+    status: implemented
+    note: "The error code is read from the inherited SupabaseException.errorCode, which is declared in the shared internal package and so is not registrable on its own."
+    symbols:
+      - StorageException
+    supporting_symbols:
+      - StorageApiException
+      - StorageApiException.StorageApiException
+      - StorageApiException.exceptionName
+      - StorageApiException.fromJson
+      - StorageApiException.statusCode
+      - StorageException.StorageException
+      - StorageException.exceptionName
+      - StorageApiException.body
+      - StorageApiException.headers
+      - StorageTransportException
+      - StorageTransportException.StorageTransportException
+      - StorageTransportException.cause
+      - StorageTransportException.exceptionName
+
+  # realtime — channel
+  realtime.channel.subscribe:
+    status: implemented
+    symbols:
+      - RealtimeChannel.subscribe
+    supporting_symbols:
+      - ChannelState
+      - RealtimeChannel.onStatusChange
+      - RealtimeChannel.state
+      - RealtimeChannel.topic
+      - RealtimeSubscribeStatus
+      - RealtimeSubscribeStatusChange
+      - RealtimeSubscribeStatusChange.RealtimeSubscribeStatusChange
+      - RealtimeSubscribeStatusChange.error
+      - RealtimeSubscribeStatusChange.status
+      - RealtimeSubscribeStatusChange.toString
+  realtime.channel.unsubscribe:
+    status: implemented
+    symbols:
+      - RealtimeChannel.unsubscribe
+  realtime.channel.broadcast:
+    status: implemented
+    symbols:
+      - RealtimeChannel.sendBinaryBroadcastMessage
+      - RealtimeChannel.sendBroadcastMessage
+    supporting_symbols:
+      - ChannelResponse
+  realtime.channel.broadcast_http:
+    status: implemented
+    symbols:
+      - RealtimeChannel.httpSend
+      - RealtimeChannel.httpSendBinary
+  realtime.channel.broadcast_persist:
+    status: implemented
+    symbols:
+      - RealtimeChannel.httpSend
+      - RealtimeChannel.httpSendBinary
+      - RealtimeChannel.sendBinaryBroadcastMessage
+      - RealtimeChannel.sendBroadcastMessage
+    supporting_symbols:
+      - BroadcastPersistence
+      - BroadcastPersistence.==
+      - BroadcastPersistence.BroadcastPersistence
+      - BroadcastPersistence.expiresIn
+      - BroadcastPersistence.hashCode
+      - ChannelResponse
+  # realtime — client
+  realtime.client.channel:
+    status: implemented
+    symbols:
+      - RealtimeClient.channel
+      - SupabaseClient.channel
+  realtime.client.connect:
+    status: implemented
+    symbols:
+      - RealtimeChannel.subscribe
+      - RealtimeClient.connection
+    supporting_symbols:
+      - RealtimeClient.onMessage
+      - RealtimeClient.onStatusChange
+      - RealtimeConnectionStatus
+      - RealtimeConnectionStatusChange
+      - RealtimeConnectionStatusChange.RealtimeConnectionStatusChange
+      - RealtimeConnectionStatusChange.closeEvent
+      - RealtimeConnectionStatusChange.status
+      - RealtimeConnectionStatusChange.toString
+  realtime.client.disconnect:
+    status: implemented
+    symbols:
+      - RealtimeClient.connectionCloseTimeout
+      - RealtimeClient.disconnect
+      - RealtimeClientOptions.connectionCloseTimeout
+      - RealtimeConstants.defaultConnectionCloseTimeout
+    supporting_symbols:
+      - RealtimeConstants.webSocketCloseNormal
+      - RealtimeCloseEvent
+      - RealtimeCloseEvent.RealtimeCloseEvent
+      - RealtimeCloseEvent.code
+      - RealtimeCloseEvent.reason
+      - RealtimeCloseEvent.toString
+  realtime.client.connection_state:
+    status: implemented
+    symbols:
+      - RealtimeClient.connectionState
+      - SocketState
+    supporting_symbols:
+      - RealtimeClient.isConnected
+  realtime.client.get_channels:
+    status: implemented
+    symbols:
+      - RealtimeClient.channels
+      - SupabaseClient.channels
+  realtime.client.remove_channel:
+    status: implemented
+    symbols:
+      - RealtimeClient.removeChannel
+      - SupabaseClient.removeChannel
+  realtime.client.remove_all_channels:
+    status: implemented
+    symbols:
+      - RealtimeClient.removeAllChannels
+      - SupabaseClient.removeAllChannels
+  realtime.client.listen_heartbeats:
+    status: implemented
+    symbols:
+      - RealtimeClient.onHeartbeat
+      - RealtimeHeartbeatStatus
+  realtime.client.set_auth_token:
+    status: implemented
+    symbols:
+      - RealtimeClient.setAccessToken
+    supporting_symbols:
+      - RealtimeClient.accessToken
+
+  # realtime — subscriptions
+  realtime.subscriptions.broadcast:
+    status: implemented
+    symbols:
+      - RealtimeChannel.onBroadcast
+    supporting_symbols:
+      - BinaryBroadcastPayload
+      - BinaryBroadcastPayload.==
+      - BinaryBroadcastPayload.BinaryBroadcastPayload
+      - BinaryBroadcastPayload.bytes
+      - BinaryBroadcastPayload.hashCode
+      - BroadcastMessage
+      - BroadcastMessage.==
+      - BroadcastMessage.BroadcastMessage
+      - BroadcastMessage.event
+      - BroadcastMessage.hashCode
+      - BroadcastMessage.id
+      - BroadcastMessage.isReplayed
+      - BroadcastMessage.payload
+      - BroadcastMessage.toString
+      - BroadcastPayload
+      - BroadcastPayload.toString
+      - JsonBroadcastPayload
+      - JsonBroadcastPayload.==
+      - JsonBroadcastPayload.JsonBroadcastPayload
+      - JsonBroadcastPayload.hashCode
+      - JsonBroadcastPayload.value
+  realtime.subscriptions.postgres_changes:
+    status: implemented
+    symbols:
+      - PostgresType
+      - RealtimeChannel.onPostgresChanges
+      - RealtimeChannel.onSystemEvents
+      - RealtimeChannelConfig.replicationReady
+      - RealtimeSystemPayload
+      - RealtimeSystemPayload.RealtimeSystemPayload
+      - RealtimeSystemPayload.channel
+      - RealtimeSystemPayload.extension
+      - RealtimeSystemPayload.fromJson
+      - RealtimeSystemPayload.message
+      - RealtimeSystemPayload.status
+      - RealtimeSystemPayload.toString
+      - SupabaseTypedQueryBuilder.stream
+      - SupabaseTypedQueryBuilder.streamOnly
+      - SupabaseTypedStreamBuilder
+      - SupabaseTypedStreamBuilder.SupabaseTypedStreamBuilder
+      - SupabaseTypedStreamBuilder.isBroadcast
+      - SupabaseTypedStreamBuilder.listen
+      - SupabaseTypedStreamFilterBuilder
+      - SupabaseTypedStreamFilterBuilder.SupabaseTypedStreamFilterBuilder
+      - TypedPostgresChanges
+      - TypedPostgresChanges.onTableChanges
+      - TypedPostgresChanges.onTableChangesOnly
+    supporting_symbols:
+      - PostgresChangeEvent
+      - PostgresChangePayload
+      - PostgresChangePayload.==
+      - PostgresChangePayload.PostgresChangePayload
+      - PostgresChangePayload.commitTimestamp
+      - PostgresChangePayload.errors
+      - PostgresChangePayload.eventType
+      - PostgresChangePayload.fromJson
+      - PostgresChangePayload.hashCode
+      - PostgresChangePayload.newRecord
+      - PostgresChangePayload.oldRecord
+      - PostgresChangePayload.schema
+      - PostgresChangePayload.table
+      - PostgresChangePayload.toString
+      - PostgresColumn
+      - PostgresColumn.PostgresColumn
+      - PostgresColumn.flags
+      - PostgresColumn.name
+      - PostgresColumn.type
+      - PostgresColumn.typeModifier
+      - TypedPostgresChange
+      - TypedPostgresChange.commitTimestamp
+      - TypedPostgresDelete
+      - TypedPostgresDelete.oldRow
+      - TypedPostgresDelete.toString
+      - TypedPostgresInsert
+      - TypedPostgresInsert.newRow
+      - TypedPostgresInsert.toString
+      - TypedPostgresUpdate
+      - TypedPostgresUpdate.newRow
+      - TypedPostgresUpdate.oldRow
+      - TypedPostgresUpdate.toString
+  realtime.subscriptions.postgres_changes_filter:
+    status: implemented
+    symbols:
+      - PostgresChangeFilter.negate
+      - PostgresChangeFilterType.token
+      - SupabaseTypedStreamFilterBuilder.filter
+      - PostgrestFilter.comparison
+      - PostgrestComparison
+      - PostgrestComparison.column
+      - PostgrestComparison.negated
+      - PostgrestComparison.operator
+      - PostgrestComparison.value
+    supporting_symbols:
+      - PostgresChangeFilter
+      - PostgresChangeFilter.PostgresChangeFilter
+      - PostgresChangeFilter.column
+      - PostgresChangeFilter.toString
+      - PostgresChangeFilter.type
+      - PostgresChangeFilter.value
+      - PostgresChangeFilterType
+  realtime.subscriptions.postgres_changes_wait:
+    status: implemented
+    symbols:
+      - RealtimeChannelConfig.waitForPostgresChanges
+    supporting_symbols:
+      - RealtimeChannelConfig.postgresChangesWaitTimeout
+  realtime.subscriptions.postgres_changes_multiple_filters:
+    status: implemented
+    symbols:
+      - RealtimeChannel.onPostgresChanges
+    supporting_symbols:
+      - PostgresChangeFilter
+  realtime.subscriptions.subscribe_presence:
+    status: implemented
+    symbols:
+      - RealtimeChannel.onPresenceSync
+      - RealtimeChannel.onPresenceJoin
+      - RealtimeChannel.onPresenceLeave
+    supporting_symbols:
+      - PresenceEvent
+      - RealtimePresenceJoinPayload
+      - RealtimePresenceJoinPayload.RealtimePresenceJoinPayload
+      - RealtimePresenceJoinPayload.currentPresences
+      - RealtimePresenceJoinPayload.fromJson
+      - RealtimePresenceJoinPayload.key
+      - RealtimePresenceJoinPayload.newPresences
+      - RealtimePresenceJoinPayload.toString
+      - RealtimePresenceLeavePayload
+      - RealtimePresenceLeavePayload.RealtimePresenceLeavePayload
+      - RealtimePresenceLeavePayload.currentPresences
+      - RealtimePresenceLeavePayload.fromJson
+      - RealtimePresenceLeavePayload.key
+      - RealtimePresenceLeavePayload.leftPresences
+      - RealtimePresenceLeavePayload.toString
+      - RealtimePresencePayload
+      - RealtimePresencePayload.RealtimePresencePayload
+      - RealtimePresencePayload.event
+      - RealtimePresencePayload.fromJson
+      - RealtimePresencePayload.toString
+      - RealtimePresenceSyncPayload
+      - RealtimePresenceSyncPayload.RealtimePresenceSyncPayload
+      - RealtimePresenceSyncPayload.fromJson
+      - RealtimePresenceSyncPayload.toString
+  realtime.subscriptions.private_channel:
+    status: implemented
+    symbols:
+      - RealtimeChannelConfig.private
+  realtime.subscriptions.broadcast_self:
+    status: implemented
+    symbols:
+      - RealtimeChannelConfig.self
+  realtime.subscriptions.broadcast_ack:
+    status: implemented
+    symbols:
+      - RealtimeChannelConfig.ack
+  realtime.subscriptions.broadcast_replay:
+    status: implemented
+    symbols:
+      - RealtimeChannelConfig.replay
+    supporting_symbols:
+      - ReplayOption
+      - ReplayOption.==
+      - ReplayOption.ReplayOption
+      - ReplayOption.hashCode
+      - ReplayOption.limit
+      - ReplayOption.since
+
+  # realtime — presence
+  realtime.presence.track:
+    status: implemented
+    symbols:
+      - RealtimeChannel.track
+  realtime.presence.untrack:
+    status: implemented
+    symbols:
+      - RealtimeChannel.untrack
+  realtime.presence.presence_state:
+    status: implemented
+    symbols:
+      - RealtimeChannel.presenceState
+    supporting_symbols:
+      - Presence
+      - Presence.Presence
+      - Presence.deepClone
+      - Presence.fromJson
+      - Presence.payload
+      - Presence.presenceReference
+      - Presence.toString
+      - SinglePresenceState
+      - SinglePresenceState.SinglePresenceState
+      - SinglePresenceState.key
+      - SinglePresenceState.presences
+      - SinglePresenceState.toString
+  realtime.presence.presence_key:
+    status: implemented
+    symbols:
+      - RealtimeChannelConfig.presenceKey
+
+  # realtime — configuration
+  realtime.configuration.custom_websocket_transport:
+    status: implemented
+    symbols:
+      - RealtimeClientOptions.transport
+    supporting_symbols:
+      - RealtimeClient.transport
+      - WebSocketTransport
+  realtime.configuration.reconnect_backoff:
+    status: implemented
+    symbols:
+      - RealtimeClient.reconnectAfter
+      - RealtimeClientOptions.reconnectAfter
+    supporting_symbols:
+      - TimerCalculation
+  realtime.configuration.heartbeat_interval:
+    status: implemented
+    symbols:
+      - RealtimeClient.heartbeatInterval
+      - RealtimeClientOptions.heartbeatInterval
+    supporting_symbols:
+      - RealtimeConstants.defaultHeartbeatInterval
+  realtime.configuration.access_token_callback:
+    status: implemented
+    note: "On connect the access token is resolved before the send buffer is flushed; buffered channel join payloads are patched with the token and re-sent so subscriptions authenticate correctly when the token resolves asynchronously (e.g. read from async storage)."
+    symbols:
+      - RealtimeClient.customAccessToken
+  realtime.configuration.custom_logger:
+    status: implemented
+    symbols:
+      - RealtimeClientOptions.logLevel
+    supporting_symbols:
+      - RealtimeLogLevel
+  realtime.configuration.binary_protocol:
+    status: implemented
+    symbols:
+      - RealtimeClient.encode
+      - RealtimeClient.decode
+      - RealtimeClientOptions.encode
+      - RealtimeClientOptions.decode
+    supporting_symbols:
+      - RealtimeDecode
+      - RealtimeEncode
+      - RealtimeMessage
+      - RealtimeMessage.RealtimeMessage
+      - RealtimeMessage.==
+      - RealtimeMessage.event
+      - RealtimeMessage.fromJson
+      - RealtimeMessage.hashCode
+      - RealtimeMessage.joinRef
+      - RealtimeMessage.payload
+      - RealtimeMessage.ref
+      - RealtimeMessage.toJson
+      - RealtimeMessage.toString
+      - RealtimeMessage.topic
+  realtime.configuration.deferred_disconnect:
+    status: implemented
+    symbols:
+      - RealtimeClientOptions.disconnectOnEmptyChannelsAfter
+      - RealtimeLifecycleOptions.disconnectAfterPause
+    supporting_symbols:
+      - RealtimeLifecycleOptions
+      - RealtimeLifecycleOptions.RealtimeLifecycleOptions
+      - RealtimeLifecycleOptions.manual
+      - RealtimeLifecycleOptions.managed
+  realtime.configuration.foreground_liveness_probe:
+    status: implemented
+    symbols:
+      - RealtimeClient.probeConnection
+    supporting_symbols:
+      - RealtimeClient.livenessProbeTimeout
+  realtime.configuration.network_path_wake:
+    status: partially_implemented
+    note: "The SDK ships no network monitor and so has no on/off option. The app passes a stream of reachability reports, for example from connectivity_plus, and the wake is off until it does."
+    symbols:
+      - RealtimeClientOptions.networkReachability
+
+  # functions
+  functions.invocation.invoke:
+    status: implemented
+    symbols:
+      - FunctionsResponse.statusCode
+      - FunctionsFetchException
+      - FunctionsFetchException.FunctionsFetchException
+      - FunctionsFetchException.exceptionName
+      - FunctionsRelayException
+      - FunctionsRelayException.FunctionsRelayException
+      - FunctionsRelayException.exceptionName
+      - FunctionsApiException
+      - FunctionsApiException.FunctionsApiException
+      - FunctionsApiException.exceptionName
+    supporting_symbols:
+      - FunctionsResponse
+      - FunctionsResponse.FunctionsResponse
+      - FunctionsResponse.headers
+  functions.invocation.auth_token:
+    status: implemented
+    note: "The token is supplied as an accessToken callback that is resolved before every invocation, so a rotating token is picked up without a call to update it. Through SupabaseClient it is wired up automatically. A single invocation can override it with an Authorization header."
+    symbols:
+      - FunctionsClient.FunctionsClient
+      - FunctionsClient.invoke
+  functions.invocation.method_override:
+    status: implemented
+    note: "The HttpMethod enum is shared with postgrest, so it also offers head, which supabase-js does not expose for function invocation."
+    symbols:
+      - FunctionsClient.invoke
+  functions.invocation.streaming_response:
+    status: implemented
+    symbols:
+      - FunctionsResponse.data
+  functions.invocation.region_selection:
+    status: implemented
+    symbols:
+      - FunctionsClientOptions.region
+    supporting_symbols:
+      - FunctionsRegion
+      - FunctionsRegion.any
+      - FunctionsRegion.apNortheast1
+      - FunctionsRegion.apNortheast2
+      - FunctionsRegion.apSouth1
+      - FunctionsRegion.apSoutheast1
+      - FunctionsRegion.apSoutheast2
+      - FunctionsRegion.caCentral1
+      - FunctionsRegion.custom
+      - FunctionsRegion.euCentral1
+      - FunctionsRegion.euWest1
+      - FunctionsRegion.euWest2
+      - FunctionsRegion.euWest3
+      - FunctionsRegion.saEast1
+      - FunctionsRegion.usEast1
+      - FunctionsRegion.usWest1
+      - FunctionsRegion.usWest2
+      - FunctionsRegion.value
+      - FunctionsRegion.values
+  functions.invocation.timeout:
+    status: implemented
+    symbols:
+      - FunctionsClient.invoke
+      - FunctionsClientOptions.requestTimeout
+  functions.invocation.request_cancellation:
+    status: implemented
+    symbols:
+      - FunctionsClient.invoke
+
+  # client
+  client.authentication_integration.third_party_auth:
+    status: implemented
+    symbols:
+      - SupabaseClient.accessToken
+  client.authentication_integration.cross_client_token_sync:
+    status: implemented
+    note: "The rest, storage and functions clients share an HTTP client that resolves the current access token on every request, so there is nothing to synchronize and they expose no setter. Realtime keeps one because it pushes the token over a live socket rather than per request."
+    symbols:
+      - RealtimeClient.setAccessToken
+      - SupabaseClient.accessToken
+  client.authentication_integration.oauth_flow_type:
+    status: implemented
+    symbols:
+      - AuthFlowType
+      - AuthClientOptions.authFlowType
+  client.authentication_integration.session_url_detection:
+    status: implemented
+    symbols:
+      - FlutterAuthClientOptions.detectSessionInUri
+      - FlutterAuthClientOptions.detectSessionInUriPredicate
+      - AuthClient.getSessionFromUrl
+    supporting_symbols:
+      - AuthRedirectType
+      - AuthSessionUrlResponse
+      - AuthSessionUrlResponse.AuthSessionUrlResponse
+      - AuthSessionUrlResponse.redirectType
+      - AuthSessionUrlResponse.session
+  client.session_management.custom_storage:
+    status: implemented
+    symbols:
+      - AuthAsyncStorage
+      - AuthClientOptions.asyncStorage
+    supporting_symbols:
+      - AuthAsyncStorage.AuthAsyncStorage
+      - AuthAsyncStorage.getItem
+      - AuthAsyncStorage.removeItem
+      - AuthAsyncStorage.setItem
+      - AuthClientOptions.storageKey
+      - AuthClient.storageKey
+      - MemoryAuthAsyncStorage
+      - MemoryAuthAsyncStorage.getItem
+      - MemoryAuthAsyncStorage.removeItem
+      - MemoryAuthAsyncStorage.setItem
+      - SharedPreferencesAuthAsyncStorage
+      - SharedPreferencesAuthAsyncStorage.SharedPreferencesAuthAsyncStorage
+      - SharedPreferencesAuthAsyncStorage.getItem
+      - SharedPreferencesAuthAsyncStorage.removeItem
+      - SharedPreferencesAuthAsyncStorage.setItem
+  client.session_management.persist_session:
+    status: implemented
+    symbols:
+      - AuthClientOptions.persistSession
+      - AuthClient.initialized
+      - AuthClient.recoverSession
+    supporting_symbols:
+      - defaultPersistSessionKey
+  client.request_configuration.custom_http_client:
+    status: implemented
+    symbols:
+      - PostgrestClient.httpClient
+      - RealtimeClient.httpClient
+    supporting_symbols:
+      - SupabaseClient.interceptors
+      - SupabaseClientInterceptor
+      - SupabaseClientInterceptor.SupabaseClientInterceptor
+      - SupabaseClientInterceptor.wrapTableExecutor
+      - SupabaseClientInterceptor.attach
+      - SupabaseClientInterceptor.resume
+      - SupabaseClientInterceptor.dispose
+  client.request_configuration.global_headers:
+    status: implemented
+    symbols:
+      - SupabaseClient.headers
+    supporting_symbols:
+      - FunctionsClient.headers
+      - FunctionsClient.setHeader
+      - AuthClient.headers
+      - AuthClient.setHeader
+      - PostgrestBuilder.setHeader
+      - PostgrestClient.headers
+      - PostgrestFilterBuilder.setHeader
+      - PostgrestQueryBuilder.setHeader
+      - PostgrestTransformBuilder.setHeader
+      - RealtimeClient.headers
+      - StorageBucketApi.headers
+      - StorageFileApi.headers
+      - StorageFileApi.setHeader
+      - SupabaseStorageClient.setHeader
+  client.observability.trace_propagation:
+    status: implemented
+    note: "W3C trace context propagation (traceparent/tracestate/baggage) to Supabase hosts only, with sampling-decision respect. When no trace is active the client originates an unsampled traceparent per call, shared by its retries with a fresh parent id per attempt, unless originateTraces is false, and exposes its trace id on SupabaseException.traceId. Origination for Edge Functions is off on the web by default and turned on with originateFunctionTraces, so their CORS preflights keep passing. The active context is supplied through a traceContextProvider callback, the idiomatic Dart equivalent of supabase-js's automatic extraction from the OpenTelemetry global API, since Dart has no ubiquitous ambient trace context. A traceparent that is not well-formed is dropped with a warning rather than propagated as supabase-js does, since here the header comes from application code rather than from the OpenTelemetry API."
+    symbols:
+      - TraceContext
+      - TraceContext.TraceContext
+      - TraceContext.fromCarrier
+      - TraceContext.w3c
+      - TraceContext.traceparent
+      - TraceContext.tracestate
+      - TraceContext.baggage
+      - TraceContextProvider
+      - TracePropagationOptions
+      - TracePropagationOptions.TracePropagationOptions
+      - TracePropagationOptions.originateFunctionTraces
+      - TracePropagationOptions.originateTraces
+      - TracePropagationOptions.respectSamplingDecision
+      - TracePropagationOptions.traceContextProvider
+  client.observability.diagnostic_logging:
+    status: implemented
+    note: "Records go through the `supabase` logger hierarchy of `package:logging` instead of a logger supplied when the client is constructed."
+    no_public_symbols: true
+  client.observability.client_info:
+    status: implemented
+    note: "Every client sends the header on its own; no API configures it beyond overriding X-Client-Info through the global headers."
+    no_public_symbols: true
+
+# Public API the matrix accounts for but that no single capability owns: shared
+# domain models, the exception hierarchies, the client and sub-API handles that
+# gate whole areas, and surface the canonical registry has no id for.
+supporting_symbols:
+  - AccessDelegation
+  - AccessDelegation.AccessDelegation
+  - AccessDelegation.value
+  - AdminUserAttributes
+  - AdminUserAttributes.==
+  - AdminUserAttributes.AdminUserAttributes
+  - AdminUserAttributes.appMetadata
+  - AdminUserAttributes.banDuration
+  - AdminUserAttributes.emailConfirm
+  - AdminUserAttributes.hashCode
+  - AdminUserAttributes.phoneConfirm
+  - AdminUserAttributes.toJson
+  - AdminUserAttributes.userMetadata
+  - AppMetadata
+  - AppMetadata.==
+  - AppMetadata.AppMetadata
+  - AppMetadata.[]
+  - AppMetadata.fromJson
+  - AppMetadata.hashCode
+  - AppMetadata.provider
+  - AppMetadata.providers
+  - AppMetadata.toJson
+  - AppMetadata.toString
+  - AsyncJsonCodec
+  - AsyncJsonCodec.decode
+  - AsyncJsonCodec.decodeBytes
+  - AsyncJsonCodec.dispose
+  - AsyncJsonCodec.encode
+  - AsyncJsonCodec.encodeBytes
+  - AuthApiException
+  - AuthApiException.==
+  - AuthApiException.AuthApiException
+  - AuthApiException.exceptionName
+  - AuthApiException.hashCode
+  - AuthApiException.statusCode
+  - AuthApiException.body
+  - AuthApiException.headers
+  - AuthClientOptions
+  - AuthClientOptions.AuthClientOptions
+  - AuthClientOptions.copyWith
+  - AuthClientOptions.requestTimeout
+  - AuthException
+  - AuthException.==
+  - AuthException.AuthException
+  - AuthException.exceptionName
+  - AuthException.hashCode
+  - AuthInvalidJwtException
+  - AuthInvalidJwtException.AuthInvalidJwtException
+  - AuthInvalidJwtException.exceptionName
+  - AuthPKCEGrantCodeExchangeException
+  - AuthPKCEGrantCodeExchangeException.AuthPKCEGrantCodeExchangeException
+  - AuthPKCEGrantCodeExchangeException.exceptionName
+  - AuthResponse
+  - AuthResponse.AuthResponse
+  - AuthResponse.fromJson
+  - AuthResponse.session
+  - AuthResponse.user
+  - AuthRetryableApiException
+  - AuthRetryableApiException.==
+  - AuthRetryableApiException.AuthRetryableApiException
+  - AuthRetryableApiException.exceptionName
+  - AuthRetryableApiException.hashCode
+  - AuthRetryableApiException.retryAfter
+  - AuthRetryableApiException.statusCode
+  - AuthRetryableApiException.body
+  - AuthRetryableApiException.headers
+  - AuthRetryableException
+  - AuthRetryableException.AuthRetryableException
+  - AuthRetryableFetchException
+  - AuthRetryableFetchException.AuthRetryableFetchException
+  - AuthRetryableFetchException.cause
+  - AuthRetryableFetchException.exceptionName
+  - AuthSessionMissingException
+  - AuthSessionMissingException.AuthSessionMissingException
+  - AuthSessionMissingException.exceptionName
+  - AuthUnknownException
+  - AuthUnknownException.AuthUnknownException
+  - AuthUnknownException.exceptionName
+  - AuthUnknownException.originalError
+  - AuthUnknownException.toString
+  - AuthWeakPasswordException
+  - AuthWeakPasswordException.AuthWeakPasswordException
+  - AuthWeakPasswordException.exceptionName
+  - AuthWeakPasswordException.reasons
+  - AuthWeakPasswordException.toString
+  - Bucket
+  - Bucket.Bucket
+  - Bucket.allowedMimeTypes
+  - Bucket.createdAt
+  - Bucket.fileSizeLimit
+  - Bucket.fromJson
+  - Bucket.id
+  - Bucket.name
+  - Bucket.owner
+  - Bucket.public
+  - Bucket.updatedAt
+  - BucketOptions
+  - BucketOptions.BucketOptions
+  - BucketOptions.allowedMimeTypes
+  - BucketOptions.fileSizeLimit
+  - BucketOptions.public
+  - CountOption
+  - ErrorCode
+  - ErrorCode.ErrorCode
+  - ErrorCode.code
+  - ErrorCode.fromCode
+  - Factor
+  - Factor.==
+  - Factor.Factor
+  - Factor.createdAt
+  - Factor.factorType
+  - Factor.friendlyName
+  - Factor.fromJson
+  - Factor.hashCode
+  - Factor.id
+  - Factor.status
+  - Factor.toJson
+  - Factor.toString
+  - Factor.updatedAt
+  - FactorStatus
+  - FactorType
+  - FlutterAuthClientOptions
+  - FlutterAuthClientOptions.FlutterAuthClientOptions
+  - FlutterAuthClientOptions.copyWith
+  - FunctionsException
+  - FunctionsException.FunctionsException
+  - FunctionsException.details
+  - FunctionsException.toString
+  - FunctionsApiException.statusCode
+  - FunctionsApiException.toString
+  - FunctionsApiException.body
+  - FunctionsApiException.headers
+  - FunctionsFetchException.cause
+  - FunctionsFetchException.toString
+  - FunctionsClient
+  - FunctionsClient.FunctionsClient
+  - FunctionsClient.dispose
+  - FunctionsClientOptions
+  - FunctionsClientOptions.FunctionsClientOptions
+  - FunctionsClientOptions.copyWith
+  - AuthAdminApi
+  - AuthAdminApi.AuthAdminApi
+  - AuthAdminMFAApi
+  - AuthAdminMFAApi.AuthAdminMFAApi
+  - AuthAdminOAuthApi
+  - AuthAdminOAuthApi.AuthAdminOAuthApi
+  - AuthAdminPasskeyApi
+  - AuthAdminPasskeyApi.AuthAdminPasskeyApi
+  - AuthClient
+  - AuthClient.AuthClient
+  - AuthClient.admin
+  - AuthClient.dispose
+  - AuthClient.mfa
+  - AuthClient.passkey
+  - AuthClientPasskey
+  - AuthClientSignInProvider
+  - AuthMFAApi
+  - AuthMFAApi.AuthMFAApi
+  - AuthPasskeyApi
+  - AuthPasskeyApi.AuthPasskeyApi
+  - Headers
+  - IcebergApiException
+  - IcebergApiException.IcebergApiException
+  - IcebergApiException.fromResponse
+  - IcebergApiException.statusCode
+  - IcebergApiException.toString
+  - IcebergApiException.body
+  - IcebergApiException.headers
+  - IcebergAuthenticationTimeoutException
+  - IcebergAuthenticationTimeoutException.IcebergAuthenticationTimeoutException
+  - IcebergAuthenticationTimeoutException.exceptionName
+  - IcebergCommitStateUnknownException
+  - IcebergCommitStateUnknownException.IcebergCommitStateUnknownException
+  - IcebergCommitStateUnknownException.exceptionName
+  - IcebergConflictException
+  - IcebergConflictException.IcebergConflictException
+  - IcebergConflictException.exceptionName
+  - IcebergException
+  - IcebergException.IcebergException
+  - IcebergException.code
+  - IcebergException.details
+  - IcebergNetworkException
+  - IcebergNetworkException.IcebergNetworkException
+  - IcebergNetworkException.cause
+  - IcebergNetworkException.exceptionName
+  - IcebergNotFoundException
+  - IcebergNotFoundException.IcebergNotFoundException
+  - IcebergNotFoundException.exceptionName
+  - IcebergServerException
+  - IcebergServerException.IcebergServerException
+  - IcebergServerException.exceptionName
+  - IcebergType
+  - IcebergType.IcebergType
+  - IcebergType.fromJson
+  - IcebergType.toJson
+  - IcebergUnknownException
+  - IcebergUnknownException.IcebergUnknownException
+  - IcebergUnknownException.exceptionName
+  - ListType
+  - ListType.ListType
+  - ListType.element
+  - ListType.elementId
+  - ListType.elementRequired
+  - ListType.fromJson
+  - ListType.toJson
+  - LoadTableResult
+  - LoadTableResult.LoadTableResult
+  - LoadTableResult.config
+  - LoadTableResult.etag
+  - LoadTableResult.fromJson
+  - LoadTableResult.metadata
+  - LoadTableResult.metadataLocation
+  - LoadTableResult.storageCredentials
+  - MapType
+  - MapType.MapType
+  - MapType.fromJson
+  - MapType.key
+  - MapType.keyId
+  - MapType.toJson
+  - MapType.value
+  - MapType.valueId
+  - MapType.valueRequired
+  - NullOrder
+  - NullOrder.NullOrder
+  - NullOrder.fromValue
+  - NullOrder.value
+  - OAuthClient
+  - OAuthClient.OAuthClient
+  - OAuthClient.clientId
+  - OAuthClient.clientName
+  - OAuthClient.clientSecret
+  - OAuthClient.clientType
+  - OAuthClient.clientUri
+  - OAuthClient.createdAt
+  - OAuthClient.fromJson
+  - OAuthClient.grantTypes
+  - OAuthClient.logoUri
+  - OAuthClient.redirectUris
+  - OAuthClient.registrationType
+  - OAuthClient.responseTypes
+  - OAuthClient.tokenEndpointAuthenticationMethod
+  - OAuthClient.updatedAt
+  - OAuthClientGrantType
+  - OAuthClientRegistrationType
+  - OAuthClientRegistrationType.fromValue
+  - OAuthClientResponseType
+  - OAuthClientType
+  - OAuthClientType.fromValue
+  - PartitionField
+  - PartitionField.PartitionField
+  - PartitionField.fieldId
+  - PartitionField.fromJson
+  - PartitionField.name
+  - PartitionField.sourceId
+  - PartitionField.toJson
+  - PartitionField.transform
+  - PartitionSpecification
+  - PartitionSpecification.PartitionSpecification
+  - PartitionSpecification.fields
+  - PartitionSpecification.fromJson
+  - PartitionSpecification.specificationId
+  - PartitionSpecification.toJson
+  - Passkey
+  - Passkey.==
+  - Passkey.Passkey
+  - Passkey.createdAt
+  - Passkey.friendlyName
+  - Passkey.fromJson
+  - Passkey.hashCode
+  - Passkey.id
+  - Passkey.lastUsedAt
+  - Passkey.toJson
+  - PostgrestBuilder
+  - PostgrestBuilder.PostgrestBuilder
+  - PostgrestBuilder.asStream
+  - PostgrestBuilder.catchError
+  - PostgrestBuilder.then
+  - PostgrestBuilder.whenComplete
+  - PostgrestBuilder.withConverter
+  - PostgrestApiException
+  - PostgrestApiException.PostgrestApiException
+  - PostgrestApiException.details
+  - PostgrestApiException.exceptionName
+  - PostgrestApiException.fromJson
+  - PostgrestApiException.hint
+  - PostgrestApiException.statusCode
+  - PostgrestApiException.toJson
+  - PostgrestApiException.toString
+  - PostgrestApiException.body
+  - PostgrestApiException.headers
+  - PostgrestException
+  - PostgrestException.PostgrestException
+  - PostgrestException.exceptionName
+  - PostgrestTransportException
+  - PostgrestTransportException.PostgrestTransportException
+  - PostgrestTransportException.cause
+  - PostgrestTransportException.exceptionName
+  - PostgrestClient
+  - PostgrestClient.PostgrestClient
+  - PostgrestClient.dispose
+  - PostgrestClient.url
+  - PostgrestClientOptions
+  - PostgrestClientOptions.PostgrestClientOptions
+  - PostgrestClientOptions.copyWith
+  - PostgrestConverter
+  - PostgrestFilterBuilder
+  - PostgrestFilterBuilder.PostgrestFilterBuilder
+  - PostgrestList
+  - PostgrestListResponse
+  - PostgrestMap
+  - PostgrestMapResponse
+  - PostgrestQueryBuilder
+  - PostgrestQueryBuilder.PostgrestQueryBuilder
+  - PostgrestResponse
+  - PostgrestResponse.PostgrestResponse
+  - PostgrestResponse.count
+  - PostgrestResponse.data
+  - PostgrestResponse.fromJson
+  - PostgrestResponse.toJson
+  - PostgrestResponse.toString
+  - PostgrestRpcBuilder
+  - PostgrestRpcBuilder.PostgrestRpcBuilder
+  - PostgrestTransformBuilder
+  - PostgrestTransformBuilder.PostgrestTransformBuilder
+  - PrimitiveType
+  - PrimitiveType.PrimitiveType
+  - PrimitiveType.name
+  - PrimitiveType.toJson
+  - RealtimeChannel
+  - RealtimeChannel.RealtimeChannel
+  - RealtimeChannelConfig
+  - RealtimeChannelConfig.==
+  - RealtimeChannelConfig.RealtimeChannelConfig
+  - RealtimeChannelConfig.hashCode
+  - RealtimeChannelConfig.presenceEnabled
+  - RealtimeChannelConfig.v2BroadcastCompatibility
+  - RealtimeClient
+  - RealtimeClient.RealtimeClient
+  - RealtimeClient.dispose
+  - RealtimeClient.endpoint
+  - RealtimeClient.endpointUrl
+  - RealtimeClient.parameters
+  - RealtimeClient.timeout
+  - RealtimeClientOptions
+  - RealtimeClientOptions.RealtimeClientOptions
+  - RealtimeClientOptions.copyWith
+  - RealtimeClientOptions.timeout
+  - RealtimeConstants
+  - RealtimeConstants.defaultTimeout
+  - RealtimeSubscribeException
+  - RealtimeSubscribeException.RealtimeSubscribeException
+  - RealtimeSubscribeException.details
+  - RealtimeSubscribeException.exceptionName
+  - RealtimeSubscribeException.status
+  - RealtimeSubscribeException.toString
+  - RealtimeException
+  - RealtimeException.RealtimeException
+  - RealtimeException.exceptionName
+  - RealtimeApiException
+  - RealtimeApiException.RealtimeApiException
+  - RealtimeApiException.body
+  - RealtimeApiException.exceptionName
+  - RealtimeApiException.headers
+  - RealtimeApiException.statusCode
+  - RealtimeTransportException
+  - RealtimeTransportException.RealtimeTransportException
+  - RealtimeTransportException.cause
+  - RealtimeTransportException.exceptionName
+  - Session
+  - Session.==
+  - Session.Session
+  - Session.accessToken
+  - Session.copyWith
+  - Session.expiresAt
+  - Session.expiresIn
+  - Session.fromJson
+  - Session.hashCode
+  - Session.isExpired
+  - Session.providerRefreshToken
+  - Session.providerToken
+  - Session.receivedAt
+  - Session.refreshToken
+  - Session.toJson
+  - Session.toString
+  - Session.tokenType
+  - Session.user
+  - Snapshot
+  - Snapshot.Snapshot
+  - Snapshot.fromJson
+  - Snapshot.manifestList
+  - Snapshot.parentSnapshotId
+  - Snapshot.schemaId
+  - Snapshot.sequenceNumber
+  - Snapshot.snapshotId
+  - Snapshot.summary
+  - Snapshot.timestamp
+  - Snapshot.toJson
+  - SnapshotReference
+  - SnapshotReference.SnapshotReference
+  - SnapshotReference.fromJson
+  - SnapshotReference.maxReferenceAge
+  - SnapshotReference.maxSnapshotAge
+  - SnapshotReference.minSnapshotsToKeep
+  - SnapshotReference.snapshotId
+  - SnapshotReference.toJson
+  - SnapshotReference.type
+  - SnapshotReferenceType
+  - SnapshotReferenceType.SnapshotReferenceType
+  - SnapshotReferenceType.fromValue
+  - SnapshotReferenceType.value
+  - SortDirection
+  - SortDirection.SortDirection
+  - SortDirection.fromValue
+  - SortDirection.value
+  - SortField
+  - SortField.SortField
+  - SortField.direction
+  - SortField.fromJson
+  - SortField.nullOrder
+  - SortField.sourceId
+  - SortField.toJson
+  - SortField.transform
+  - SortOrder
+  - SortOrder.SortOrder
+  - SortOrder.fields
+  - SortOrder.fromJson
+  - SortOrder.orderId
+  - SortOrder.toJson
+  - StorageBucketApi
+  - StorageBucketApi.StorageBucketApi
+  - StorageBucketApi.url
+  - StorageClientOptions
+  - StorageClientOptions.StorageClientOptions
+  - StorageClientOptions.requestTimeout
+  - StorageClientOptions.useNewHostname
+  - StorageCredential
+  - StorageCredential.StorageCredential
+  - StorageCredential.config
+  - StorageCredential.fromJson
+  - StorageCredential.prefix
+  - StorageFileApi
+  - StorageFileApi.bucketId
+  - StorageFileApi.url
+  - StructType
+  - StructType.StructType
+  - StructType.fields
+  - StructType.fromJson
+  - StructType.toJson
+  - Supabase
+  - Supabase.client
+  - Supabase.dispose
+  - Supabase.initialize
+  - Supabase.instance
+  - Supabase.isInitialized
+  - SupabaseClient
+  - SupabaseClient.SupabaseClient
+  - SupabaseClient.auth
+  - SupabaseClient.dispose
+  - SupabaseClient.functions
+  - SupabaseClient.realtime
+  - SupabaseClient.rest
+  - SupabaseClient.storage
+  - SupabaseQueryBuilder
+  - SupabaseQueryBuilder.stream
+  - SupabaseStorageClient
+  - SupabaseStorageClient.SupabaseStorageClient
+  - SupabaseStorageClient.dispose
+  - SupabaseStreamBuilder
+  - SupabaseStreamBuilder.SupabaseStreamBuilder
+  - SupabaseStreamBuilder.asyncExpand
+  - SupabaseStreamBuilder.asyncMap
+  - SupabaseStreamBuilder.isBroadcast
+  - SupabaseStreamBuilder.listen
+  - SupabaseStreamEvent
+  - SupabaseStreamFilterBuilder
+  - SupabaseStreamFilterBuilder.SupabaseStreamFilterBuilder
+  - TableField
+  - TableField.TableField
+  - TableField.documentation
+  - TableField.fromJson
+  - TableField.id
+  - TableField.initialDefault
+  - TableField.name
+  - TableField.required
+  - TableField.toJson
+  - TableField.type
+  - TableField.writeDefault
+  - TableIdentifier
+  - TableIdentifier.TableIdentifier
+  - TableIdentifier.fromJson
+  - TableIdentifier.name
+  - TableIdentifier.namespace
+  - TableIdentifier.toJson
+  - TableMetadata
+  - TableMetadata.TableMetadata
+  - TableMetadata.currentSchema
+  - TableMetadata.currentSchemaId
+  - TableMetadata.currentSnapshotId
+  - TableMetadata.defaultSortOrderId
+  - TableMetadata.defaultSpecificationId
+  - TableMetadata.formatVersion
+  - TableMetadata.fromJson
+  - TableMetadata.lastColumnId
+  - TableMetadata.lastUpdated
+  - TableMetadata.location
+  - TableMetadata.metadataLocation
+  - TableMetadata.partitionSpecifications
+  - TableMetadata.properties
+  - TableMetadata.references
+  - TableMetadata.schemas
+  - TableMetadata.snapshots
+  - TableMetadata.sortOrders
+  - TableMetadata.tableUuid
+  - TableSchema
+  - TableSchema.TableSchema
+  - TableSchema.fields
+  - TableSchema.fromJson
+  - TableSchema.identifierFieldIds
+  - TableSchema.schemaId
+  - TableSchema.toJson
+  - UnknownType
+  - UnknownType.UnknownType
+  - UnknownType.json
+  - UnknownType.toJson
+  - User
+  - User.==
+  - User.User
+  - User.actionLink
+  - User.appMetadata
+  - User.audience
+  - User.confirmationSentAt
+  - User.createdAt
+  - User.email
+  - User.emailChangeSentAt
+  - User.emailConfirmedAt
+  - User.factors
+  - User.fromJson
+  - User.hashCode
+  - User.id
+  - User.identities
+  - User.invitedAt
+  - User.isAnonymous
+  - User.lastSignInAt
+  - User.newEmail
+  - User.phone
+  - User.phoneConfirmedAt
+  - User.recoverySentAt
+  - User.role
+  - User.toJson
+  - User.toString
+  - User.updatedAt
+  - User.userMetadata
+  - UserIdentity
+  - UserIdentity.==
+  - UserIdentity.UserIdentity
+  - UserIdentity.copyWith
+  - UserIdentity.createdAt
+  - UserIdentity.fromJson
+  - UserIdentity.hashCode
+  - UserIdentity.id
+  - UserIdentity.identityData
+  - UserIdentity.identityId
+  - UserIdentity.lastSignInAt
+  - UserIdentity.provider
+  - UserIdentity.toJson
+  - UserIdentity.toString
+  - UserIdentity.updatedAt
+  - UserIdentity.userId
+  - UserResponse
+  - UserResponse.fromJson
+  - UserResponse.user
+  - YAJsonIsolate
+  - YAJsonIsolate.YAJsonIsolate
+  - YAJsonIsolate.debugName
+  - YAJsonIsolate.decode
+  - YAJsonIsolate.decodeBytes
+  - YAJsonIsolate.dispose
+  - YAJsonIsolate.encode
+  - YAJsonIsolate.encodeBytes
