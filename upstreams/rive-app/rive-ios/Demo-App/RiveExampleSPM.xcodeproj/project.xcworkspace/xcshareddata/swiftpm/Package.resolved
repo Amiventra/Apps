@@ -1,0 +1,14 @@
+{
+  "pins" : [
+    {
+      "identity" : "rive-ios",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/rive-app/rive-ios",
+      "state" : {
+        "branch" : "main",
+        "revision" : "103b0e2937a7d3e6583bf6b314ba56b41b1fe4e7"
+      }
+    }
+  ],
+  "version" : 2
+}

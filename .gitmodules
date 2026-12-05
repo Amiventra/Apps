@@ -13,9 +13,6 @@
 [submodule "wiredashio/wiredash-sdk"]
 	path = upstreams/wiredashio/wiredash-sdk
 	url = https://github.com/wiredashio/wiredash-sdk.git
-[submodule "rive-app/rive-ios"]
-	path = upstreams/rive-app/rive-ios
-	url = https://github.com/rive-app/rive-ios.git
 [submodule "rive-app/rive-android"]
 	path = upstreams/rive-app/rive-android
 	url = https://github.com/rive-app/rive-android.git
@@ -58,3 +55,6 @@
 [submodule "appium/appium-flutter-driver"]
 	path = upstreams/appium/appium-flutter-driver
 	url = https://github.com/appium/appium-flutter-driver.git
+[submodule "upstreams/rive-app/rive-ios/submodules/rive-runtime"]
+	path = upstreams/rive-app/rive-ios/submodules/rive-runtime
+	url = https://github.com/rive-app/rive-runtime.git

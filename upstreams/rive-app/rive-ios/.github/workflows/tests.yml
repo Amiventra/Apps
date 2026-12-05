@@ -1,0 +1,99 @@
+name: Run Rive tests
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+
+jobs:
+  run_tests:
+    name: Run Rive tests
+    runs-on: warp-macos-26-arm64-12x
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          token: ${{ secrets.PAT_GITHUB }}
+          submodules: true
+
+      - name: Configure venv
+        run: |
+          python3 -m venv .venv
+          source .venv/bin/activate
+          echo PATH=$PATH >> $GITHUB_ENV
+
+      - name: Add rive_build.sh to PATH
+        shell: bash
+        run: echo "${{github.workspace}}/submodules/rive-runtime/build" >> $GITHUB_PATH
+
+      - name: Installing pre-requisites
+        run: |
+          set -x
+          # Install some dependencies & premake5
+          brew install ninja
+          curl https://github.com/premake/premake-core/releases/download/v5.0.0-beta2/premake-5.0.0-beta2-macosx.tar.gz -L -o premake_macosx.tar.gz
+          tar -xvf premake_macosx.tar.gz 2>/dev/null
+          rm premake_macosx.tar.gz
+          sudo chmod a+x premake5
+          mkdir bin
+          cp premake5 bin/premake5
+          sudo mv premake5 /usr/local/bin
+          pip3 install ply
+
+      - name: Select Xcode 26
+        run: |
+          if command -v xcodes >/dev/null 2>&1; then
+            sudo xcodes select 26.5
+          else
+            APP=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -1)
+            echo "xcodes not found; selecting $APP"
+            sudo xcode-select -s "$APP/Contents/Developer"
+          fi
+          xcodebuild -version
+
+      - name: Ensure Metal toolchain
+        uses: ./.github/actions/ensure-metal-toolchain
+
+      - name: Build for iOS Simulator (using the cache, we should make an archive of course)
+        run: |
+          ./scripts/build.sh ios_sim release
+
+      # test.sh pipes through xcpretty, which the runner image doesn't ship.
+      # Pinned to the version the rive repo's iossim test job uses.
+      - name: Install xcpretty
+        run: sudo gem install xcpretty -v 0.4.1 --no-document
+
+      - name: Test iOS runtime
+        # xcpretty parses xcodebuild output through a Ruby regex that throws on
+        # non-ASCII bytes when the locale is US-ASCII; the runner image doesn't set a
+        # UTF-8 LANG, so set it here (matches the rive repo's iossim test job).
+        env:
+          LANG: en_US.UTF-8
+          LC_ALL: en_US.UTF-8
+        run: ./scripts/test.sh ios_sim
+
+      - name: Build for visionOS Simulator (using the cache, we should make an archive of course)
+        run: |
+          ./scripts/build.sh xrsimulator release
+
+      # - name: Test visionOS runtime
+      #   run: ./scripts/test.sh xrsimulator
+
+      - name: Build for tvOS Simulator (using the cache, we should make an archive of course)
+        run: |
+          ./scripts/build.sh appletvsimulator release
+
+      # - name: Test tvOS runtime
+      #   run: ./scripts/test.sh appletvsimulator
+
+      - name: Build for Mac Catalyst (using the cache, we should make an archive of course)
+        run: |
+          ./scripts/build.sh maccatalyst release
+
+      - name: Build for Mac (using the cache, we should make an archive of course)
+        run: |
+          ./scripts/build.sh macosx release
+
+      # - name: Test Mac Catalyst runtime
+      #   run: ./scripts/test.sh maccatalyst
