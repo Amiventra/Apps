@@ -11,8 +11,8 @@ PLUGIN = ROOT / "plugins/apps"
 SKILL = PLUGIN / "skills/apps-mobile-development"
 
 
-def git(*args):
-    return subprocess.check_output(["git", "-C", str(ROOT), *args], text=True).strip()
+def git(*args, root=ROOT):
+    return subprocess.check_output(["git", "-C", str(root), *args], text=True).strip()
 
 
 def check_plugin():
@@ -35,12 +35,12 @@ def check_plugin():
     assert not any(f.is_symlink() for f in PLUGIN.rglob("*")), "Plugin contains external symlink"
 
 
-def check_sources(strict):
-    rows = json.loads((ROOT / "sources.lock.json").read_text())["sources"]
+def check_sources(strict, root=ROOT):
+    rows = json.loads(git("show", "HEAD:sources.lock.json", root=root))["sources"]
     assert rows and len({r["repo"].lower() for r in rows}) == len(rows)
     actual = {}
     gitlinks = {}
-    for line in git("ls-tree", "-r", "-t", "HEAD", "--", "upstreams").splitlines():
+    for line in git("ls-tree", "-r", "-t", "HEAD", "--", "upstreams", root=root).splitlines():
         metadata, path = line.split("\t", 1)
         if metadata.startswith("160000 "):
             gitlinks[path] = metadata.split()[2]
@@ -69,7 +69,7 @@ def check_sources(strict):
                 assert gitlinks.pop(child_path) == child["commit"], f"Bad nested link in {repo}"
                 modules[child_path] = "https://github.com/" + child["repo"] + ".git"
     assert not gitlinks, f"Uncatalogued submodules: {list(gitlinks)}"
-    tracked = git("show", "HEAD:.gitmodules") if modules else ""
+    tracked = git("show", "HEAD:.gitmodules", root=root) if modules else ""
     from configparser import RawConfigParser
     config = RawConfigParser()
     if tracked:

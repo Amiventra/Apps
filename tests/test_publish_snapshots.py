@@ -53,7 +53,7 @@ class PublisherTests(unittest.TestCase):
             rows.append(row)
             (self.repo / row["path"]).mkdir(parents=True)
             git(self.repo, "config", "-f", ".gitmodules", f"submodule.{name}.path", row["path"])
-            git(self.repo, "config", "-f", ".gitmodules", f"submodule.{name}.url", f"https://github.com/{slug}")
+            git(self.repo, "config", "-f", ".gitmodules", f"submodule.{name}.url", f"https://github.com/{slug}.git")
             git(self.repo, "update-index", "--add", "--cacheinfo", f"160000,{row['commit']},{row['path']}")
         (self.repo / "sources.lock.json").write_text(json.dumps({"sources": rows}, indent=2) + "\n")
         tools = self.repo / "tools"
@@ -117,6 +117,56 @@ class PublisherTests(unittest.TestCase):
         self.assertEqual(git(self.repo, "rev-list", "--count", self.base + "..HEAD"), "2")
         self.assertNotIn("fabricated-sensitive-value", self.output.getvalue())
         self.assertEqual(git(self.repo, "status", "--porcelain"), "")
+
+    def update_lock(self):
+        (self.repo / "sources.lock.json").write_text(json.dumps({"sources": self.rows}, indent=2) + "\n")
+
+    def repin(self, row, message):
+        self.update_lock()
+        git(self.repo, "config", "-f", ".gitmodules", "submodule.repin.path", row["path"])
+        git(self.repo, "config", "-f", ".gitmodules", "submodule.repin.url", "https://github.com/" + row["repo"] + ".git")
+        git(self.repo, "rm", "-f", "-r", "--cached", "--ignore-unmatch", "--", row["path"])
+        git(self.repo, "update-index", "--add", "--cacheinfo", f"160000,{row['commit']},{row['path']}")
+        git(self.repo, "add", "sources.lock.json", ".gitmodules")
+        git(self.repo, "commit", "-qm", message)
+        git(self.repo, "push", "-q", "origin", "main")
+
+    def test_nested_dependency_removal_and_rename(self):
+        parent, child = self.rows
+        src = self.sources / parent["repo"]
+        previous = None
+        for name in ("old", "new", None):
+            if previous:
+                git(src, "update-index", "--force-remove", "--", previous)
+                (src / ".gitmodules").unlink()
+                git(src, "add", "-u")
+            nested = []
+            if name:
+                path = "deps/" + name
+                git(src, "config", "-f", ".gitmodules", "submodule.child.path", path)
+                git(src, "config", "-f", ".gitmodules", "submodule.child.url", "https://github.com/" + child["repo"] + ".git")
+                git(src, "add", ".gitmodules")
+                git(src, "update-index", "--add", "--cacheinfo", f"160000,{child['commit']},{path}")
+                nested = [{"path": path, "repo": child["repo"], "commit": child["commit"]}]
+            git(src, "-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "change nested")
+            parent.update(commit=git(src, "rev-parse", "HEAD"), tree=git(src, "rev-parse", "HEAD^{tree}"), nestedSubmodules=nested)
+            # The first repin replaces the original gitlink, later repins replace snapshots.
+            if previous is None and name == "old":
+                git(self.repo, "config", "-f", ".gitmodules", "--remove-section", "submodule.one")
+            self.repin(parent, "repin")
+            self.simulate()
+            modules = git(self.remote, "show", "refs/heads/main:.gitmodules")
+            if previous:
+                self.assertNotIn(parent["path"] + "/" + previous, modules)
+            if name:
+                self.assertIn(parent["path"] + "/" + path, modules)
+            previous = path if name else None
+
+    def test_candidate_validation_rejection_does_not_push(self):
+        with patch.object(publisher, "check_sources", side_effect=AssertionError("bad candidate")):
+            with self.assertRaisesRegex(publisher.PublishError, "before push"):
+                self.simulate()
+        self.assertEqual(git(self.remote, "rev-parse", "refs/heads/main"), self.base)
 
     def test_lfs_classifier_is_specific(self):
         self.assertIn("Git LFS", publisher.reject_reason(b"GH008: At least 1 unknown Git LFS object"))

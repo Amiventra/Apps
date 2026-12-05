@@ -279,6 +279,10 @@ def process_group(repo, rows, local_root, commit, gitdir):
                 git(repo, "update-index", "--skip-worktree", "-z", "--stdin",
                     data=b"\0".join(prefixes) + b"\0", env=environ)
             git(repo, "config", "--file", str(cfg), "--remove-section", modules[prefix])
+            # A repin may delete, rename, or retarget nested dependencies.
+            for old_path, section in module_map(repo, cfg).items():
+                if old_path.startswith(prefix + "/"):
+                    git(repo, "config", "--file", str(cfg), "--remove-section", section)
             expose_nested_modules(repo, cfg, nested)
             changed.append((name, prefix, tree))
             print(f"prepared {name} {pin}", flush=True)
