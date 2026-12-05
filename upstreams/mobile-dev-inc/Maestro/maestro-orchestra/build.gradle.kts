@@ -1,0 +1,59 @@
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
+
+plugins {
+    alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.detekt)
+}
+
+detekt {
+    buildUponDefaultConfig = false
+    allRules = false
+    autoCorrect = false
+    config = files("${rootDir}/detekt-guard.yml")
+}
+
+dependencies {
+    api(project(":maestro-orchestra-models"))
+    implementation(project(":maestro-client"))
+    api(project(":maestro-ai"))
+    api(project(":maestro-utils"))
+
+    api(libs.square.okio)
+    api(libs.jackson.core.databind)
+    api(libs.jackson.module.kotlin)
+    api(libs.jackson.dataformat.yaml)
+    implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.datafaker)
+    implementation(libs.kotlin.result)
+    implementation(libs.dd.plist)
+
+    testImplementation(libs.junit.jupiter.api)
+    testImplementation(libs.junit.jupiter.params)
+    testRuntimeOnly(libs.junit.jupiter.engine)
+
+    testImplementation(libs.google.truth)
+    testImplementation(libs.mockk)
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+kotlin {
+    jvmToolchain {
+        languageVersion.set(JavaLanguageVersion.of(17))
+    }
+}
+
+tasks.named("compileKotlin", KotlinCompilationTask::class.java) {
+    compilerOptions {
+        freeCompilerArgs.addAll("-Xjdk-release=17")
+    }
+}
+
+tasks.named<Test>("test") {
+    useJUnitPlatform()
+    environment.put("PROJECT_DIR", projectDir.absolutePath)
+}

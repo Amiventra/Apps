@@ -10,9 +10,6 @@
 [submodule "mjmirza/app-store-compliance"]
 	path = upstreams/mjmirza/app-store-compliance
 	url = https://github.com/mjmirza/app-store-compliance.git
-[submodule "mobile-dev-inc/Maestro"]
-	path = upstreams/mobile-dev-inc/Maestro
-	url = https://github.com/mobile-dev-inc/Maestro.git
 [submodule "wiredashio/wiredash-sdk"]
 	path = upstreams/wiredashio/wiredash-sdk
 	url = https://github.com/wiredashio/wiredash-sdk.git

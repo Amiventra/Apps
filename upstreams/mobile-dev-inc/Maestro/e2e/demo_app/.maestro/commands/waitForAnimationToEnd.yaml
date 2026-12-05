@@ -1,0 +1,44 @@
+appId: com.example.example
+tags:
+  - passing
+---
+- launchApp
+
+- tapOn: "Animation Test"
+- assertVisible: "Animate (30s)"
+# The page's buttons are in the hierarchy while its opening transition is still
+# drawing, so let that finish before timing a screen with nothing moving.
+- waitForAnimationToEnd
+
+# Test no blocking when no animation occurs
+- evalScript: ${maestro.startTime = new Date()}
+- waitForAnimationToEnd
+- evalScript: ${maestro.endTime = new Date()}
+- assertTrue: ${maestro.endTime - maestro.startTime < 3000} # Nothing to wait for: one screenshot comparison
+
+- tapOn: 
+    text: "Animate (30s)"
+    waitToSettleTimeoutMs: 100
+
+# Test small timeouts are honoured
+- evalScript: ${maestro.startTime = new Date()}
+- waitForAnimationToEnd:
+    timeout: 1000
+- evalScript: ${maestro.endTime = new Date()}
+- assertTrue: ${maestro.endTime - maestro.startTime > 1000}
+- assertTrue: ${maestro.endTime - maestro.startTime < 4000} # Some allowance for slow runners
+
+# Test variables are honoured
+- evalScript: ${output.myTimeout = 1000}
+- evalScript: ${maestro.startTime = new Date()}
+- waitForAnimationToEnd:
+    timeout: ${output.myTimeout}
+- evalScript: ${maestro.endTime = new Date()}
+- assertTrue: ${maestro.endTime - maestro.startTime > 1000}
+- assertTrue: ${maestro.endTime - maestro.startTime < 4000} # Some allowance for slow runners
+
+# Test defaults are honoured
+- evalScript: ${maestro.startTime = new Date()}
+- waitForAnimationToEnd
+- evalScript: ${maestro.endTime = new Date()}
+- assertTrue: ${maestro.endTime - maestro.startTime > 4000} # waitForAnimationToEnd waits for its default timeout or for the animation to actually stop
