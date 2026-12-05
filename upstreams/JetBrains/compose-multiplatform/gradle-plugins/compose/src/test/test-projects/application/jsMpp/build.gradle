@@ -1,0 +1,45 @@
+import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsEnvSpec
+import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsPlugin
+import org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsEnvSpec
+import org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsPlugin
+
+plugins {
+    id "org.jetbrains.kotlin.multiplatform"
+    id "org.jetbrains.compose"
+    id "org.jetbrains.kotlin.plugin.compose"
+}
+
+kotlin {
+    js(IR) {
+        browser()
+    }
+    jvm {}
+
+    sourceSets {
+        named("commonMain") {
+        }
+        named("jsMain") { 
+            dependencies {
+                implementation("org.jetbrains.compose.html:html-core:COMPOSE_VERSION_PLACEHOLDER")
+                implementation("org.jetbrains.compose.runtime:runtime:COMPOSE_VERSION_PLACEHOLDER")
+            }
+        }
+        named("jvmMain") {
+            dependencies {
+                implementation(compose.desktop.currentOs)
+            }
+        }
+    }
+}
+
+allprojects { subproject ->
+    // TODO https://youtrack.jetbrains.com/issue/CMP-11110 Remove compromised root certificate workaround after updating to Kotlin 2.5.0
+    // Override the node version to fix https://youtrack.jetbrains.com/issue/CMP-11011
+    // Workaround is from https://youtrack.jetbrains.com/issue/KT-90732
+    subproject.plugins.withType(NodeJsPlugin).configureEach {
+        subproject.extensions.getByType(NodeJsEnvSpec).version.set("26.12.1")
+    }
+    subproject.plugins.withType(WasmNodeJsPlugin).configureEach {
+        subproject.extensions.getByType(WasmNodeJsEnvSpec).version.set("26.12.1")
+    }
+}

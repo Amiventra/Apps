@@ -1,0 +1,8 @@
+modules:
+  - androidApp
+  - desktopApp
+  - iosApp
+  - shared
+  # Web support is temporarily disabled due to KTC-6153:
+  # https://youtrack.jetbrains.com/issue/KTC-6153
+  # - webApp

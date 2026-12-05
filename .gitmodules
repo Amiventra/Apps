@@ -1,9 +1,6 @@
 [submodule "supabase/cli"]
 	path = upstreams/supabase/cli
 	url = https://github.com/supabase/cli.git
-[submodule "JetBrains/compose-multiplatform"]
-	path = upstreams/JetBrains/compose-multiplatform
-	url = https://github.com/JetBrains/compose-multiplatform.git
 [submodule "pointfreeco/swift-composable-architecture"]
 	path = upstreams/pointfreeco/swift-composable-architecture
 	url = https://github.com/pointfreeco/swift-composable-architecture.git
