@@ -1,0 +1,141 @@
+@file:Suppress("DEPRECATION")
+
+package com.posthog.android
+
+import android.app.Activity
+import android.app.Application
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.SharedPreferences
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.content.res.Resources
+import android.net.ConnectivityManager
+import android.net.Uri
+import android.telephony.TelephonyManager
+import android.util.DisplayMetrics
+import com.posthog.PostHog
+import com.posthog.PostHogFake
+import org.junit.rules.TemporaryFolder
+import org.mockito.kotlin.any
+import org.mockito.kotlin.mock
+import org.mockito.kotlin.whenever
+
+public const val PROJECT_TOKEN: String = "_6SG-F7I1vCuZ-HdJL3VZQqjBlaSb1_20hDPwqMNnGI"
+public const val API_KEY_2: String = "_6SG-F7I1vCuZ-HdJL3VZQqjBlaSb1_20hDPwqMNnG2"
+
+public fun mockActivityUri(
+    uri: String,
+    referrer: Boolean = false,
+): Activity {
+    val activity = mock<Activity>()
+    val intent =
+        Intent().apply {
+            data = Uri.parse(uri)
+            if (referrer) {
+                putExtra(Intent.EXTRA_REFERRER, Uri.parse(uri))
+                putExtra(Intent.EXTRA_REFERRER_NAME, uri)
+            }
+        }
+    whenever(activity.intent).thenReturn(intent)
+    return activity
+}
+
+public fun mockScreenTitle(
+    throws: Boolean,
+    title: String,
+    activityName: String,
+    applicationLabel: String,
+): Activity {
+    val activity = mock<Activity>()
+    val pm = mock<PackageManager>()
+    val appInfo = mock<ApplicationInfo>()
+
+    if (throws) {
+        whenever(activity.title).thenThrow(IllegalStateException("title unavailable"))
+    } else {
+        whenever(activity.title).thenReturn(title)
+    }
+    whenever(appInfo.loadLabel(any())).thenReturn(applicationLabel)
+
+    val component = mock<ComponentName>()
+    whenever(component.className).thenReturn(activityName)
+    whenever(activity.componentName).thenReturn(component)
+    whenever(activity.localClassName).thenReturn(activityName)
+    whenever(activity.packageManager).thenReturn(pm)
+    whenever(activity.applicationInfo).thenReturn(appInfo) // Ensure applicationInfo is not null
+
+    return activity
+}
+
+public fun Context.mockPackageInfo(
+    name: String = "1.0.0",
+    code: Int = 1,
+) {
+    val pm = mock<PackageManager>()
+    whenever(packageManager).thenReturn(pm)
+    whenever(packageName).thenReturn("com.package")
+    val pi = PackageInfo()
+    pi.versionName = name
+    pi.versionCode = code
+    pi.packageName = "com.package"
+
+    whenever(pm.getPackageInfo(any<String>(), any<Int>())).thenReturn(pi)
+}
+
+public fun Context.mockAppInfo() {
+    val ap = mock<ApplicationInfo>()
+    whenever(applicationInfo).thenReturn(ap)
+    whenever(ap.loadLabel(any())).thenReturn("Title")
+}
+
+public fun Context.mockDisplayMetrics() {
+    val res = mock<Resources>()
+    whenever(resources).thenReturn(res)
+    val dm =
+        DisplayMetrics().apply {
+            density = 1f
+            heightPixels = 100
+            widthPixels = 150
+        }
+    val configuration = mock<Configuration>()
+    whenever(resources.configuration).thenReturn(configuration)
+    whenever(res.displayMetrics).thenReturn(dm)
+}
+
+public fun mockContextAppStart(
+    context: Context,
+    tmpDir: TemporaryFolder,
+) {
+    val app = mock<Application>()
+    whenever(context.applicationContext).thenReturn(app)
+    whenever(app.getDir(any(), any())).thenReturn(tmpDir.newFolder())
+    whenever(app.cacheDir).thenReturn(tmpDir.newFolder())
+    val sharedPreferences = mock<SharedPreferences>()
+    whenever(app.getSharedPreferences(any(), any())).thenReturn(sharedPreferences)
+}
+
+public fun mockPermission(
+    context: Context,
+    permission: Int = PackageManager.PERMISSION_GRANTED,
+): ConnectivityManager {
+    val cm = mock<ConnectivityManager>()
+    whenever(context.getSystemService(any())).thenReturn(cm)
+    whenever(context.checkPermission(any(), any(), any())).thenReturn(permission)
+    return cm
+}
+
+public fun Context.mockTelephone() {
+    val tm = mock<TelephonyManager>()
+    whenever(getSystemService(any())).thenReturn(tm)
+    whenever(tm.networkOperatorName).thenReturn("name")
+}
+
+public fun createPostHogFake(): PostHogFake {
+    val fake = PostHogFake()
+    PostHog.overrideSharedInstance(fake)
+    return fake
+}

@@ -1,0 +1,1509 @@
+public final class com/posthog/FeatureFlagResult {
+	public fun <init> (Ljava/lang/String;ZLjava/lang/String;Ljava/lang/Object;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEnabled ()Z
+	public final fun getKey ()Ljava/lang/String;
+	public final fun getPayload ()Ljava/lang/Object;
+	public final fun getPayloadAs (Ljava/lang/Class;)Ljava/lang/Object;
+	public final synthetic fun getValue ()Ljava/lang/Object;
+	public final fun getVariant ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/posthog/PersonProfiles : java/lang/Enum {
+	public static final field ALWAYS Lcom/posthog/PersonProfiles;
+	public static final field IDENTIFIED_ONLY Lcom/posthog/PersonProfiles;
+	public static final field NEVER Lcom/posthog/PersonProfiles;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/posthog/PersonProfiles;
+	public static fun values ()[Lcom/posthog/PersonProfiles;
+}
+
+public final class com/posthog/PostHog : com/posthog/PostHogStateless, com/posthog/PostHogInterface, com/posthog/internal/PostHogPushSubscriptionReceiver {
+	public static final field Companion Lcom/posthog/PostHog$Companion;
+	public fun addExceptionStep (Ljava/lang/String;Ljava/util/Map;)V
+	public fun alias (Ljava/lang/String;Ljava/util/Map;)V
+	public fun capture (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Date;Ljava/util/Map;)V
+	public fun captureAi (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Date;Ljava/util/Map;)Ljava/util/UUID;
+	public fun captureException (Ljava/lang/Throwable;Ljava/util/Map;Ljava/util/Map;)V
+	public fun captureFeatureInteraction (Ljava/lang/String;Ljava/lang/String;)V
+	public fun captureFeatureView (Ljava/lang/String;Ljava/lang/String;)V
+	public fun captureLog (Ljava/lang/String;Lcom/posthog/logs/PostHogLogSeverity;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;)V
+	public fun capturePushNotificationOpened (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;)V
+	public fun close ()V
+	public fun distinctId ()Ljava/lang/String;
+	public fun endSession ()V
+	public fun flush ()V
+	public fun getAllFeatureFlags ()Ljava/util/List;
+	public fun getAnonymousId ()Ljava/lang/String;
+	public fun getConfig ()Lcom/posthog/PostHogConfig;
+	public fun getDeviceId ()Ljava/lang/String;
+	public fun getFeatureFlag (Ljava/lang/String;Ljava/lang/Boolean;)Ljava/lang/Object;
+	public fun getFeatureFlagResult (Ljava/lang/String;Ljava/lang/Boolean;)Lcom/posthog/FeatureFlagResult;
+	public fun getLogger ()Lcom/posthog/logs/PostHogLogger;
+	public fun getSessionId ()Ljava/util/UUID;
+	public fun group (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;)V
+	public fun identify (Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;)V
+	public fun identify (Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;)V
+	public fun isFeatureEnabled (Ljava/lang/String;ZLjava/lang/Boolean;)Z
+	public fun isOptOut ()Z
+	public fun isSessionActive ()Z
+	public fun isSessionReplayActive ()Z
+	public fun onFeatureFlags (Lcom/posthog/PostHogFeatureFlagsCallback;)Lcom/posthog/PostHogFeatureFlagsSubscription;
+	public fun optIn ()V
+	public fun optOut ()V
+	public fun register (Ljava/lang/String;Ljava/lang/Object;)V
+	public fun registerPushNotificationToken (Ljava/lang/String;Ljava/lang/String;)V
+	public fun reloadFeatureFlags (Lcom/posthog/PostHogFeatureFlagsCallback;)V
+	public fun reset ()V
+	public fun resetGroupPropertiesForFlags (Ljava/lang/String;Z)V
+	public fun resetPersonPropertiesForFlags (Z)V
+	public fun screen (Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;)V
+	public fun setAppLanguage (Ljava/lang/String;)V
+	public fun setGroupPropertiesForFlags (Ljava/lang/String;Ljava/util/Map;Z)V
+	public fun setPersonProperties (Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;)V
+	public fun setPersonPropertiesForFlags (Ljava/util/Map;Z)V
+	public fun setup (Lcom/posthog/PostHogConfig;)V
+	public fun startSession ()V
+	public fun startSessionReplay (Z)V
+	public fun stopSessionReplay ()V
+	public fun unregister (Ljava/lang/String;)V
+	public fun unregisterPushNotificationToken ()V
+}
+
+public final class com/posthog/PostHog$Companion : com/posthog/PostHogInterface {
+	public fun addExceptionStep (Ljava/lang/String;Ljava/util/Map;)V
+	public fun alias (Ljava/lang/String;Ljava/util/Map;)V
+	public fun capture (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Date;Ljava/util/Map;)V
+	public fun captureAi (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Date;Ljava/util/Map;)Ljava/util/UUID;
+	public fun captureException (Ljava/lang/Throwable;Ljava/util/Map;Ljava/util/Map;)V
+	public fun captureFeatureInteraction (Ljava/lang/String;Ljava/lang/String;)V
+	public fun captureFeatureView (Ljava/lang/String;Ljava/lang/String;)V
+	public fun captureLog (Ljava/lang/String;Lcom/posthog/logs/PostHogLogSeverity;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;)V
+	public fun capturePushNotificationOpened (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;)V
+	public fun close ()V
+	public fun debug (Z)V
+	public fun distinctId ()Ljava/lang/String;
+	public fun endSession ()V
+	public fun flush ()V
+	public fun getAllFeatureFlags ()Ljava/util/List;
+	public fun getAnonymousId ()Ljava/lang/String;
+	public fun getConfig ()Lcom/posthog/PostHogConfig;
+	public fun getDeviceId ()Ljava/lang/String;
+	public fun getFeatureFlag (Ljava/lang/String;Ljava/lang/Boolean;)Ljava/lang/Object;
+	public fun getFeatureFlagResult (Ljava/lang/String;Ljava/lang/Boolean;)Lcom/posthog/FeatureFlagResult;
+	public fun getLogger ()Lcom/posthog/logs/PostHogLogger;
+	public fun getSessionId ()Ljava/util/UUID;
+	public fun group (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;)V
+	public fun identify (Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;)V
+	public fun isFeatureEnabled (Ljava/lang/String;ZLjava/lang/Boolean;)Z
+	public fun isOptOut ()Z
+	public fun isSessionActive ()Z
+	public fun isSessionReplayActive ()Z
+	public fun onFeatureFlags (Lcom/posthog/PostHogFeatureFlagsCallback;)Lcom/posthog/PostHogFeatureFlagsSubscription;
+	public fun optIn ()V
+	public fun optOut ()V
+	public final fun overrideSharedInstance (Lcom/posthog/PostHogInterface;)V
+	public fun register (Ljava/lang/String;Ljava/lang/Object;)V
+	public fun registerPushNotificationToken (Ljava/lang/String;Ljava/lang/String;)V
+	public fun reloadFeatureFlags (Lcom/posthog/PostHogFeatureFlagsCallback;)V
+	public fun reset ()V
+	public fun resetGroupPropertiesForFlags (Ljava/lang/String;Z)V
+	public fun resetPersonPropertiesForFlags (Z)V
+	public final fun resetSharedInstance ()V
+	public fun screen (Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;)V
+	public fun setAppLanguage (Ljava/lang/String;)V
+	public fun setGroupPropertiesForFlags (Ljava/lang/String;Ljava/util/Map;Z)V
+	public fun setPersonProperties (Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;)V
+	public fun setPersonPropertiesForFlags (Ljava/util/Map;Z)V
+	public fun setup (Lcom/posthog/PostHogConfig;)V
+	public fun startSession ()V
+	public fun startSessionReplay (Z)V
+	public fun stopSessionReplay ()V
+	public fun unregister (Ljava/lang/String;)V
+	public fun unregisterPushNotificationToken ()V
+	public final fun with (Lcom/posthog/PostHogConfig;)Lcom/posthog/PostHogInterface;
+}
+
+public abstract interface class com/posthog/PostHogBeforeSend {
+	public abstract fun run (Lcom/posthog/PostHogEvent;)Lcom/posthog/PostHogEvent;
+}
+
+public final class com/posthog/PostHogBootstrapConfig {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Z)V
+	public fun <init> (Ljava/lang/String;ZLjava/util/Map;)V
+	public fun <init> (Ljava/lang/String;ZLjava/util/Map;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;ZLjava/util/Map;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getDistinctId ()Ljava/lang/String;
+	public final fun getFeatureFlagPayloads ()Ljava/util/Map;
+	public final fun getFeatureFlags ()Ljava/util/Map;
+	public final fun isIdentifiedId ()Z
+}
+
+public final class com/posthog/PostHogCompression : java/lang/Enum {
+	public static final field GZIP Lcom/posthog/PostHogCompression;
+	public static final field NONE Lcom/posthog/PostHogCompression;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/posthog/PostHogCompression;
+	public static fun values ()[Lcom/posthog/PostHogCompression;
+}
+
+public class com/posthog/PostHogConfig {
+	public static final field Companion Lcom/posthog/PostHogConfig$Companion;
+	public static final field DEFAULT_CAPTURE_AI_MAX_EVENT_BYTES I
+	public static final field DEFAULT_CAPTURE_AI_MAX_QUEUE_SIZE I
+	public static final field DEFAULT_CAPTURE_AI_TIMEOUT_SECONDS I
+	public static final field DEFAULT_EU_ASSETS_HOST Ljava/lang/String;
+	public static final field DEFAULT_EU_HOST Ljava/lang/String;
+	public static final field DEFAULT_FEATURE_FLAG_CALLED_CACHE_SIZE I
+	public static final field DEFAULT_FLUSH_AT I
+	public static final field DEFAULT_FLUSH_INTERVAL_SECONDS I
+	public static final field DEFAULT_HOST Ljava/lang/String;
+	public static final field DEFAULT_MAX_BATCH_SIZE I
+	public static final field DEFAULT_MAX_QUEUE_SIZE I
+	public static final field DEFAULT_US_ASSETS_HOST Ljava/lang/String;
+	public static final field DEFAULT_US_HOST Ljava/lang/String;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;ZZZIZLjava/util/List;ZIIIIIILcom/posthog/PostHogEncryption;ZLkotlin/jvm/functions/Function1;ZLcom/posthog/PersonProfiles;ZLjava/net/Proxy;Lcom/posthog/surveys/PostHogSurveysConfig;Lcom/posthog/logs/PostHogLogsConfig;Lkotlin/jvm/functions/Function6;Lkotlin/jvm/functions/Function5;Lcom/posthog/errortracking/PostHogErrorTrackingConfig;Ljava/lang/String;Lcom/posthog/PostHogBootstrapConfig;Lkotlin/jvm/functions/Function3;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ZZZIZLjava/util/List;ZIIIIIILcom/posthog/PostHogEncryption;ZLkotlin/jvm/functions/Function1;ZLcom/posthog/PersonProfiles;ZLjava/net/Proxy;Lcom/posthog/surveys/PostHogSurveysConfig;Lcom/posthog/logs/PostHogLogsConfig;Lkotlin/jvm/functions/Function6;Lkotlin/jvm/functions/Function5;Lcom/posthog/errortracking/PostHogErrorTrackingConfig;Ljava/lang/String;Lcom/posthog/PostHogBootstrapConfig;Lkotlin/jvm/functions/Function3;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun addBeforeSend (Lcom/posthog/PostHogBeforeSend;)V
+	public final fun addIntegration (Lcom/posthog/PostHogIntegration;)V
+	public final fun getBeforeSendList ()Ljava/util/List;
+	public final fun getBootstrap ()Lcom/posthog/PostHogBootstrapConfig;
+	public final fun getCaptureAiCompression ()Lcom/posthog/PostHogCompression;
+	public final fun getCaptureAiMaxEventBytes ()I
+	public final fun getCaptureAiMaxQueueSize ()I
+	public final fun getCaptureAiTimeout ()I
+	public final fun getCompression ()Lcom/posthog/PostHogCompression;
+	public final fun getDebug ()Z
+	public final fun getDisableGeoIp ()Z
+	public final fun getEncryption ()Lcom/posthog/PostHogEncryption;
+	public final fun getErrorTrackingConfig ()Lcom/posthog/errortracking/PostHogErrorTrackingConfig;
+	public final fun getEvaluationContexts ()Ljava/util/List;
+	public final fun getFeatureFlagCalledCacheSize ()I
+	public final fun getFeatureFlagRequestMaxRetries ()I
+	public final fun getFlushAt ()I
+	public final fun getFlushIntervalSeconds ()I
+	public final fun getGetAnonymousId ()Lkotlin/jvm/functions/Function1;
+	public final fun getHost ()Ljava/lang/String;
+	public final fun getIntegrations ()Ljava/util/List;
+	public final fun getLogs ()Lcom/posthog/logs/PostHogLogsConfig;
+	public final fun getMaxBatchSize ()I
+	public final fun getMaxQueueSize ()I
+	public final fun getOptOut ()Z
+	public final fun getPersonProfiles ()Lcom/posthog/PersonProfiles;
+	public final fun getPreloadFeatureFlags ()Z
+	public final fun getProjectToken ()Ljava/lang/String;
+	public final fun getProxy ()Ljava/net/Proxy;
+	public final fun getPushIdentityProvider ()Lkotlin/jvm/functions/Function3;
+	public final fun getPushNotificationSubscriptionMaxRetries ()I
+	public final fun getReleaseIdentifier ()Ljava/lang/String;
+	public final fun getRemoteConfigProvider ()Lkotlin/jvm/functions/Function6;
+	public final fun getRequestHeaders ()Ljava/util/Map;
+	public final fun getReuseAnonymousId ()Z
+	public final fun getSendFeatureFlagEvent ()Z
+	public final fun getSessionReplay ()Z
+	public final fun getSetDefaultPersonProperties ()Z
+	public final fun getSurveys ()Z
+	public final fun getSurveysConfig ()Lcom/posthog/surveys/PostHogSurveysConfig;
+	public final synthetic fun getTracingHeaders ()Ljava/util/List;
+	public final fun removeBeforeSend (Lcom/posthog/PostHogBeforeSend;)V
+	public final fun removeIntegration (Lcom/posthog/PostHogIntegration;)V
+	public final fun setBootstrap (Lcom/posthog/PostHogBootstrapConfig;)V
+	public final fun setCaptureAiCompression (Lcom/posthog/PostHogCompression;)V
+	public final fun setCaptureAiMaxEventBytes (I)V
+	public final fun setCaptureAiMaxQueueSize (I)V
+	public final fun setCaptureAiTimeout (I)V
+	public final fun setCompression (Lcom/posthog/PostHogCompression;)V
+	public final fun setDebug (Z)V
+	public final fun setDisableGeoIp (Z)V
+	public final fun setEncryption (Lcom/posthog/PostHogEncryption;)V
+	public final fun setEvaluationContexts (Ljava/util/List;)V
+	public final fun setFeatureFlagCalledCacheSize (I)V
+	public final fun setFeatureFlagRequestMaxRetries (I)V
+	public final fun setFlushAt (I)V
+	public final fun setFlushIntervalSeconds (I)V
+	public final fun setGetAnonymousId (Lkotlin/jvm/functions/Function1;)V
+	public final fun setLogs (Lcom/posthog/logs/PostHogLogsConfig;)V
+	public final fun setMaxBatchSize (I)V
+	public final fun setMaxQueueSize (I)V
+	public final fun setOptOut (Z)V
+	public final fun setPersonProfiles (Lcom/posthog/PersonProfiles;)V
+	public final fun setPreloadFeatureFlags (Z)V
+	public final fun setProxy (Ljava/net/Proxy;)V
+	public final fun setPushIdentityProvider (Lkotlin/jvm/functions/Function3;)V
+	public final fun setPushNotificationSubscriptionMaxRetries (I)V
+	public final fun setReleaseIdentifier (Ljava/lang/String;)V
+	public final fun setRequestHeaders (Ljava/util/Map;)V
+	public final fun setReuseAnonymousId (Z)V
+	public final fun setSendFeatureFlagEvent (Z)V
+	public final fun setSessionReplay (Z)V
+	public final fun setSetDefaultPersonProperties (Z)V
+	public final fun setSurveys (Z)V
+	public final fun setSurveysConfig (Lcom/posthog/surveys/PostHogSurveysConfig;)V
+	public final fun setTracingHeaders (Ljava/util/List;)V
+}
+
+public final class com/posthog/PostHogConfig$Companion {
+}
+
+public abstract interface class com/posthog/PostHogCoreInterface {
+	public abstract fun close ()V
+	public abstract fun debug (Z)V
+	public static synthetic fun debug$default (Lcom/posthog/PostHogCoreInterface;ZILjava/lang/Object;)V
+	public abstract fun flush ()V
+	public abstract fun isOptOut ()Z
+	public abstract fun optIn ()V
+	public abstract fun optOut ()V
+	public abstract fun setup (Lcom/posthog/PostHogConfig;)V
+}
+
+public final class com/posthog/PostHogCoreInterface$DefaultImpls {
+	public static synthetic fun debug$default (Lcom/posthog/PostHogCoreInterface;ZILjava/lang/Object;)V
+}
+
+public abstract interface class com/posthog/PostHogEncryption {
+	public abstract fun decrypt (Ljava/io/InputStream;)Ljava/io/InputStream;
+	public abstract fun encrypt (Ljava/io/OutputStream;)Ljava/io/OutputStream;
+}
+
+public final class com/posthog/PostHogEvent {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Date;Ljava/util/UUID;Ljava/lang/String;Ljava/util/UUID;Ljava/util/Map;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Date;Ljava/util/UUID;Ljava/lang/String;Ljava/util/UUID;Ljava/util/Map;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/util/Map;
+	public final fun component4 ()Ljava/util/Date;
+	public final fun component5 ()Ljava/util/UUID;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Ljava/util/UUID;
+	public final fun component8 ()Ljava/util/Map;
+	public final fun component9 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Date;Ljava/util/UUID;Ljava/lang/String;Ljava/util/UUID;Ljava/util/Map;Ljava/lang/String;)Lcom/posthog/PostHogEvent;
+	public static synthetic fun copy$default (Lcom/posthog/PostHogEvent;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Date;Ljava/util/UUID;Ljava/lang/String;Ljava/util/UUID;Ljava/util/Map;Ljava/lang/String;ILjava/lang/Object;)Lcom/posthog/PostHogEvent;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getApiKey ()Ljava/lang/String;
+	public final fun getDistinctId ()Ljava/lang/String;
+	public final fun getEvent ()Ljava/lang/String;
+	public final fun getMessageId ()Ljava/util/UUID;
+	public final fun getOptions ()Ljava/util/Map;
+	public final fun getProperties ()Ljava/util/Map;
+	public final fun getSet ()Ljava/util/Map;
+	public final fun getTimestamp ()Ljava/util/Date;
+	public final fun getType ()Ljava/lang/String;
+	public final fun getUuid ()Ljava/util/UUID;
+	public fun hashCode ()I
+	public final fun isExceptionEvent ()Z
+	public final fun isFatalExceptionEvent ()Z
+	public final fun setApiKey (Ljava/lang/String;)V
+	public final fun setOptions (Ljava/util/Map;)V
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/posthog/PostHogEventName : java/lang/Enum {
+	public static final field CREATE_ALIAS Lcom/posthog/PostHogEventName;
+	public static final field Companion Lcom/posthog/PostHogEventName$Companion;
+	public static final field EXCEPTION Lcom/posthog/PostHogEventName;
+	public static final field FEATURE_FLAG_CALLED Lcom/posthog/PostHogEventName;
+	public static final field FEATURE_INTERACTION Lcom/posthog/PostHogEventName;
+	public static final field FEATURE_VIEW Lcom/posthog/PostHogEventName;
+	public static final field GROUP_IDENTIFY Lcom/posthog/PostHogEventName;
+	public static final field IDENTIFY Lcom/posthog/PostHogEventName;
+	public static final field SCREEN Lcom/posthog/PostHogEventName;
+	public static final field SET Lcom/posthog/PostHogEventName;
+	public static final field SNAPSHOT Lcom/posthog/PostHogEventName;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getEvent ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/posthog/PostHogEventName;
+	public static fun values ()[Lcom/posthog/PostHogEventName;
+}
+
+public final class com/posthog/PostHogEventName$Companion {
+	public final fun isUnsafeEditable (Ljava/lang/String;)Z
+}
+
+public abstract interface annotation class com/posthog/PostHogExperimental : java/lang/annotation/Annotation {
+}
+
+public abstract interface class com/posthog/PostHogFeatureFlagsCallback {
+	public abstract fun loaded (Lcom/posthog/PostHogFeatureFlagsLoaded;)V
+}
+
+public final class com/posthog/PostHogFeatureFlagsLoaded {
+	public final fun getErrorsLoading ()Z
+	public final fun getFlags ()Ljava/util/List;
+	public final fun getVariants ()Ljava/util/Map;
+}
+
+public final class com/posthog/PostHogFeatureFlagsSubscription {
+	public final fun unsubscribe ()V
+}
+
+public abstract interface class com/posthog/PostHogIntegration {
+	public fun install (Lcom/posthog/PostHogInterface;)V
+	public fun onChange ()V
+	public fun onRemoteConfig (Z)V
+	public static synthetic fun onRemoteConfig$default (Lcom/posthog/PostHogIntegration;ZILjava/lang/Object;)V
+	public fun uninstall ()V
+}
+
+public final class com/posthog/PostHogIntegration$DefaultImpls {
+	public static fun install (Lcom/posthog/PostHogIntegration;Lcom/posthog/PostHogInterface;)V
+	public static fun onChange (Lcom/posthog/PostHogIntegration;)V
+	public static fun onRemoteConfig (Lcom/posthog/PostHogIntegration;Z)V
+	public static synthetic fun onRemoteConfig$default (Lcom/posthog/PostHogIntegration;ZILjava/lang/Object;)V
+	public static fun uninstall (Lcom/posthog/PostHogIntegration;)V
+}
+
+public abstract interface class com/posthog/PostHogInterface : com/posthog/PostHogCoreInterface {
+	public abstract fun addExceptionStep (Ljava/lang/String;Ljava/util/Map;)V
+	public static synthetic fun addExceptionStep$default (Lcom/posthog/PostHogInterface;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)V
+	public abstract fun alias (Ljava/lang/String;Ljava/util/Map;)V
+	public static synthetic fun alias$default (Lcom/posthog/PostHogInterface;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)V
+	public abstract fun capture (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Date;Ljava/util/Map;)V
+	public static synthetic fun capture$default (Lcom/posthog/PostHogInterface;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Date;Ljava/util/Map;ILjava/lang/Object;)V
+	public abstract fun captureAi (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Date;Ljava/util/Map;)Ljava/util/UUID;
+	public static synthetic fun captureAi$default (Lcom/posthog/PostHogInterface;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Date;Ljava/util/Map;ILjava/lang/Object;)Ljava/util/UUID;
+	public abstract fun captureException (Ljava/lang/Throwable;Ljava/util/Map;Ljava/util/Map;)V
+	public static synthetic fun captureException$default (Lcom/posthog/PostHogInterface;Ljava/lang/Throwable;Ljava/util/Map;Ljava/util/Map;ILjava/lang/Object;)V
+	public abstract fun captureFeatureInteraction (Ljava/lang/String;Ljava/lang/String;)V
+	public static synthetic fun captureFeatureInteraction$default (Lcom/posthog/PostHogInterface;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)V
+	public abstract fun captureFeatureView (Ljava/lang/String;Ljava/lang/String;)V
+	public static synthetic fun captureFeatureView$default (Lcom/posthog/PostHogInterface;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)V
+	public abstract fun captureLog (Ljava/lang/String;Lcom/posthog/logs/PostHogLogSeverity;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;)V
+	public static synthetic fun captureLog$default (Lcom/posthog/PostHogInterface;Ljava/lang/String;Lcom/posthog/logs/PostHogLogSeverity;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;ILjava/lang/Object;)V
+	public abstract fun capturePushNotificationOpened (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;)V
+	public static synthetic fun capturePushNotificationOpened$default (Lcom/posthog/PostHogInterface;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;ILjava/lang/Object;)V
+	public abstract fun distinctId ()Ljava/lang/String;
+	public abstract fun endSession ()V
+	public abstract fun getAllFeatureFlags ()Ljava/util/List;
+	public abstract fun getAnonymousId ()Ljava/lang/String;
+	public abstract fun getDeviceId ()Ljava/lang/String;
+	public abstract fun getFeatureFlag (Ljava/lang/String;Ljava/lang/Boolean;)Ljava/lang/Object;
+	public static synthetic fun getFeatureFlag$default (Lcom/posthog/PostHogInterface;Ljava/lang/String;Ljava/lang/Boolean;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun getFeatureFlagResult (Ljava/lang/String;Ljava/lang/Boolean;)Lcom/posthog/FeatureFlagResult;
+	public static synthetic fun getFeatureFlagResult$default (Lcom/posthog/PostHogInterface;Ljava/lang/String;Ljava/lang/Boolean;ILjava/lang/Object;)Lcom/posthog/FeatureFlagResult;
+	public abstract fun getLogger ()Lcom/posthog/logs/PostHogLogger;
+	public abstract fun getSessionId ()Ljava/util/UUID;
+	public abstract fun group (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;)V
+	public static synthetic fun group$default (Lcom/posthog/PostHogInterface;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;ILjava/lang/Object;)V
+	public abstract fun identify (Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;)V
+	public static synthetic fun identify$default (Lcom/posthog/PostHogInterface;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;ILjava/lang/Object;)V
+	public abstract fun isFeatureEnabled (Ljava/lang/String;ZLjava/lang/Boolean;)Z
+	public static synthetic fun isFeatureEnabled$default (Lcom/posthog/PostHogInterface;Ljava/lang/String;ZLjava/lang/Boolean;ILjava/lang/Object;)Z
+	public abstract fun isSessionActive ()Z
+	public abstract fun isSessionReplayActive ()Z
+	public abstract fun onFeatureFlags (Lcom/posthog/PostHogFeatureFlagsCallback;)Lcom/posthog/PostHogFeatureFlagsSubscription;
+	public abstract fun register (Ljava/lang/String;Ljava/lang/Object;)V
+	public abstract fun registerPushNotificationToken (Ljava/lang/String;Ljava/lang/String;)V
+	public abstract fun reloadFeatureFlags (Lcom/posthog/PostHogFeatureFlagsCallback;)V
+	public static synthetic fun reloadFeatureFlags$default (Lcom/posthog/PostHogInterface;Lcom/posthog/PostHogFeatureFlagsCallback;ILjava/lang/Object;)V
+	public abstract fun reset ()V
+	public abstract fun resetGroupPropertiesForFlags (Ljava/lang/String;Z)V
+	public static synthetic fun resetGroupPropertiesForFlags$default (Lcom/posthog/PostHogInterface;Ljava/lang/String;ZILjava/lang/Object;)V
+	public abstract fun resetPersonPropertiesForFlags (Z)V
+	public static synthetic fun resetPersonPropertiesForFlags$default (Lcom/posthog/PostHogInterface;ZILjava/lang/Object;)V
+	public abstract fun screen (Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;)V
+	public static synthetic fun screen$default (Lcom/posthog/PostHogInterface;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;ILjava/lang/Object;)V
+	public abstract fun setAppLanguage (Ljava/lang/String;)V
+	public abstract fun setGroupPropertiesForFlags (Ljava/lang/String;Ljava/util/Map;Z)V
+	public static synthetic fun setGroupPropertiesForFlags$default (Lcom/posthog/PostHogInterface;Ljava/lang/String;Ljava/util/Map;ZILjava/lang/Object;)V
+	public abstract fun setPersonProperties (Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;)V
+	public static synthetic fun setPersonProperties$default (Lcom/posthog/PostHogInterface;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;ILjava/lang/Object;)V
+	public abstract fun setPersonPropertiesForFlags (Ljava/util/Map;Z)V
+	public static synthetic fun setPersonPropertiesForFlags$default (Lcom/posthog/PostHogInterface;Ljava/util/Map;ZILjava/lang/Object;)V
+	public abstract fun startSession ()V
+	public abstract fun startSessionReplay (Z)V
+	public static synthetic fun startSessionReplay$default (Lcom/posthog/PostHogInterface;ZILjava/lang/Object;)V
+	public abstract fun stopSessionReplay ()V
+	public abstract fun unregister (Ljava/lang/String;)V
+	public abstract fun unregisterPushNotificationToken ()V
+}
+
+public final class com/posthog/PostHogInterface$DefaultImpls {
+	public static synthetic fun addExceptionStep$default (Lcom/posthog/PostHogInterface;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)V
+	public static synthetic fun alias$default (Lcom/posthog/PostHogInterface;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)V
+	public static synthetic fun capture$default (Lcom/posthog/PostHogInterface;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Date;Ljava/util/Map;ILjava/lang/Object;)V
+	public static synthetic fun captureAi$default (Lcom/posthog/PostHogInterface;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Date;Ljava/util/Map;ILjava/lang/Object;)Ljava/util/UUID;
+	public static synthetic fun captureException$default (Lcom/posthog/PostHogInterface;Ljava/lang/Throwable;Ljava/util/Map;Ljava/util/Map;ILjava/lang/Object;)V
+	public static synthetic fun captureFeatureInteraction$default (Lcom/posthog/PostHogInterface;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)V
+	public static synthetic fun captureFeatureView$default (Lcom/posthog/PostHogInterface;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)V
+	public static synthetic fun captureLog$default (Lcom/posthog/PostHogInterface;Ljava/lang/String;Lcom/posthog/logs/PostHogLogSeverity;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;ILjava/lang/Object;)V
+	public static synthetic fun capturePushNotificationOpened$default (Lcom/posthog/PostHogInterface;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;ILjava/lang/Object;)V
+	public static synthetic fun getFeatureFlag$default (Lcom/posthog/PostHogInterface;Ljava/lang/String;Ljava/lang/Boolean;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun getFeatureFlagResult$default (Lcom/posthog/PostHogInterface;Ljava/lang/String;Ljava/lang/Boolean;ILjava/lang/Object;)Lcom/posthog/FeatureFlagResult;
+	public static synthetic fun group$default (Lcom/posthog/PostHogInterface;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;ILjava/lang/Object;)V
+	public static synthetic fun identify$default (Lcom/posthog/PostHogInterface;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;ILjava/lang/Object;)V
+	public static synthetic fun isFeatureEnabled$default (Lcom/posthog/PostHogInterface;Ljava/lang/String;ZLjava/lang/Boolean;ILjava/lang/Object;)Z
+	public static synthetic fun reloadFeatureFlags$default (Lcom/posthog/PostHogInterface;Lcom/posthog/PostHogFeatureFlagsCallback;ILjava/lang/Object;)V
+	public static synthetic fun resetGroupPropertiesForFlags$default (Lcom/posthog/PostHogInterface;Ljava/lang/String;ZILjava/lang/Object;)V
+	public static synthetic fun resetPersonPropertiesForFlags$default (Lcom/posthog/PostHogInterface;ZILjava/lang/Object;)V
+	public static synthetic fun screen$default (Lcom/posthog/PostHogInterface;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;ILjava/lang/Object;)V
+	public static synthetic fun setGroupPropertiesForFlags$default (Lcom/posthog/PostHogInterface;Ljava/lang/String;Ljava/util/Map;ZILjava/lang/Object;)V
+	public static synthetic fun setPersonProperties$default (Lcom/posthog/PostHogInterface;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;ILjava/lang/Object;)V
+	public static synthetic fun setPersonPropertiesForFlags$default (Lcom/posthog/PostHogInterface;Ljava/util/Map;ZILjava/lang/Object;)V
+	public static synthetic fun startSessionReplay$default (Lcom/posthog/PostHogInterface;ZILjava/lang/Object;)V
+}
+
+public abstract interface annotation class com/posthog/PostHogInternal : java/lang/annotation/Annotation {
+}
+
+public final class com/posthog/PostHogOkHttpInterceptor : okhttp3/Interceptor {
+	public fun <init> ()V
+	public fun <init> (Z)V
+	public synthetic fun <init> (ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (ZLcom/posthog/PostHogInterface;)V
+	public synthetic fun <init> (ZLcom/posthog/PostHogInterface;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun intercept (Lokhttp3/Interceptor$Chain;)Lokhttp3/Response;
+}
+
+public abstract interface class com/posthog/PostHogOptInReceiver {
+	public abstract fun onOptIn ()V
+}
+
+public class com/posthog/PostHogStateless : com/posthog/PostHogStatelessInterface {
+	public static final field Companion Lcom/posthog/PostHogStateless$Companion;
+	protected field config Lcom/posthog/PostHogConfig;
+	protected fun <init> ()V
+	protected fun <init> (Ljava/util/concurrent/ExecutorService;Ljava/util/concurrent/ExecutorService;)V
+	public synthetic fun <init> (Ljava/util/concurrent/ExecutorService;Ljava/util/concurrent/ExecutorService;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun aliasStateless (Ljava/lang/String;Ljava/lang/String;)V
+	protected final fun buildEvent (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Date;Ljava/util/Map;Ljava/util/UUID;)Lcom/posthog/PostHogEvent;
+	public static synthetic fun buildEvent$default (Lcom/posthog/PostHogStateless;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Date;Ljava/util/Map;Ljava/util/UUID;ILjava/lang/Object;)Lcom/posthog/PostHogEvent;
+	public fun captureExceptionStateless (Ljava/lang/Throwable;Ljava/lang/String;Ljava/util/Map;)V
+	public fun captureStateless (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Date;)V
+	public fun close ()V
+	public fun debug (Z)V
+	public fun flush ()V
+	protected fun getConfig ()Lcom/posthog/PostHogConfig;
+	protected final fun getEnabled ()Z
+	public fun getFeatureFlagPayloadStateless (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;)Ljava/lang/Object;
+	public fun getFeatureFlagResultStateless (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/lang/Boolean;)Lcom/posthog/FeatureFlagResult;
+	public fun getFeatureFlagStateless (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;)Ljava/lang/Object;
+	protected final fun getFeatureFlags ()Lcom/posthog/internal/PostHogFeatureFlagsInterface;
+	protected final fun getMemoryPreferences ()Lcom/posthog/internal/PostHogPreferences;
+	protected final fun getOptOutLock ()Ljava/lang/Object;
+	protected final fun getPreferences ()Lcom/posthog/internal/PostHogPreferences;
+	protected final fun getQueue ()Lcom/posthog/internal/PostHogQueueInterface;
+	protected final fun getSetupLock ()Ljava/lang/Object;
+	protected final fun getThrowableCoercer ()Lcom/posthog/internal/errortracking/ThrowableCoercer;
+	public fun groupStateless (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)V
+	public fun identify (Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;)V
+	protected final fun identifyStateless (Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Date;)V
+	protected final fun isEnabled ()Z
+	public fun isFeatureEnabledStateless (Ljava/lang/String;Ljava/lang/String;ZLjava/util/Map;Ljava/util/Map;Ljava/util/Map;)Z
+	protected fun isMinimalFlagCalledEventsEnabled ()Z
+	public fun isOptOut ()Z
+	protected final fun mergeGroups (Ljava/util/Map;)Ljava/util/Map;
+	public fun optIn ()V
+	public fun optOut ()V
+	protected final fun setEnabled (Z)V
+	protected final fun setFeatureFlags (Lcom/posthog/internal/PostHogFeatureFlagsInterface;)V
+	protected final fun setMemoryPreferences (Lcom/posthog/internal/PostHogPreferences;)V
+	protected final fun setQueue (Lcom/posthog/internal/PostHogQueueInterface;)V
+	public fun setup (Lcom/posthog/PostHogConfig;)V
+}
+
+public final class com/posthog/PostHogStateless$Companion : com/posthog/PostHogStatelessInterface {
+	public fun aliasStateless (Ljava/lang/String;Ljava/lang/String;)V
+	public fun captureExceptionStateless (Ljava/lang/Throwable;Ljava/lang/String;Ljava/util/Map;)V
+	public fun captureStateless (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Date;)V
+	public fun close ()V
+	public fun debug (Z)V
+	public fun flush ()V
+	public fun getFeatureFlagPayloadStateless (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;)Ljava/lang/Object;
+	public fun getFeatureFlagResultStateless (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/lang/Boolean;)Lcom/posthog/FeatureFlagResult;
+	public fun getFeatureFlagStateless (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;)Ljava/lang/Object;
+	public fun groupStateless (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)V
+	public fun identify (Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;)V
+	public fun isFeatureEnabledStateless (Ljava/lang/String;Ljava/lang/String;ZLjava/util/Map;Ljava/util/Map;Ljava/util/Map;)Z
+	public fun isOptOut ()Z
+	public fun optIn ()V
+	public fun optOut ()V
+	public final fun overrideSharedInstance (Lcom/posthog/PostHogStatelessInterface;)V
+	public final fun resetSharedInstance ()V
+	public fun setup (Lcom/posthog/PostHogConfig;)V
+	public final fun with (Lcom/posthog/PostHogConfig;)Lcom/posthog/PostHogStatelessInterface;
+}
+
+public abstract interface class com/posthog/PostHogStatelessInterface : com/posthog/PostHogCoreInterface {
+	public abstract fun aliasStateless (Ljava/lang/String;Ljava/lang/String;)V
+	public abstract fun captureExceptionStateless (Ljava/lang/Throwable;Ljava/lang/String;Ljava/util/Map;)V
+	public static synthetic fun captureExceptionStateless$default (Lcom/posthog/PostHogStatelessInterface;Ljava/lang/Throwable;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)V
+	public abstract fun captureStateless (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Date;)V
+	public static synthetic fun captureStateless$default (Lcom/posthog/PostHogStatelessInterface;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Date;ILjava/lang/Object;)V
+	public abstract fun getFeatureFlagPayloadStateless (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;)Ljava/lang/Object;
+	public static synthetic fun getFeatureFlagPayloadStateless$default (Lcom/posthog/PostHogStatelessInterface;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun getFeatureFlagResultStateless (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/lang/Boolean;)Lcom/posthog/FeatureFlagResult;
+	public static synthetic fun getFeatureFlagResultStateless$default (Lcom/posthog/PostHogStatelessInterface;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/lang/Boolean;ILjava/lang/Object;)Lcom/posthog/FeatureFlagResult;
+	public abstract fun getFeatureFlagStateless (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;)Ljava/lang/Object;
+	public static synthetic fun getFeatureFlagStateless$default (Lcom/posthog/PostHogStatelessInterface;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun groupStateless (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)V
+	public static synthetic fun groupStateless$default (Lcom/posthog/PostHogStatelessInterface;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)V
+	public abstract fun identify (Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;)V
+	public static synthetic fun identify$default (Lcom/posthog/PostHogStatelessInterface;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;ILjava/lang/Object;)V
+	public abstract fun isFeatureEnabledStateless (Ljava/lang/String;Ljava/lang/String;ZLjava/util/Map;Ljava/util/Map;Ljava/util/Map;)Z
+	public static synthetic fun isFeatureEnabledStateless$default (Lcom/posthog/PostHogStatelessInterface;Ljava/lang/String;Ljava/lang/String;ZLjava/util/Map;Ljava/util/Map;Ljava/util/Map;ILjava/lang/Object;)Z
+}
+
+public final class com/posthog/PostHogStatelessInterface$DefaultImpls {
+	public static synthetic fun captureExceptionStateless$default (Lcom/posthog/PostHogStatelessInterface;Ljava/lang/Throwable;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)V
+	public static synthetic fun captureStateless$default (Lcom/posthog/PostHogStatelessInterface;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Date;ILjava/lang/Object;)V
+	public static synthetic fun getFeatureFlagPayloadStateless$default (Lcom/posthog/PostHogStatelessInterface;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun getFeatureFlagResultStateless$default (Lcom/posthog/PostHogStatelessInterface;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/lang/Boolean;ILjava/lang/Object;)Lcom/posthog/FeatureFlagResult;
+	public static synthetic fun getFeatureFlagStateless$default (Lcom/posthog/PostHogStatelessInterface;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun groupStateless$default (Lcom/posthog/PostHogStatelessInterface;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)V
+	public static synthetic fun identify$default (Lcom/posthog/PostHogStatelessInterface;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;ILjava/lang/Object;)V
+	public static synthetic fun isFeatureEnabledStateless$default (Lcom/posthog/PostHogStatelessInterface;Ljava/lang/String;Ljava/lang/String;ZLjava/util/Map;Ljava/util/Map;Ljava/util/Map;ILjava/lang/Object;)Z
+}
+
+public abstract interface annotation class com/posthog/PostHogVisibleForTesting : java/lang/annotation/Annotation {
+}
+
+public final class com/posthog/errortracking/PostHogErrorTrackingAutoCaptureIntegration : com/posthog/PostHogIntegration, java/lang/Thread$UncaughtExceptionHandler {
+	public fun <init> (Lcom/posthog/PostHogConfig;)V
+	public fun install (Lcom/posthog/PostHogInterface;)V
+	public fun onRemoteConfig (Z)V
+	public fun uncaughtException (Ljava/lang/Thread;Ljava/lang/Throwable;)V
+	public fun uninstall ()V
+}
+
+public final class com/posthog/errortracking/PostHogErrorTrackingConfig {
+	public fun <init> ()V
+	public fun <init> (Z)V
+	public fun <init> (ZLjava/util/List;)V
+	public fun <init> (ZLjava/util/List;Lcom/posthog/errortracking/PostHogExceptionStepsConfig;)V
+	public fun <init> (ZLjava/util/List;Lcom/posthog/errortracking/PostHogExceptionStepsConfig;Ljava/util/List;)V
+	public synthetic fun <init> (ZLjava/util/List;Lcom/posthog/errortracking/PostHogExceptionStepsConfig;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getAutoCapture ()Z
+	public final fun getCaptureNativeCrashes ()Z
+	public final fun getExceptionSteps ()Lcom/posthog/errortracking/PostHogExceptionStepsConfig;
+	public final fun getIgnoredExceptionTypes ()Ljava/util/List;
+	public final fun getInAppExcludes ()Ljava/util/List;
+	public final fun getInAppIncludes ()Ljava/util/List;
+	public final fun setAutoCapture (Z)V
+	public final fun setCaptureNativeCrashes (Z)V
+}
+
+public final class com/posthog/errortracking/PostHogExceptionStepsConfig {
+	public fun <init> ()V
+	public fun <init> (Z)V
+	public fun <init> (ZI)V
+	public synthetic fun <init> (ZIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getEnabled ()Z
+	public final fun getMaxBytes ()I
+	public final fun setEnabled (Z)V
+	public final fun setMaxBytes (I)V
+}
+
+public final class com/posthog/internal/PostHogMemoryPreferences : com/posthog/internal/PostHogPreferences {
+	public fun <init> ()V
+	public fun clear (Ljava/util/List;)V
+	public fun getAll ()Ljava/util/Map;
+	public fun getValue (Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;
+	public fun remove (Ljava/lang/String;)V
+	public fun setValue (Ljava/lang/String;Ljava/lang/Object;)V
+}
+
+public final class com/posthog/internal/PostHogRemoteConfig$SessionReplayLinkedFlagSnapshot {
+	public fun <init> (ZZ)V
+	public final fun component1 ()Z
+	public final fun component2 ()Z
+	public final fun copy (ZZ)Lcom/posthog/internal/PostHogRemoteConfig$SessionReplayLinkedFlagSnapshot;
+	public static synthetic fun copy$default (Lcom/posthog/internal/PostHogRemoteConfig$SessionReplayLinkedFlagSnapshot;ZZILjava/lang/Object;)Lcom/posthog/internal/PostHogRemoteConfig$SessionReplayLinkedFlagSnapshot;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActivated ()Z
+	public final fun getConfigured ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/posthog/internal/PropertyOperator$Companion {
+	public final fun fromString (Ljava/lang/String;)Lcom/posthog/internal/PropertyOperator;
+	public final fun fromStringOrNull (Ljava/lang/String;)Lcom/posthog/internal/PropertyOperator;
+}
+
+public final class com/posthog/internal/PropertyType$Companion {
+	public final fun fromString (Ljava/lang/String;)Lcom/posthog/internal/PropertyType;
+	public final fun fromStringOrNull (Ljava/lang/String;)Lcom/posthog/internal/PropertyType;
+}
+
+public final class com/posthog/internal/PropertyValue$FlagProperties : com/posthog/internal/PropertyValue {
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcom/posthog/internal/PropertyValue$FlagProperties;
+	public static synthetic fun copy$default (Lcom/posthog/internal/PropertyValue$FlagProperties;Ljava/util/List;ILjava/lang/Object;)Lcom/posthog/internal/PropertyValue$FlagProperties;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValues ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun isEmpty ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/posthog/internal/PropertyValue$PropertyGroups : com/posthog/internal/PropertyValue {
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcom/posthog/internal/PropertyValue$PropertyGroups;
+	public static synthetic fun copy$default (Lcom/posthog/internal/PropertyValue$PropertyGroups;Ljava/util/List;ILjava/lang/Object;)Lcom/posthog/internal/PropertyValue$PropertyGroups;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValues ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun isEmpty ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/posthog/internal/replay/RREventType$Companion {
+	public final fun fromValue (I)Lcom/posthog/internal/replay/RREventType;
+}
+
+public final class com/posthog/internal/replay/RRIncrementalSource$Companion {
+	public final fun fromValue (I)Lcom/posthog/internal/replay/RRIncrementalSource;
+}
+
+public final class com/posthog/internal/replay/RRMouseInteraction$Companion {
+	public final fun fromValue (I)Lcom/posthog/internal/replay/RRMouseInteraction;
+}
+
+public final class com/posthog/internal/replay/RRMousePosition {
+	public fun <init> (IIILjava/lang/Long;)V
+	public synthetic fun <init> (IIILjava/lang/Long;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getId ()I
+	public final fun getTimeOffset ()Ljava/lang/Long;
+	public final fun getX ()I
+	public final fun getY ()I
+}
+
+public abstract interface class com/posthog/logs/PostHogBeforeSendLog {
+	public abstract fun run (Lcom/posthog/logs/PostHogLogRecord;)Lcom/posthog/logs/PostHogLogRecord;
+}
+
+public final class com/posthog/logs/PostHogLogRecord {
+	public static final field Companion Lcom/posthog/logs/PostHogLogRecord$Companion;
+	public fun <init> (Ljava/lang/String;Lcom/posthog/logs/PostHogLogSeverity;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/posthog/logs/PostHogLogSeverity;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Ljava/util/List;
+	public final fun component11 ()Ljava/lang/String;
+	public final fun component12 ()Ljava/lang/String;
+	public final fun component13 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/posthog/logs/PostHogLogSeverity;
+	public final fun component3 ()Ljava/util/Map;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/Integer;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()Ljava/lang/String;
+	public final fun component9 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Lcom/posthog/logs/PostHogLogSeverity;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/posthog/logs/PostHogLogRecord;
+	public static synthetic fun copy$default (Lcom/posthog/logs/PostHogLogRecord;Ljava/lang/String;Lcom/posthog/logs/PostHogLogSeverity;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/posthog/logs/PostHogLogRecord;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAppState ()Ljava/lang/String;
+	public final fun getAttributes ()Ljava/util/Map;
+	public final fun getBody ()Ljava/lang/String;
+	public final fun getDistinctId ()Ljava/lang/String;
+	public final fun getFeatureFlagKeys ()Ljava/util/List;
+	public final fun getLevel ()Lcom/posthog/logs/PostHogLogSeverity;
+	public final fun getObservedTimeUnixNano ()Ljava/lang/String;
+	public final fun getScreenName ()Ljava/lang/String;
+	public final fun getSessionId ()Ljava/lang/String;
+	public final fun getSpanId ()Ljava/lang/String;
+	public final fun getTimeUnixNano ()Ljava/lang/String;
+	public final fun getTraceFlags ()Ljava/lang/Integer;
+	public final fun getTraceId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/posthog/logs/PostHogLogRecord$Companion {
+}
+
+public final class com/posthog/logs/PostHogLogSeverity : java/lang/Enum {
+	public static final field Companion Lcom/posthog/logs/PostHogLogSeverity$Companion;
+	public static final field DEBUG Lcom/posthog/logs/PostHogLogSeverity;
+	public static final field ERROR Lcom/posthog/logs/PostHogLogSeverity;
+	public static final field FATAL Lcom/posthog/logs/PostHogLogSeverity;
+	public static final field INFO Lcom/posthog/logs/PostHogLogSeverity;
+	public static final field TRACE Lcom/posthog/logs/PostHogLogSeverity;
+	public static final field WARN Lcom/posthog/logs/PostHogLogSeverity;
+	public static final fun from (Ljava/lang/String;)Lcom/posthog/logs/PostHogLogSeverity;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getSeverityNumber ()I
+	public final fun getSeverityText ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/posthog/logs/PostHogLogSeverity;
+	public static fun values ()[Lcom/posthog/logs/PostHogLogSeverity;
+}
+
+public final class com/posthog/logs/PostHogLogSeverity$Companion {
+	public final fun from (Ljava/lang/String;)Lcom/posthog/logs/PostHogLogSeverity;
+}
+
+public final class com/posthog/logs/PostHogLogger {
+	public final fun debug (Ljava/lang/String;Ljava/util/Map;)V
+	public static synthetic fun debug$default (Lcom/posthog/logs/PostHogLogger;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)V
+	public final fun error (Ljava/lang/String;Ljava/util/Map;)V
+	public static synthetic fun error$default (Lcom/posthog/logs/PostHogLogger;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)V
+	public final fun fatal (Ljava/lang/String;Ljava/util/Map;)V
+	public static synthetic fun fatal$default (Lcom/posthog/logs/PostHogLogger;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)V
+	public final fun info (Ljava/lang/String;Ljava/util/Map;)V
+	public static synthetic fun info$default (Lcom/posthog/logs/PostHogLogger;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)V
+	public final fun log (Ljava/lang/String;Lcom/posthog/logs/PostHogLogSeverity;Ljava/util/Map;)V
+	public static synthetic fun log$default (Lcom/posthog/logs/PostHogLogger;Ljava/lang/String;Lcom/posthog/logs/PostHogLogSeverity;Ljava/util/Map;ILjava/lang/Object;)V
+	public final fun trace (Ljava/lang/String;Ljava/util/Map;)V
+	public static synthetic fun trace$default (Lcom/posthog/logs/PostHogLogger;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)V
+	public final fun warn (Ljava/lang/String;Ljava/util/Map;)V
+	public static synthetic fun warn$default (Lcom/posthog/logs/PostHogLogger;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)V
+}
+
+public final class com/posthog/logs/PostHogLogsConfig {
+	public fun <init> ()V
+	public final fun addBeforeSend (Lcom/posthog/logs/PostHogBeforeSendLog;)V
+	public final fun getBeforeSendList ()Ljava/util/List;
+	public final fun getEnvironment ()Ljava/lang/String;
+	public final fun getFlushAt ()I
+	public final fun getFlushIntervalSeconds ()I
+	public final fun getMaxBatchSize ()I
+	public final fun getMaxBufferSize ()I
+	public final fun getRateCapMaxLogs ()I
+	public final fun getRateCapWindowSeconds ()I
+	public final fun getResourceAttributes ()Ljava/util/Map;
+	public final fun getServiceName ()Ljava/lang/String;
+	public final fun getServiceVersion ()Ljava/lang/String;
+	public final fun removeBeforeSend (Lcom/posthog/logs/PostHogBeforeSendLog;)V
+	public final fun setEnvironment (Ljava/lang/String;)V
+	public final fun setFlushAt (I)V
+	public final fun setFlushIntervalSeconds (I)V
+	public final fun setMaxBatchSize (I)V
+	public final fun setMaxBufferSize (I)V
+	public final fun setRateCapMaxLogs (I)V
+	public final fun setRateCapWindowSeconds (I)V
+	public final fun setResourceAttributes (Ljava/util/Map;)V
+	public final fun setServiceName (Ljava/lang/String;)V
+	public final fun setServiceVersion (Ljava/lang/String;)V
+}
+
+public final class com/posthog/surveys/LinkSurveyQuestion : com/posthog/surveys/SurveyQuestion {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/posthog/surveys/LinkSurveyQuestion;
+	public static synthetic fun copy$default (Lcom/posthog/surveys/LinkSurveyQuestion;Ljava/lang/String;ILjava/lang/Object;)Lcom/posthog/surveys/LinkSurveyQuestion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLink ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/posthog/surveys/MultipleSurveyQuestion : com/posthog/surveys/SurveyQuestion {
+	public fun <init> (Ljava/util/List;Ljava/lang/Boolean;Ljava/lang/Boolean;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ljava/lang/Boolean;
+	public final fun component3 ()Ljava/lang/Boolean;
+	public final fun copy (Ljava/util/List;Ljava/lang/Boolean;Ljava/lang/Boolean;)Lcom/posthog/surveys/MultipleSurveyQuestion;
+	public static synthetic fun copy$default (Lcom/posthog/surveys/MultipleSurveyQuestion;Ljava/util/List;Ljava/lang/Boolean;Ljava/lang/Boolean;ILjava/lang/Object;)Lcom/posthog/surveys/MultipleSurveyQuestion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChoices ()Ljava/util/List;
+	public final fun getHasOpenChoice ()Ljava/lang/Boolean;
+	public final fun getShuffleOptions ()Ljava/lang/Boolean;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/posthog/surveys/OpenSurveyQuestion : com/posthog/surveys/SurveyQuestion {
+	public fun <init> ()V
+}
+
+public final class com/posthog/surveys/PostHogDisplayChoiceQuestion : com/posthog/surveys/PostHogDisplaySurveyQuestion {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/PostHogDisplaySurveyTextContentType;ZLjava/lang/String;Ljava/util/List;ZZZ)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/PostHogDisplaySurveyTextContentType;ZLjava/lang/String;Ljava/util/List;ZZZZ)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/PostHogDisplaySurveyTextContentType;ZLjava/lang/String;Ljava/util/List;ZZZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getChoices ()Ljava/util/List;
+	public final fun getHasOpenChoice ()Z
+	public final fun getShuffleOptions ()Z
+	public final fun getSkipSubmitButton ()Z
+	public final fun isMultipleChoice ()Z
+}
+
+public final class com/posthog/surveys/PostHogDisplayLinkQuestion : com/posthog/surveys/PostHogDisplaySurveyQuestion {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/PostHogDisplaySurveyTextContentType;ZLjava/lang/String;Ljava/lang/String;)V
+	public final fun getLink ()Ljava/lang/String;
+}
+
+public final class com/posthog/surveys/PostHogDisplayOpenQuestion : com/posthog/surveys/PostHogDisplaySurveyQuestion {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/PostHogDisplaySurveyTextContentType;ZLjava/lang/String;)V
+}
+
+public final class com/posthog/surveys/PostHogDisplayRatingQuestion : com/posthog/surveys/PostHogDisplaySurveyQuestion {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/PostHogDisplaySurveyTextContentType;ZLjava/lang/String;Lcom/posthog/surveys/PostHogDisplaySurveyRatingType;IILjava/lang/String;Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/PostHogDisplaySurveyTextContentType;ZLjava/lang/String;Lcom/posthog/surveys/PostHogDisplaySurveyRatingType;IILjava/lang/String;Ljava/lang/String;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/PostHogDisplaySurveyTextContentType;ZLjava/lang/String;Lcom/posthog/surveys/PostHogDisplaySurveyRatingType;IILjava/lang/String;Ljava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getLowerBoundLabel ()Ljava/lang/String;
+	public final fun getRatingType ()Lcom/posthog/surveys/PostHogDisplaySurveyRatingType;
+	public final fun getScaleLowerBound ()I
+	public final fun getScaleUpperBound ()I
+	public final fun getSkipSubmitButton ()Z
+	public final fun getUpperBoundLabel ()Ljava/lang/String;
+}
+
+public final class com/posthog/surveys/PostHogDisplaySurvey {
+	public static final field Companion Lcom/posthog/surveys/PostHogDisplaySurvey$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/posthog/surveys/PostHogDisplaySurveyAppearance;Ljava/util/Date;Ljava/util/Date;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/posthog/surveys/PostHogDisplaySurveyAppearance;Ljava/util/Date;Ljava/util/Date;I)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/posthog/surveys/PostHogDisplaySurveyAppearance;Ljava/util/Date;Ljava/util/Date;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/posthog/surveys/PostHogDisplaySurveyAppearance;Ljava/util/Date;Ljava/util/Date;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/util/List;
+	public final fun component4 ()Lcom/posthog/surveys/PostHogDisplaySurveyAppearance;
+	public final fun component5 ()Ljava/util/Date;
+	public final fun component6 ()Ljava/util/Date;
+	public final fun component7 ()I
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/posthog/surveys/PostHogDisplaySurveyAppearance;Ljava/util/Date;Ljava/util/Date;)Lcom/posthog/surveys/PostHogDisplaySurvey;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/posthog/surveys/PostHogDisplaySurveyAppearance;Ljava/util/Date;Ljava/util/Date;I)Lcom/posthog/surveys/PostHogDisplaySurvey;
+	public static synthetic fun copy$default (Lcom/posthog/surveys/PostHogDisplaySurvey;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/posthog/surveys/PostHogDisplaySurveyAppearance;Ljava/util/Date;Ljava/util/Date;IILjava/lang/Object;)Lcom/posthog/surveys/PostHogDisplaySurvey;
+	public static synthetic fun copy$default (Lcom/posthog/surveys/PostHogDisplaySurvey;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/posthog/surveys/PostHogDisplaySurveyAppearance;Ljava/util/Date;Ljava/util/Date;ILjava/lang/Object;)Lcom/posthog/surveys/PostHogDisplaySurvey;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAppearance ()Lcom/posthog/surveys/PostHogDisplaySurveyAppearance;
+	public final fun getEndDate ()Ljava/util/Date;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getInitialQuestionIndex ()I
+	public final fun getName ()Ljava/lang/String;
+	public final fun getQuestions ()Ljava/util/List;
+	public final fun getStartDate ()Ljava/util/Date;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/posthog/surveys/PostHogDisplaySurvey$Companion {
+	public final fun toDisplaySurvey (Lcom/posthog/surveys/Survey;Lcom/posthog/surveys/SurveyTranslation;Ljava/util/List;)Lcom/posthog/surveys/PostHogDisplaySurvey;
+	public static synthetic fun toDisplaySurvey$default (Lcom/posthog/surveys/PostHogDisplaySurvey$Companion;Lcom/posthog/surveys/Survey;Lcom/posthog/surveys/SurveyTranslation;Ljava/util/List;ILjava/lang/Object;)Lcom/posthog/surveys/PostHogDisplaySurvey;
+}
+
+public final class com/posthog/surveys/PostHogDisplaySurveyAppearance {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Double;ZLjava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/PostHogDisplaySurveyTextContentType;Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/PostHogDisplaySurveyTextContentType;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Double;ZLjava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/PostHogDisplaySurveyTextContentType;Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/PostHogDisplaySurveyTextContentType;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Ljava/lang/String;
+	public final fun component11 ()Ljava/lang/String;
+	public final fun component12 ()Ljava/lang/String;
+	public final fun component13 ()Ljava/lang/String;
+	public final fun component14 ()Ljava/lang/Double;
+	public final fun component15 ()Z
+	public final fun component16 ()Ljava/lang/String;
+	public final fun component17 ()Ljava/lang/String;
+	public final fun component18 ()Lcom/posthog/surveys/PostHogDisplaySurveyTextContentType;
+	public final fun component19 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component20 ()Z
+	public final fun component21 ()Ljava/lang/String;
+	public final fun component22 ()Ljava/lang/String;
+	public final fun component23 ()Lcom/posthog/surveys/PostHogDisplaySurveyTextContentType;
+	public final fun component24 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()Ljava/lang/String;
+	public final fun component9 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Double;ZLjava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/PostHogDisplaySurveyTextContentType;Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/PostHogDisplaySurveyTextContentType;Ljava/lang/String;)Lcom/posthog/surveys/PostHogDisplaySurveyAppearance;
+	public static synthetic fun copy$default (Lcom/posthog/surveys/PostHogDisplaySurveyAppearance;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Double;ZLjava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/PostHogDisplaySurveyTextContentType;Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/PostHogDisplaySurveyTextContentType;Ljava/lang/String;ILjava/lang/Object;)Lcom/posthog/surveys/PostHogDisplaySurveyAppearance;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBackgroundColor ()Ljava/lang/String;
+	public final fun getBorderColor ()Ljava/lang/String;
+	public final fun getDescriptionTextColor ()Ljava/lang/String;
+	public final fun getDisplayIntroScreen ()Z
+	public final fun getDisplayThankYouMessage ()Z
+	public final fun getFontFamily ()Ljava/lang/String;
+	public final fun getInputBackground ()Ljava/lang/String;
+	public final fun getInputTextColor ()Ljava/lang/String;
+	public final fun getIntroScreenButtonText ()Ljava/lang/String;
+	public final fun getIntroScreenDescription ()Ljava/lang/String;
+	public final fun getIntroScreenDescriptionContentType ()Lcom/posthog/surveys/PostHogDisplaySurveyTextContentType;
+	public final fun getIntroScreenHeader ()Ljava/lang/String;
+	public final fun getPlaceholder ()Ljava/lang/String;
+	public final fun getRatingButtonActiveColor ()Ljava/lang/String;
+	public final fun getRatingButtonColor ()Ljava/lang/String;
+	public final fun getSubmitButtonColor ()Ljava/lang/String;
+	public final fun getSubmitButtonText ()Ljava/lang/String;
+	public final fun getSubmitButtonTextColor ()Ljava/lang/String;
+	public final fun getSurveyPopupDelaySeconds ()Ljava/lang/Double;
+	public final fun getTextColor ()Ljava/lang/String;
+	public final fun getThankYouMessageCloseButtonText ()Ljava/lang/String;
+	public final fun getThankYouMessageDescription ()Ljava/lang/String;
+	public final fun getThankYouMessageDescriptionContentType ()Lcom/posthog/surveys/PostHogDisplaySurveyTextContentType;
+	public final fun getThankYouMessageHeader ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public class com/posthog/surveys/PostHogDisplaySurveyQuestion {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/PostHogDisplaySurveyTextContentType;ZLjava/lang/String;)V
+	public final fun getButtonText ()Ljava/lang/String;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getQuestion ()Ljava/lang/String;
+	public final fun getQuestionDescription ()Ljava/lang/String;
+	public final fun getQuestionDescriptionContentType ()Lcom/posthog/surveys/PostHogDisplaySurveyTextContentType;
+	public final fun isOptional ()Z
+}
+
+public final class com/posthog/surveys/PostHogDisplaySurveyRatingType : java/lang/Enum {
+	public static final field EMOJI Lcom/posthog/surveys/PostHogDisplaySurveyRatingType;
+	public static final field NUMBER Lcom/posthog/surveys/PostHogDisplaySurveyRatingType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getValue ()I
+	public static fun valueOf (Ljava/lang/String;)Lcom/posthog/surveys/PostHogDisplaySurveyRatingType;
+	public static fun values ()[Lcom/posthog/surveys/PostHogDisplaySurveyRatingType;
+}
+
+public final class com/posthog/surveys/PostHogDisplaySurveyTextContentType : java/lang/Enum {
+	public static final field HTML Lcom/posthog/surveys/PostHogDisplaySurveyTextContentType;
+	public static final field TEXT Lcom/posthog/surveys/PostHogDisplaySurveyTextContentType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getValue ()I
+	public static fun valueOf (Ljava/lang/String;)Lcom/posthog/surveys/PostHogDisplaySurveyTextContentType;
+	public static fun values ()[Lcom/posthog/surveys/PostHogDisplaySurveyTextContentType;
+}
+
+public final class com/posthog/surveys/PostHogNextSurveyQuestion {
+	public fun <init> (IZ)V
+	public synthetic fun <init> (IZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getQuestionIndex ()I
+	public final fun isSurveyCompleted ()Z
+}
+
+public abstract class com/posthog/surveys/PostHogSurveyResponse {
+	public final fun toResponseValue ()Ljava/lang/Object;
+}
+
+public final class com/posthog/surveys/PostHogSurveyResponse$Link : com/posthog/surveys/PostHogSurveyResponse {
+	public fun <init> (Z)V
+	public final fun component1 ()Z
+	public final fun copy (Z)Lcom/posthog/surveys/PostHogSurveyResponse$Link;
+	public static synthetic fun copy$default (Lcom/posthog/surveys/PostHogSurveyResponse$Link;ZILjava/lang/Object;)Lcom/posthog/surveys/PostHogSurveyResponse$Link;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getClicked ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/posthog/surveys/PostHogSurveyResponse$MultipleChoice : com/posthog/surveys/PostHogSurveyResponse {
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcom/posthog/surveys/PostHogSurveyResponse$MultipleChoice;
+	public static synthetic fun copy$default (Lcom/posthog/surveys/PostHogSurveyResponse$MultipleChoice;Ljava/util/List;ILjava/lang/Object;)Lcom/posthog/surveys/PostHogSurveyResponse$MultipleChoice;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getSelectedChoices ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/posthog/surveys/PostHogSurveyResponse$Rating : com/posthog/surveys/PostHogSurveyResponse {
+	public fun <init> (Ljava/lang/Integer;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun copy (Ljava/lang/Integer;)Lcom/posthog/surveys/PostHogSurveyResponse$Rating;
+	public static synthetic fun copy$default (Lcom/posthog/surveys/PostHogSurveyResponse$Rating;Ljava/lang/Integer;ILjava/lang/Object;)Lcom/posthog/surveys/PostHogSurveyResponse$Rating;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getRating ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/posthog/surveys/PostHogSurveyResponse$SingleChoice : com/posthog/surveys/PostHogSurveyResponse {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/posthog/surveys/PostHogSurveyResponse$SingleChoice;
+	public static synthetic fun copy$default (Lcom/posthog/surveys/PostHogSurveyResponse$SingleChoice;Ljava/lang/String;ILjava/lang/Object;)Lcom/posthog/surveys/PostHogSurveyResponse$SingleChoice;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getSelectedChoice ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/posthog/surveys/PostHogSurveyResponse$Text : com/posthog/surveys/PostHogSurveyResponse {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/posthog/surveys/PostHogSurveyResponse$Text;
+	public static synthetic fun copy$default (Lcom/posthog/surveys/PostHogSurveyResponse$Text;Ljava/lang/String;ILjava/lang/Object;)Lcom/posthog/surveys/PostHogSurveyResponse$Text;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/posthog/surveys/PostHogSurveysConfig {
+	public fun <init> ()V
+	public final fun getOverrideDisplayLanguage ()Ljava/lang/String;
+	public final fun getSurveysDelegate ()Lcom/posthog/surveys/PostHogSurveysDelegate;
+	public final fun setOverrideDisplayLanguage (Ljava/lang/String;)V
+	public final fun setSurveysDelegate (Lcom/posthog/surveys/PostHogSurveysDelegate;)V
+}
+
+public final class com/posthog/surveys/PostHogSurveysDefaultDelegate : com/posthog/surveys/PostHogSurveysDelegate {
+	public fun <init> ()V
+	public fun <init> (Lcom/posthog/PostHogConfig;)V
+	public synthetic fun <init> (Lcom/posthog/PostHogConfig;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun cleanupSurveys ()V
+	public fun renderSurvey (Lcom/posthog/surveys/PostHogDisplaySurvey;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function1;)V
+}
+
+public abstract interface class com/posthog/surveys/PostHogSurveysDelegate {
+	public abstract fun cleanupSurveys ()V
+	public abstract fun renderSurvey (Lcom/posthog/surveys/PostHogDisplaySurvey;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function1;)V
+}
+
+public abstract interface class com/posthog/surveys/PostHogSurveysResumeAwareDelegate : com/posthog/surveys/PostHogSurveysDelegate {
+	public abstract fun getSupportsSurveyResume ()Z
+}
+
+public final class com/posthog/surveys/RatingSurveyQuestion : com/posthog/surveys/SurveyQuestion {
+	public fun <init> (Lcom/posthog/surveys/SurveyRatingDisplayType;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun getDisplay ()Lcom/posthog/surveys/SurveyRatingDisplayType;
+	public final fun getLowerBoundLabel ()Ljava/lang/String;
+	public final fun getScale ()Ljava/lang/Integer;
+	public final fun getUpperBoundLabel ()Ljava/lang/String;
+}
+
+public final class com/posthog/surveys/SingleSurveyQuestion : com/posthog/surveys/SurveyQuestion {
+	public fun <init> (Ljava/util/List;Ljava/lang/Boolean;Ljava/lang/Boolean;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ljava/lang/Boolean;
+	public final fun component3 ()Ljava/lang/Boolean;
+	public final fun copy (Ljava/util/List;Ljava/lang/Boolean;Ljava/lang/Boolean;)Lcom/posthog/surveys/SingleSurveyQuestion;
+	public static synthetic fun copy$default (Lcom/posthog/surveys/SingleSurveyQuestion;Ljava/util/List;Ljava/lang/Boolean;Ljava/lang/Boolean;ILjava/lang/Object;)Lcom/posthog/surveys/SingleSurveyQuestion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChoices ()Ljava/util/List;
+	public final fun getHasOpenChoice ()Ljava/lang/Boolean;
+	public final fun getShuffleOptions ()Ljava/lang/Boolean;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/posthog/surveys/Survey {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/SurveyType;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/SurveyConditions;Lcom/posthog/surveys/SurveyAppearance;Ljava/lang/Integer;Ljava/util/Date;Ljava/util/Date;Ljava/util/Date;Lcom/posthog/surveys/SurveySchedule;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/SurveyType;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/SurveyConditions;Lcom/posthog/surveys/SurveyAppearance;Ljava/lang/Integer;Ljava/util/Date;Ljava/util/Date;Ljava/util/Date;Lcom/posthog/surveys/SurveySchedule;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/SurveyType;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/SurveyConditions;Lcom/posthog/surveys/SurveyAppearance;Ljava/lang/Integer;Ljava/util/Date;Ljava/util/Date;Ljava/util/Date;Lcom/posthog/surveys/SurveySchedule;Ljava/util/Map;Ljava/lang/Boolean;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/SurveyType;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/SurveyConditions;Lcom/posthog/surveys/SurveyAppearance;Ljava/lang/Integer;Ljava/util/Date;Ljava/util/Date;Ljava/util/Date;Lcom/posthog/surveys/SurveySchedule;Ljava/util/Map;Ljava/lang/Boolean;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Lcom/posthog/surveys/SurveyConditions;
+	public final fun component11 ()Lcom/posthog/surveys/SurveyAppearance;
+	public final fun component12 ()Ljava/lang/Integer;
+	public final fun component13 ()Ljava/util/Date;
+	public final fun component14 ()Ljava/util/Date;
+	public final fun component15 ()Ljava/util/Date;
+	public final fun component16 ()Lcom/posthog/surveys/SurveySchedule;
+	public final fun component17 ()Ljava/util/Map;
+	public final fun component18 ()Ljava/lang/Boolean;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lcom/posthog/surveys/SurveyType;
+	public final fun component4 ()Ljava/util/List;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/util/List;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()Ljava/lang/String;
+	public final fun component9 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/SurveyType;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/SurveyConditions;Lcom/posthog/surveys/SurveyAppearance;Ljava/lang/Integer;Ljava/util/Date;Ljava/util/Date;Ljava/util/Date;Lcom/posthog/surveys/SurveySchedule;Ljava/util/Map;)Lcom/posthog/surveys/Survey;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/SurveyType;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/SurveyConditions;Lcom/posthog/surveys/SurveyAppearance;Ljava/lang/Integer;Ljava/util/Date;Ljava/util/Date;Ljava/util/Date;Lcom/posthog/surveys/SurveySchedule;Ljava/util/Map;Ljava/lang/Boolean;)Lcom/posthog/surveys/Survey;
+	public static synthetic fun copy$default (Lcom/posthog/surveys/Survey;Ljava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/SurveyType;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/SurveyConditions;Lcom/posthog/surveys/SurveyAppearance;Ljava/lang/Integer;Ljava/util/Date;Ljava/util/Date;Ljava/util/Date;Lcom/posthog/surveys/SurveySchedule;Ljava/util/Map;ILjava/lang/Object;)Lcom/posthog/surveys/Survey;
+	public static synthetic fun copy$default (Lcom/posthog/surveys/Survey;Ljava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/SurveyType;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/SurveyConditions;Lcom/posthog/surveys/SurveyAppearance;Ljava/lang/Integer;Ljava/util/Date;Ljava/util/Date;Ljava/util/Date;Lcom/posthog/surveys/SurveySchedule;Ljava/util/Map;Ljava/lang/Boolean;ILjava/lang/Object;)Lcom/posthog/surveys/Survey;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAppearance ()Lcom/posthog/surveys/SurveyAppearance;
+	public final fun getConditions ()Lcom/posthog/surveys/SurveyConditions;
+	public final fun getCurrentIteration ()Ljava/lang/Integer;
+	public final fun getCurrentIterationStartDate ()Ljava/util/Date;
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getEnablePartialResponses ()Ljava/lang/Boolean;
+	public final fun getEndDate ()Ljava/util/Date;
+	public final fun getFeatureFlagKeys ()Ljava/util/List;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getInternalTargetingFlagKey ()Ljava/lang/String;
+	public final fun getLinkedFlagKey ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getQuestions ()Ljava/util/List;
+	public final fun getSchedule ()Lcom/posthog/surveys/SurveySchedule;
+	public final fun getStartDate ()Ljava/util/Date;
+	public final fun getTargetingFlagKey ()Ljava/lang/String;
+	public final fun getTranslations ()Ljava/util/Map;
+	public final fun getType ()Lcom/posthog/surveys/SurveyType;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/posthog/surveys/SurveyAppearance {
+	public fun <init> (Lcom/posthog/surveys/SurveyAppearancePosition;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/SurveyTextContentType;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/Double;Lcom/posthog/surveys/SurveyAppearanceWidgetType;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/SurveyTextContentType;Ljava/lang/String;)V
+	public synthetic fun <init> (Lcom/posthog/surveys/SurveyAppearancePosition;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/SurveyTextContentType;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/Double;Lcom/posthog/surveys/SurveyAppearanceWidgetType;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/SurveyTextContentType;Ljava/lang/String;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/posthog/surveys/SurveyAppearancePosition;
+	public final fun component10 ()Ljava/lang/String;
+	public final fun component11 ()Ljava/lang/String;
+	public final fun component12 ()Ljava/lang/String;
+	public final fun component13 ()Ljava/lang/String;
+	public final fun component14 ()Ljava/lang/Boolean;
+	public final fun component15 ()Ljava/lang/Boolean;
+	public final fun component16 ()Ljava/lang/Boolean;
+	public final fun component17 ()Ljava/lang/String;
+	public final fun component18 ()Ljava/lang/String;
+	public final fun component19 ()Lcom/posthog/surveys/SurveyTextContentType;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component20 ()Ljava/lang/String;
+	public final fun component21 ()Ljava/lang/String;
+	public final fun component22 ()Ljava/lang/String;
+	public final fun component23 ()Ljava/lang/Boolean;
+	public final fun component24 ()Ljava/lang/Double;
+	public final fun component25 ()Lcom/posthog/surveys/SurveyAppearanceWidgetType;
+	public final fun component26 ()Ljava/lang/String;
+	public final fun component27 ()Ljava/lang/String;
+	public final fun component28 ()Ljava/lang/String;
+	public final fun component29 ()Ljava/lang/Boolean;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component30 ()Ljava/lang/String;
+	public final fun component31 ()Ljava/lang/String;
+	public final fun component32 ()Lcom/posthog/surveys/SurveyTextContentType;
+	public final fun component33 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()Ljava/lang/String;
+	public final fun component9 ()Ljava/lang/String;
+	public final fun copy (Lcom/posthog/surveys/SurveyAppearancePosition;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/SurveyTextContentType;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/Double;Lcom/posthog/surveys/SurveyAppearanceWidgetType;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/SurveyTextContentType;Ljava/lang/String;)Lcom/posthog/surveys/SurveyAppearance;
+	public static synthetic fun copy$default (Lcom/posthog/surveys/SurveyAppearance;Lcom/posthog/surveys/SurveyAppearancePosition;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/SurveyTextContentType;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/Double;Lcom/posthog/surveys/SurveyAppearanceWidgetType;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Lcom/posthog/surveys/SurveyTextContentType;Ljava/lang/String;IILjava/lang/Object;)Lcom/posthog/surveys/SurveyAppearance;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAutoDisappear ()Ljava/lang/Boolean;
+	public final fun getBackgroundColor ()Ljava/lang/String;
+	public final fun getBorderColor ()Ljava/lang/String;
+	public final fun getDescriptionTextColor ()Ljava/lang/String;
+	public final fun getDisplayIntroScreen ()Ljava/lang/Boolean;
+	public final fun getDisplayThankYouMessage ()Ljava/lang/Boolean;
+	public final fun getFontFamily ()Ljava/lang/String;
+	public final fun getInputBackground ()Ljava/lang/String;
+	public final fun getInputTextColor ()Ljava/lang/String;
+	public final fun getIntroScreenButtonText ()Ljava/lang/String;
+	public final fun getIntroScreenDescription ()Ljava/lang/String;
+	public final fun getIntroScreenDescriptionContentType ()Lcom/posthog/surveys/SurveyTextContentType;
+	public final fun getIntroScreenHeader ()Ljava/lang/String;
+	public final fun getPlaceholder ()Ljava/lang/String;
+	public final fun getPosition ()Lcom/posthog/surveys/SurveyAppearancePosition;
+	public final fun getRatingButtonActiveColor ()Ljava/lang/String;
+	public final fun getRatingButtonColor ()Ljava/lang/String;
+	public final fun getRatingButtonHoverColor ()Ljava/lang/String;
+	public final fun getShuffleQuestions ()Ljava/lang/Boolean;
+	public final fun getSubmitButtonColor ()Ljava/lang/String;
+	public final fun getSubmitButtonText ()Ljava/lang/String;
+	public final fun getSubmitButtonTextColor ()Ljava/lang/String;
+	public final fun getSurveyPopupDelaySeconds ()Ljava/lang/Double;
+	public final fun getTextColor ()Ljava/lang/String;
+	public final fun getThankYouMessageCloseButtonText ()Ljava/lang/String;
+	public final fun getThankYouMessageDescription ()Ljava/lang/String;
+	public final fun getThankYouMessageDescriptionContentType ()Lcom/posthog/surveys/SurveyTextContentType;
+	public final fun getThankYouMessageHeader ()Ljava/lang/String;
+	public final fun getWhiteLabel ()Ljava/lang/Boolean;
+	public final fun getWidgetColor ()Ljava/lang/String;
+	public final fun getWidgetLabel ()Ljava/lang/String;
+	public final fun getWidgetSelector ()Ljava/lang/String;
+	public final fun getWidgetType ()Lcom/posthog/surveys/SurveyAppearanceWidgetType;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/posthog/surveys/SurveyAppearancePosition : java/lang/Enum {
+	public static final field CENTER Lcom/posthog/surveys/SurveyAppearancePosition;
+	public static final field Companion Lcom/posthog/surveys/SurveyAppearancePosition$Companion;
+	public static final field LEFT Lcom/posthog/surveys/SurveyAppearancePosition;
+	public static final field RIGHT Lcom/posthog/surveys/SurveyAppearancePosition;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getValue ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/posthog/surveys/SurveyAppearancePosition;
+	public static fun values ()[Lcom/posthog/surveys/SurveyAppearancePosition;
+}
+
+public final class com/posthog/surveys/SurveyAppearancePosition$Companion {
+	public final fun fromValue (Ljava/lang/String;)Lcom/posthog/surveys/SurveyAppearancePosition;
+}
+
+public final class com/posthog/surveys/SurveyAppearanceWidgetType : java/lang/Enum {
+	public static final field BUTTON Lcom/posthog/surveys/SurveyAppearanceWidgetType;
+	public static final field Companion Lcom/posthog/surveys/SurveyAppearanceWidgetType$Companion;
+	public static final field SELECTOR Lcom/posthog/surveys/SurveyAppearanceWidgetType;
+	public static final field TAB Lcom/posthog/surveys/SurveyAppearanceWidgetType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getValue ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/posthog/surveys/SurveyAppearanceWidgetType;
+	public static fun values ()[Lcom/posthog/surveys/SurveyAppearanceWidgetType;
+}
+
+public final class com/posthog/surveys/SurveyAppearanceWidgetType$Companion {
+	public final fun fromValue (Ljava/lang/String;)Lcom/posthog/surveys/SurveyAppearanceWidgetType;
+}
+
+public final class com/posthog/surveys/SurveyConditions {
+	public fun <init> (Ljava/lang/String;Lcom/posthog/surveys/SurveyMatchType;Ljava/lang/String;Ljava/util/List;Lcom/posthog/surveys/SurveyMatchType;Ljava/lang/Integer;Lcom/posthog/surveys/SurveyEventConditions;)V
+	public fun <init> (Ljava/lang/String;Lcom/posthog/surveys/SurveyMatchType;Ljava/lang/String;Ljava/util/List;Lcom/posthog/surveys/SurveyMatchType;Ljava/lang/Integer;Lcom/posthog/surveys/SurveyEventConditions;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/posthog/surveys/SurveyMatchType;Ljava/lang/String;Ljava/util/List;Lcom/posthog/surveys/SurveyMatchType;Ljava/lang/Integer;Lcom/posthog/surveys/SurveyEventConditions;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/posthog/surveys/SurveyMatchType;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/util/List;
+	public final fun component5 ()Lcom/posthog/surveys/SurveyMatchType;
+	public final fun component6 ()Ljava/lang/Integer;
+	public final fun component7 ()Lcom/posthog/surveys/SurveyEventConditions;
+	public final fun component8 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Lcom/posthog/surveys/SurveyMatchType;Ljava/lang/String;Ljava/util/List;Lcom/posthog/surveys/SurveyMatchType;Ljava/lang/Integer;Lcom/posthog/surveys/SurveyEventConditions;)Lcom/posthog/surveys/SurveyConditions;
+	public final fun copy (Ljava/lang/String;Lcom/posthog/surveys/SurveyMatchType;Ljava/lang/String;Ljava/util/List;Lcom/posthog/surveys/SurveyMatchType;Ljava/lang/Integer;Lcom/posthog/surveys/SurveyEventConditions;Ljava/lang/String;)Lcom/posthog/surveys/SurveyConditions;
+	public static synthetic fun copy$default (Lcom/posthog/surveys/SurveyConditions;Ljava/lang/String;Lcom/posthog/surveys/SurveyMatchType;Ljava/lang/String;Ljava/util/List;Lcom/posthog/surveys/SurveyMatchType;Ljava/lang/Integer;Lcom/posthog/surveys/SurveyEventConditions;ILjava/lang/Object;)Lcom/posthog/surveys/SurveyConditions;
+	public static synthetic fun copy$default (Lcom/posthog/surveys/SurveyConditions;Ljava/lang/String;Lcom/posthog/surveys/SurveyMatchType;Ljava/lang/String;Ljava/util/List;Lcom/posthog/surveys/SurveyMatchType;Ljava/lang/Integer;Lcom/posthog/surveys/SurveyEventConditions;Ljava/lang/String;ILjava/lang/Object;)Lcom/posthog/surveys/SurveyConditions;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDeviceTypes ()Ljava/util/List;
+	public final fun getDeviceTypesMatchType ()Lcom/posthog/surveys/SurveyMatchType;
+	public final fun getEvents ()Lcom/posthog/surveys/SurveyEventConditions;
+	public final fun getLinkedFlagVariant ()Ljava/lang/String;
+	public final fun getSeenSurveyWaitPeriodInDays ()Ljava/lang/Integer;
+	public final fun getSelector ()Ljava/lang/String;
+	public final fun getUrl ()Ljava/lang/String;
+	public final fun getUrlMatchType ()Lcom/posthog/surveys/SurveyMatchType;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/posthog/surveys/SurveyEventCondition {
+	public fun <init> (Ljava/lang/String;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/String;Ljava/util/Map;)Lcom/posthog/surveys/SurveyEventCondition;
+	public static synthetic fun copy$default (Lcom/posthog/surveys/SurveyEventCondition;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Lcom/posthog/surveys/SurveyEventCondition;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public final fun getPropertyFilters ()Ljava/util/Map;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/posthog/surveys/SurveyEventConditions {
+	public fun <init> (Ljava/lang/Boolean;Ljava/util/List;)V
+	public final fun component1 ()Ljava/lang/Boolean;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/Boolean;Ljava/util/List;)Lcom/posthog/surveys/SurveyEventConditions;
+	public static synthetic fun copy$default (Lcom/posthog/surveys/SurveyEventConditions;Ljava/lang/Boolean;Ljava/util/List;ILjava/lang/Object;)Lcom/posthog/surveys/SurveyEventConditions;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getRepeatedActivation ()Ljava/lang/Boolean;
+	public final fun getValues ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/posthog/surveys/SurveyFeatureFlagKeyValue {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/posthog/surveys/SurveyFeatureFlagKeyValue;
+	public static synthetic fun copy$default (Lcom/posthog/surveys/SurveyFeatureFlagKeyValue;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/posthog/surveys/SurveyFeatureFlagKeyValue;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKey ()Ljava/lang/String;
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/posthog/surveys/SurveyMatchType : java/lang/Enum {
+	public static final field Companion Lcom/posthog/surveys/SurveyMatchType$Companion;
+	public static final field EXACT Lcom/posthog/surveys/SurveyMatchType;
+	public static final field GT Lcom/posthog/surveys/SurveyMatchType;
+	public static final field IS_NOT Lcom/posthog/surveys/SurveyMatchType;
+	public static final field I_CONTAINS Lcom/posthog/surveys/SurveyMatchType;
+	public static final field LT Lcom/posthog/surveys/SurveyMatchType;
+	public static final field NOT_I_CONTAINS Lcom/posthog/surveys/SurveyMatchType;
+	public static final field NOT_REGEX Lcom/posthog/surveys/SurveyMatchType;
+	public static final field REGEX Lcom/posthog/surveys/SurveyMatchType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getValue ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/posthog/surveys/SurveyMatchType;
+	public static fun values ()[Lcom/posthog/surveys/SurveyMatchType;
+}
+
+public final class com/posthog/surveys/SurveyMatchType$Companion {
+	public final fun fromValue (Ljava/lang/String;)Lcom/posthog/surveys/SurveyMatchType;
+}
+
+public final class com/posthog/surveys/SurveyPropertyFilter {
+	public fun <init> (Ljava/util/List;Lcom/posthog/surveys/SurveyMatchType;)V
+	public final fun getOperator ()Lcom/posthog/surveys/SurveyMatchType;
+	public final fun getValues ()Ljava/util/List;
+}
+
+public class com/posthog/surveys/SurveyQuestion {
+	public fun <init> ()V
+	public final fun getBranching ()Lcom/posthog/surveys/SurveyQuestionBranching;
+	public final fun getButtonText ()Ljava/lang/String;
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getDescriptionContentType ()Lcom/posthog/surveys/SurveyTextContentType;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getOptional ()Ljava/lang/Boolean;
+	public final fun getQuestion ()Ljava/lang/String;
+	public final fun getSkipSubmitButton ()Ljava/lang/Boolean;
+	public final fun getTranslations ()Ljava/util/Map;
+	public final fun getType ()Lcom/posthog/surveys/SurveyQuestionType;
+}
+
+public abstract class com/posthog/surveys/SurveyQuestionBranching {
+}
+
+public final class com/posthog/surveys/SurveyQuestionBranching$End : com/posthog/surveys/SurveyQuestionBranching {
+	public static final field INSTANCE Lcom/posthog/surveys/SurveyQuestionBranching$End;
+}
+
+public final class com/posthog/surveys/SurveyQuestionBranching$Next : com/posthog/surveys/SurveyQuestionBranching {
+	public static final field INSTANCE Lcom/posthog/surveys/SurveyQuestionBranching$Next;
+}
+
+public final class com/posthog/surveys/SurveyQuestionBranching$ResponseBased : com/posthog/surveys/SurveyQuestionBranching {
+	public fun <init> (Ljava/util/Map;)V
+	public final fun getResponseValues ()Ljava/util/Map;
+}
+
+public final class com/posthog/surveys/SurveyQuestionBranching$SpecificQuestion : com/posthog/surveys/SurveyQuestionBranching {
+	public fun <init> (I)V
+	public final fun getIndex ()I
+}
+
+public final class com/posthog/surveys/SurveyQuestionBranchingType : java/lang/Enum {
+	public static final field Companion Lcom/posthog/surveys/SurveyQuestionBranchingType$Companion;
+	public static final field END Lcom/posthog/surveys/SurveyQuestionBranchingType;
+	public static final field NEXT_QUESTION Lcom/posthog/surveys/SurveyQuestionBranchingType;
+	public static final field RESPONSE_BASED Lcom/posthog/surveys/SurveyQuestionBranchingType;
+	public static final field SPECIFIC_QUESTION Lcom/posthog/surveys/SurveyQuestionBranchingType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getValue ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/posthog/surveys/SurveyQuestionBranchingType;
+	public static fun values ()[Lcom/posthog/surveys/SurveyQuestionBranchingType;
+}
+
+public final class com/posthog/surveys/SurveyQuestionBranchingType$Companion {
+	public final fun fromValue (Ljava/lang/String;)Lcom/posthog/surveys/SurveyQuestionBranchingType;
+}
+
+public final class com/posthog/surveys/SurveyQuestionTranslation {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)Lcom/posthog/surveys/SurveyQuestionTranslation;
+	public static synthetic fun copy$default (Lcom/posthog/surveys/SurveyQuestionTranslation;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lcom/posthog/surveys/SurveyQuestionTranslation;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getButtonText ()Ljava/lang/String;
+	public final fun getChoices ()Ljava/util/List;
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getLink ()Ljava/lang/String;
+	public final fun getLowerBoundLabel ()Ljava/lang/String;
+	public final fun getQuestion ()Ljava/lang/String;
+	public final fun getUpperBoundLabel ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/posthog/surveys/SurveyQuestionType : java/lang/Enum {
+	public static final field Companion Lcom/posthog/surveys/SurveyQuestionType$Companion;
+	public static final field LINK Lcom/posthog/surveys/SurveyQuestionType;
+	public static final field MULTIPLE_CHOICE Lcom/posthog/surveys/SurveyQuestionType;
+	public static final field OPEN Lcom/posthog/surveys/SurveyQuestionType;
+	public static final field RATING Lcom/posthog/surveys/SurveyQuestionType;
+	public static final field SINGLE_CHOICE Lcom/posthog/surveys/SurveyQuestionType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getValue ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/posthog/surveys/SurveyQuestionType;
+	public static fun values ()[Lcom/posthog/surveys/SurveyQuestionType;
+}
+
+public final class com/posthog/surveys/SurveyQuestionType$Companion {
+	public final fun fromValue (Ljava/lang/String;)Lcom/posthog/surveys/SurveyQuestionType;
+}
+
+public final class com/posthog/surveys/SurveyRatingDisplayType : java/lang/Enum {
+	public static final field Companion Lcom/posthog/surveys/SurveyRatingDisplayType$Companion;
+	public static final field EMOJI Lcom/posthog/surveys/SurveyRatingDisplayType;
+	public static final field NUMBER Lcom/posthog/surveys/SurveyRatingDisplayType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getValue ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/posthog/surveys/SurveyRatingDisplayType;
+	public static fun values ()[Lcom/posthog/surveys/SurveyRatingDisplayType;
+}
+
+public final class com/posthog/surveys/SurveyRatingDisplayType$Companion {
+	public final fun fromValue (Ljava/lang/String;)Lcom/posthog/surveys/SurveyRatingDisplayType;
+}
+
+public final class com/posthog/surveys/SurveySchedule : java/lang/Enum {
+	public static final field ALWAYS Lcom/posthog/surveys/SurveySchedule;
+	public static final field Companion Lcom/posthog/surveys/SurveySchedule$Companion;
+	public static final field ONCE Lcom/posthog/surveys/SurveySchedule;
+	public static final field RECURRING Lcom/posthog/surveys/SurveySchedule;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getValue ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/posthog/surveys/SurveySchedule;
+	public static fun values ()[Lcom/posthog/surveys/SurveySchedule;
+}
+
+public final class com/posthog/surveys/SurveySchedule$Companion {
+	public final fun fromValue (Ljava/lang/String;)Lcom/posthog/surveys/SurveySchedule;
+}
+
+public final class com/posthog/surveys/SurveyTextContentType : java/lang/Enum {
+	public static final field Companion Lcom/posthog/surveys/SurveyTextContentType$Companion;
+	public static final field HTML Lcom/posthog/surveys/SurveyTextContentType;
+	public static final field TEXT Lcom/posthog/surveys/SurveyTextContentType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getValue ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/posthog/surveys/SurveyTextContentType;
+	public static fun values ()[Lcom/posthog/surveys/SurveyTextContentType;
+}
+
+public final class com/posthog/surveys/SurveyTextContentType$Companion {
+	public final fun fromValue (Ljava/lang/String;)Lcom/posthog/surveys/SurveyTextContentType;
+}
+
+public final class com/posthog/surveys/SurveyTranslation {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/posthog/surveys/SurveyTranslation;
+	public static synthetic fun copy$default (Lcom/posthog/surveys/SurveyTranslation;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/posthog/surveys/SurveyTranslation;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getIntroScreenButtonText ()Ljava/lang/String;
+	public final fun getIntroScreenDescription ()Ljava/lang/String;
+	public final fun getIntroScreenHeader ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getThankYouMessageCloseButtonText ()Ljava/lang/String;
+	public final fun getThankYouMessageDescription ()Ljava/lang/String;
+	public final fun getThankYouMessageHeader ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/posthog/surveys/SurveyType : java/lang/Enum {
+	public static final field API Lcom/posthog/surveys/SurveyType;
+	public static final field Companion Lcom/posthog/surveys/SurveyType$Companion;
+	public static final field POPOVER Lcom/posthog/surveys/SurveyType;
+	public static final field WIDGET Lcom/posthog/surveys/SurveyType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getValue ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/posthog/surveys/SurveyType;
+	public static fun values ()[Lcom/posthog/surveys/SurveyType;
+}
+
+public final class com/posthog/surveys/SurveyType$Companion {
+	public final fun fromValue (Ljava/lang/String;)Lcom/posthog/surveys/SurveyType;
+}
+

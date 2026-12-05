@@ -1,0 +1,74 @@
+name: 'Build & Test'
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  detect-markdown-only:
+    uses: PostHog/.github/.github/workflows/detect-markdown-only.yml@ec25337d9fae0100622cbfea1bd5bd88284ac10b
+    permissions:
+      pull-requests: read
+
+  build:
+    needs: detect-markdown-only
+    name: Build Job
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Complete markdown-only PR check
+        if: needs.detect-markdown-only.outputs.markdown_only == 'true'
+        run: echo "Only Markdown files changed; no additional work is required for this check."
+      - name: Git checkout
+        if: needs.detect-markdown-only.outputs.markdown_only != 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: 'Set up Java 17'
+        if: needs.detect-markdown-only.outputs.markdown_only != 'true'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Cache Gradle packages
+        if: needs.detect-markdown-only.outputs.markdown_only != 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.m2/repository/org/robolectric
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
+      - name: Make compile
+        if: needs.detect-markdown-only.outputs.markdown_only != 'true'
+        run: make compile
+
+      - name: Test survey interactions
+        if: needs.detect-markdown-only.outputs.markdown_only != 'true'
+        run: make testSurveyUI
+
+      - name: Check release tasks and dependency locks
+        if: needs.detect-markdown-only.outputs.markdown_only != 'true'
+        run: make checkRelease
+
+      - name: Upload replay masking snapshot differences
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: replay-masking-snapshot-diffs
+          path: posthog-android/build/reports/replay-masking-snapshots/
+          if-no-files-found: ignore
+
+      - name: Make stop
+        if: needs.detect-markdown-only.outputs.markdown_only != 'true'
+        run: make stop

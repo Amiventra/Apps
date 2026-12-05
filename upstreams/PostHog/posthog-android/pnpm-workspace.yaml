@@ -1,0 +1,9 @@
+packages:
+    - "posthog"
+    - "posthog-android"
+    - "posthog-android-surveys-compose"
+    - "posthog-server"
+    - "posthog-server-openfeature"
+    - "posthog-android-gradle-plugin"
+
+minimumReleaseAge: 10080

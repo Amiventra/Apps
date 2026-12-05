@@ -13,9 +13,6 @@
 [submodule "wiredashio/wiredash-sdk"]
 	path = upstreams/wiredashio/wiredash-sdk
 	url = https://github.com/wiredashio/wiredash-sdk.git
-[submodule "PostHog/posthog-android"]
-	path = upstreams/PostHog/posthog-android
-	url = https://github.com/PostHog/posthog-android.git
 [submodule "getsentry/sentry-cocoa"]
 	path = upstreams/getsentry/sentry-cocoa
 	url = https://github.com/getsentry/sentry-cocoa.git

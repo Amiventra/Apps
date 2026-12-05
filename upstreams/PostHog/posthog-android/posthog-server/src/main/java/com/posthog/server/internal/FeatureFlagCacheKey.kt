@@ -1,0 +1,15 @@
+package com.posthog.server.internal
+
+/**
+ * Cache key for feature flag requests based on the parameters used in the API call
+ */
+internal data class FeatureFlagCacheKey(
+    val distinctId: String?,
+    val groups: Map<String, String>?,
+    val personProperties: Map<String, Any?>?,
+    val groupProperties: Map<String, Map<String, Any?>>?,
+    val flagKeys: List<String>? = null,
+    val disableGeoip: Boolean = false,
+    val knownAbsent: KnownAbsentPropertyKeys? = null,
+    val deviceId: String? = null,
+)
