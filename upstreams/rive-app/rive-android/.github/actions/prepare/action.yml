@@ -1,0 +1,84 @@
+# This is a GitHub Composite Action that prepares the Android environment for the build.
+# This includes:
+# - Configuring AWS credentials
+# - Updating Java
+# - Setting up the Android SDK
+# - Installing Android build tools
+# - Configuring the Python virtual environment
+# - Installing build dependencies
+# - Setting the signing key
+
+name: Prepare
+description: Prepare the Android environment for the build
+
+inputs:
+  actions-role:
+    description: "The role to assume for AWS actions"
+    required: true
+  GPG-key-contents:
+    description: "The GPG key contents"
+    required: true
+  signing-secret-key-ring-file:
+    description: "The path to the secret key ring file"
+    required: true
+
+runs:
+  using: "composite"
+  steps:
+    - name: Ignore dirty runtime submodule worktree
+      shell: bash
+      run: git config --local submodule.submodules/rive-runtime.ignore dirty
+
+    - name: Configure AWS Credentials
+      uses: aws-actions/configure-aws-credentials@v2
+      with:
+        aws-region: us-west-2
+        role-to-assume: ${{ inputs.actions-role }}
+
+    - name: Install Java
+      uses: actions/setup-java@v4
+      with:
+        distribution: "zulu"
+        java-version: "21"
+
+    - name: Setup Android SDK
+      uses: android-actions/setup-android@v4
+      with:
+        # Avoid the obsolete default `tools` package; install required packages below.
+        packages: ""
+
+    - name: Install Android build tools
+      shell: bash
+      # Starts from: pwd => /home/runner/work/rive/rive
+      # ANDROID_HOME => /usr/local/lib/android/sdk
+      run: |
+        set -x 
+        echo "y" | sdkmanager --install 'build-tools;34.0.0' platform-tools --sdk_root=${ANDROID_SDK_ROOT}
+        echo "y" | sdkmanager --install 'cmake;3.22.1' --channel=0 --sdk_root=${ANDROID_SDK_ROOT}
+
+    - name: Configure venv
+      shell: bash
+      run: |
+        python3 -m venv .venv
+        source .venv/bin/activate
+        echo PATH=$PATH >> $GITHUB_ENV
+
+    - name: Installing pre-requisites
+      shell: bash
+      run: |
+        set -x
+        # Install some dependencies & premake5
+        sudo apt update && sudo apt-get -y install clang glslang-tools libgl1-mesa-dev libvorbis-dev libvpx-dev ninja-build spirv-tools uuid-dev
+        wget -q https://github.com/premake/premake-core/releases/download/v5.0.0-beta2/premake-5.0.0-beta2-linux.tar.gz
+        tar -xf premake-5.0.0-beta2-linux.tar.gz
+        sudo mv premake5 /usr/local/bin
+
+    # Base64 decodes and pipes the GPG key content into the secret file
+    - name: Prepare environment
+      shell: bash
+      env:
+        GPG_KEY_CONTENTS: ${{ inputs.GPG-key-contents }}
+        SIGNING_SECRET_KEY_RING_FILE: ${{ inputs.signing-secret-key-ring-file }}
+      run: |
+        git fetch --unshallow
+        sudo bash -c "echo '$GPG_KEY_CONTENTS' | base64 -d > '$SIGNING_SECRET_KEY_RING_FILE'"

@@ -1,0 +1,47 @@
+package app.rive
+
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.rive.runtime.kotlin.test.R
+import kotlin.test.Test
+import kotlin.test.assertFailsWith
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class RiveViewResourceValidationTest : RiveAndroidTest() {
+    @Test
+    fun setRiveFile_rejectsClosedResources() = runBlocking<Unit> {
+        val closedFileResources = loadRiveResources(R.raw.empty)
+        val closedArtboardResources = loadRiveResources(R.raw.empty)
+        closedFileResources.file.close()
+        closedArtboardResources.artboard.close()
+
+        withContext(Dispatchers.Main.immediate) {
+            val view = RiveView(context)
+            assertFailsWith<RiveResourceClosedException> {
+                view.setRiveFile(closedFileResources.file)
+            }
+            assertFailsWith<RiveResourceClosedException> {
+                view.setRiveFile(
+                    closedArtboardResources.file,
+                    closedArtboardResources.artboard,
+                )
+            }
+        }
+    }
+
+    @Test
+    fun setRiveFile_rejectsArtboardFromAnotherFile() = runBlocking<Unit> {
+        val first = loadRiveResources(R.raw.empty)
+        val second = loadRiveResources(R.raw.empty)
+
+        withContext(Dispatchers.Main.immediate) {
+            val view = RiveView(context)
+            assertFailsWith<RiveIncompatibleResourceException> {
+                view.setRiveFile(first.file, second.artboard)
+            }
+        }
+    }
+}

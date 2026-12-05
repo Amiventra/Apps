@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme">
+        <profileable
+            android:shell="true"
+            tools:targetApi="q" />
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="app.rive.runtime.kotlin.RiveInitializer"
+                android:value="androidx.startup" />
+        </provider>
+
+        <activity
+            android:name=".MainActivity"
+            android:clearTaskOnLaunch="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".ComposeActivity"
+            android:exported="true" />
+        <activity
+            android:name=".ComposeDataBindingActivity"
+            android:exported="true" />
+        <activity
+            android:name=".ComposeLayoutActivity"
+            android:exported="true" />
+        <activity
+            android:name=".ComposeAudioActivity"
+            android:exported="true" />
+        <activity
+            android:name=".ComposeCappedFPSActivity"
+            android:exported="true" />
+        <activity
+            android:name=".SemanticActivity"
+            android:exported="true" />
+        <activity
+            android:name=".SemanticsTestActivity"
+            android:exported="true" />
+        <activity
+            android:name=".SemanticsHarnessActivity"
+            android:exported="true" />
+        <activity
+            android:name=".ComposeTouchPassThroughActivity"
+            android:exported="true" />
+        <activity
+            android:name=".ComposeScrollActivity"
+            android:exported="true" />
+        <activity
+            android:name=".ComposeImageBindingActivity"
+            android:exported="true" />
+        <activity
+            android:name=".ComposeFontBindingActivity"
+            android:exported="true" />
+        <activity
+            android:name=".ComposeArtboardBindingActivity"
+            android:exported="true" />
+        <activity
+            android:name=".ComposeListActivity"
+            android:exported="true" />
+        <activity
+            android:name=".ScriptingActivity"
+            android:exported="true" />
+        <activity
+            android:name=".DeferredRendererActivity"
+            android:exported="true" />
+        <activity
+            android:name=".LegacyScriptingActivity"
+            android:exported="true" />
+        <activity
+            android:name=".RiveSnapshotActivity"
+            android:exported="true" />
+        <activity
+            android:name=".LegacyDataBindingActivity"
+            android:exported="true" />
+        <activity
+            android:name=".BindArtboardWithDataActivity"
+            android:exported="true" />
+        <activity
+            android:name=".SimpleActivity"
+            android:exported="true" />
+        <activity
+            android:name=".EventsActivity"
+            android:exported="true" />
+        <activity
+            android:name=".InteractiveSamplesActivity"
+            android:exported="true" />
+        <activity
+            android:name=".MultiTouchActivity"
+            android:exported="true" />
+        <activity
+            android:name=".MultipleArtboardsActivity"
+            android:exported="true" />
+        <activity
+            android:name=".AndroidPlayerActivity"
+            android:exported="true" />
+        <activity
+            android:name=".LoopModeActivity"
+            android:exported="true" />
+        <activity
+            android:name=".LayoutActivity"
+            android:exported="true" />
+        <activity
+            android:name=".RiveFragmentActivity"
+            android:exported="true" />
+        <activity
+            android:name=".LowLevelActivity"
+            android:exported="true" />
+        <activity
+            android:name=".HardwareBitmapCanvasActivity"
+            android:exported="true" />
+        <activity
+            android:name=".CanvasRenderContextRecoveryActivity"
+            android:exported="true" />
+        <activity
+            android:name=".ComposeRenderContextRecoveryActivity"
+            android:exported="true" />
+        <activity
+            android:name=".SimpleStateMachineActivity"
+            android:exported="true" />
+        <activity
+            android:name=".NestedInputActivity"
+            android:exported="true" />
+        <activity
+            android:name=".NestedTextRunActivity"
+            android:exported="true" />
+        <activity
+            android:name=".HttpActivity"
+            android:exported="true" />
+        <activity
+            android:name=".ButtonActivity"
+            android:exported="true" />
+        <activity
+            android:name=".BlendActivity"
+            android:exported="true" />
+        <activity
+            android:name=".MetricsActivity"
+            android:exported="true" />
+        <activity
+            android:name=".AssetsActivity"
+            android:exported="true" />
+        <activity
+            android:name=".RecyclerActivity"
+            android:exported="true" />
+        <activity
+            android:name=".MeshesActivity"
+            android:exported="true" />
+        <activity
+            android:name=".ViewStubActivity"
+            android:exported="true" />
+        <activity
+            android:name=".ViewPagerActivity"
+            android:exported="true" />
+        <activity
+            android:name=".LegacyComposeActivity"
+            android:exported="true"
+            android:label="@string/title_activity_compose"
+            android:theme="@style/AppTheme" />
+        <activity
+            android:name=".FrameActivity"
+            android:exported="true" />
+        <activity
+            android:name=".DynamicTextActivity"
+            android:exported="true" />
+        <activity
+            android:name=".AssetLoaderActivity"
+            android:exported="true" />
+        <activity
+            android:name=".StressTestActivity"
+            android:exported="true" />
+        <activity
+            android:name=".FontLoadActivity"
+            android:exported="true" />
+        <activity
+            android:name=".AudioAssetActivity"
+            android:exported="true" />
+        <activity
+            android:name=".AudioExternalAssetActivity"
+            android:exported="true" />
+        <activity
+            android:name=".FontFallback"
+            android:exported="true" />
+        <activity
+            android:name=".TouchPassthroughActivity"
+            android:exported="true" />
+        <activity
+            android:name=".ImageBindingActivity"
+            android:exported="true" />
+    </application>
+
+</manifest>

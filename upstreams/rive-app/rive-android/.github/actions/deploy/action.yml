@@ -1,0 +1,35 @@
+# This is a GitHub Composite Action that deploys the Android library artifacts to Maven Central.
+
+name: Deploy
+description: Deploy the Android library artifacts to Maven Central
+
+inputs:
+  mavenCentralUsername:
+    description: "The Maven Central Portal token username"
+    required: true
+  mavenCentralPassword:
+    description: "The Maven Central Portal token password"
+    required: true
+  signing-key-id:
+    description: "The signing key ID"
+    required: true
+  signing-password:
+    description: "The signing password"
+    required: true
+  signing-key-contents:
+    description: "The private GPG key"
+    required: true
+
+runs:
+  using: "composite"
+  steps:
+    - name: Publish to MavenCentral
+      shell: bash
+      run: ./gradlew publishToMavenCentral
+      env:
+        ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ inputs.mavenCentralUsername }}
+        ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ inputs.mavenCentralPassword }}
+        # ====
+        ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ inputs.signing-key-contents }}
+        ORG_GRADLE_PROJECT_signingInMemoryKeyId: ${{ inputs.signing-key-id }}
+        ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ inputs.signing-password }}

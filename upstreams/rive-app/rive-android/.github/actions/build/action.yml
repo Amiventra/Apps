@@ -1,0 +1,11 @@
+# This is a GitHub Composite Action that builds the Android library artifacts.
+
+name: Build
+description: Build the Android library artifacts
+
+runs:
+  using: "composite"
+  steps:
+    - name: Build Android
+      shell: bash
+      run: ./gradlew kotlin:assembleRelease
