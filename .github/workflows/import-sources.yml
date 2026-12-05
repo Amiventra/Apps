@@ -1,0 +1,37 @@
+name: Import pinned source snapshots
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [sources.lock.json]
+
+permissions: {}
+
+concurrency:
+  group: apps-snapshot-import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          submodules: false
+      - name: Verify toolkit, import pinned trees and fast-forward main
+        shell: bash
+        env:
+          GIT_LFS_SKIP_SMUDGE: '1'
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s tests -v
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python3 tools/build_snapshots.py --commit
+          python3 tools/check.py --require-snapshots
+          git push origin HEAD:refs/heads/main
