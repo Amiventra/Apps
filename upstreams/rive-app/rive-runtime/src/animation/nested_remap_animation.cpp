@@ -1,0 +1,28 @@
+#include "rive/animation/nested_remap_animation.hpp"
+#include "rive/animation/linear_animation_instance.hpp"
+
+using namespace rive;
+
+void NestedRemapAnimation::timeChanged()
+{
+  m_needsApply = true;
+  if (m_AnimationInstance != nullptr)
+  {
+    m_AnimationInstance->time(
+        m_AnimationInstance->animation()->globalToLocalSeconds(
+            m_AnimationInstance->durationSeconds() * time()));
+  }
+}
+
+void NestedRemapAnimation::initializeAnimation(ArtboardInstance* artboard)
+{
+  Super::initializeAnimation(artboard);
+  timeChanged();
+}
+
+bool NestedRemapAnimation::advance(float elapsedSeconds, bool newFrame)
+{
+  m_needsApply = false;
+  applyPose();
+  return false;
+}

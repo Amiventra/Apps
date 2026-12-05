@@ -1,0 +1,35 @@
+#pack(scalar) // texture formats are tightly packed
+
+enum EnumJoinType : uint 
+{
+  None = 0,
+  Feather = 1,
+  Round = 2,
+  Bevel = 3,
+  MiterRevert = 4,
+  MiterClip = 5,
+};
+
+struct row
+{
+   float2 XY;
+   float Angle;
+
+   uint ContourID:16;
+   uint :1;
+   uint NegativeDeterminant:1;
+   uint RightJoin:1;
+   uint LeftJoin:1;
+   uint JoinTangentInner:1;
+   uint JoinTangent0:1;
+   uint MirrorContour:1;
+   uint NegateFillCoverage:1;
+   uint EmulateStrokeCap:1;
+   EnumJoinType JoinType:3;
+   uint CullExcessTessSegments:1;
+   uint LastInMemory:1;
+   uint FirstInMemory:1;
+   uint RetrofitTriStrip:1;
+};
+
+row r[];

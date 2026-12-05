@@ -1,0 +1,110 @@
+#pragma once
+
+#include "rive/renderer/ore/ore_types.hpp"
+
+#include <cstdint>
+#include <string>
+
+// Guard messages shared by the Luau binding and the wasm host, so a script
+// author reads the same cause on either lane.
+namespace rive::ore
+{
+class Buffer;
+class Context;
+struct PipelineDesc;
+struct SamplerDesc;
+enum class TextureFormat : uint8_t;
+
+constexpr char
+    kGuardSetPipelineBeforeDraw[] = "setPipeline must be called before draw";
+constexpr char kGuardDynamicOffsetCountFormat
+    [] = "setBindGroup: dynamicOffsets count %u exceeds maximum of %u";
+constexpr char
+    kGuardHeldIndexWrite[] = "an open pass already drew from this index "
+                             "buffer, and the write would take one of its "
+                             "draws past a vertex buffer";
+constexpr char kGuardVertexSlotRangeFormat
+    [] = "setVertexBuffer: slot must be 0-%u (got %u)";
+constexpr char kGuardVertexLayoutCountFormat
+    [] = "GPUPipeline.new: vertexLayout count %u exceeds maximum of %u";
+constexpr char kGuardBaseVertexFormat
+    [] = "%s: baseVertex=%d requires the drawBaseInstance feature, which the "
+         "active backend does not support";
+constexpr char kGuardFirstInstanceFormat[] =
+    "%s: firstInstance=%u requires the drawBaseInstance feature, which the "
+    "active backend does not support";
+
+// Checks both lanes run on what a script hands the device; each returns false
+// with the message in outError.
+
+// A power of two, within the device's maximum once its features are known.
+bool validateSampleCount(
+    const Context* context,
+    uint32_t sampleCount,
+    std::string* outError);
+
+// An integer format takes one sample. Once the device's features are known it
+// needs integerTextures, BC formats need bc, and r11g11b10float made a render
+// target needs colorBufferPackedFloat.
+bool validateTextureFormat(
+    const Context* context,
+    TextureFormat format,
+    bool renderTarget,
+    uint32_t sampleCount,
+    std::string* outError);
+
+// A pipeline's layouts hold a storage texture only as a bake declares one,
+// and only on a device not known to lack storageTextures.
+bool validateStorageTextureLayouts(
+    const Context* context,
+    BindGroupLayout* const* layouts,
+    uint32_t layoutCount,
+    std::string* outError);
+
+// WebGPU's rules for a texture whatever the device. A cube has square faces,
+// a texture from one mip level to as many as its size has, and a render
+// target a format WebGPU renders to. A multisampled texture is 2D, a render
+// target, of one mip level and of a format WebGPU multisamples.
+bool validateTextureDesc(const TextureDesc& desc, std::string* outError);
+
+// A texture made with storageBinding has a format every WebGPU device stores
+// to and one sample, and needs storageTextures once the device's features are
+// known.
+bool validateStorageTexture(
+    const Context* context,
+    TextureFormat format,
+    uint32_t sampleCount,
+    std::string* outError);
+
+// Once the device's features are known, a color target of an integer format
+// needs integerTextures, and perTargetWriteMask to be masked off beside
+// targets that are written.
+bool validateColorTargetFormats(
+    const Context* context,
+    const PipelineDesc& desc,
+    std::string* outError);
+
+// An ordered LOD range and a power of two anisotropy up to 16, which needs
+// anisotropic filtering once the device's features are known.
+bool validateSamplerDesc(
+    const Context* context,
+    const SamplerDesc& desc,
+    std::string* outError);
+
+// Vertex buffers within the slot table and attribute slots within the
+// device's count, or the portable default before it is known; a module
+// leaves the slots to its host.
+bool validateVertexLayout(
+    const Context* context,
+    const PipelineDesc& desc,
+    std::string* outError);
+
+// A buffer a pass draws from was made with `usage`, and `offset` is inside
+// it on a multiple of `alignment`.
+bool validateGeometryBuffer(
+    const Buffer* buffer,
+    BufferUsage usage,
+    uint32_t offset,
+    uint32_t alignment,
+    std::string* outError);
+} // namespace rive::ore

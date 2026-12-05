@@ -1,0 +1,120 @@
+/*
+ * Copyright 2026 Rive
+ */
+#pragma once
+
+#include "rive/renderer/cmd/scene_link.hpp"
+#include "rive/renderer/cmd/threaded_scene.hpp"
+#include <deque>
+#include <memory>
+#include <string>
+#include <vector>
+
+// A scene in a child of its own, a process where the system has them, so
+// its host ends it by killing it and nothing of its scripts has to be
+// bounded from inside. On the web the child is a Worker with an instance of
+// the module of its own (see scene_child.hpp for where it is built).
+#ifdef RIVE_PROCESS_SCENE
+
+namespace rive::cmd
+{
+// A scene in a child. What its host says goes to it over a SceneLink and
+// each frame it finishes comes back as bytes, spliced into the host's stream
+// as a thread's are.
+class ProcessScene : public SplicedScene
+{
+public:
+  // Starts the child, which imports bytes, taking them only when it
+  // started; null when no child could be made. host outlives the scene.
+  static std::unique_ptr<ProcessScene> start(
+      DeferredFactory& host,
+      std::vector<uint8_t>& bytes,
+      const Options& options);
+  // Kills the child, whatever it is doing.
+  ~ProcessScene() override;
+
+#ifndef __EMSCRIPTEN__
+  // The arguments a child process is started with after this executable's
+  // path, which must make it call runSceneChild.
+  static void setChildArguments(std::vector<std::string> arguments);
+#endif
+
+  bool inProcess() const override { return true; }
+  void stop() override;
+
+  // What the system knows the child by, -1 once it is gone.
+  int childProcess() const;
+
+  // Bytes read off a socket, held until whole messages can be taken.
+  // Raw, so megabytes arrive with one copy in every build.
+  struct Inbox
+  {
+    std::unique_ptr<uint8_t[]> bytes;
+    size_t size = 0;
+    size_t capacity = 0;
+  };
+
+protected:
+  void send(std::vector<uint8_t>&& messages) override;
+  void pump(bool frames) override;
+  void await(std::chrono::microseconds patience) override;
+  std::chrono::microseconds owedFor() const override;
+
+private:
+  ProcessScene(
+      DeferredFactory& host,
+      const Options& options,
+      std::unique_ptr<SceneChild> child);
+  void flushOutgoing();
+  void receive(const uint8_t* at);
+  // The child answered turn.
+  void answered(uint64_t turn);
+
+  // Null once it is stopped or gone.
+  std::unique_ptr<SceneChild> m_child;
+  // Whole messages in order, and how much of the first is sent.
+  std::deque<std::vector<uint8_t>> m_outgoing;
+  size_t m_sent = 0;
+  Inbox m_incoming;
+  // The newest turn the child is known to have answered, taken or not.
+  uint64_t m_answered = 0;
+  // When the child began what it owes.
+  std::chrono::steady_clock::time_point m_owedSince;
+};
+
+// A child's life over the link to its host, in steps for a child that cannot
+// wait inside a call, as a Worker cannot without holding its own event loop.
+class SceneChildRun
+{
+public:
+  // host outlives it.
+  explicit SceneChildRun(SceneLink& host);
+  ~SceneChildRun();
+  // Takes what the host has sent and answers the turns it finds whole,
+  // without waiting for more. False once the child is over.
+  bool step();
+  // Its exit code once it is over.
+  int code() const { return m_code; }
+
+private:
+  void end(int code);
+  void load();
+  bool answered();
+  bool write(SceneFrame& frame);
+
+  SceneLink& m_host;
+  ProcessScene::Inbox m_incoming;
+  // Before the body, which keeps a reference to them.
+  ArtboardLaneOptions m_options;
+  std::unique_ptr<SceneBody> m_body;
+  std::vector<uint8_t> m_head;
+  int m_code = 0;
+  bool m_over = false;
+};
+
+// The same for a child that may wait: its whole life, returning its exit
+// code.
+int runSceneChild(SceneLink& host);
+
+} // namespace rive::cmd
+#endif

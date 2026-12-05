@@ -1,0 +1,73 @@
+# Prerequisites
+*.d
+
+# Compiled Object files
+*.slo
+*.lo
+*.o
+*.obj
+
+# Precompiled Headers
+*.gch
+*.pch
+
+# Compiled Dynamic libraries
+*.so
+*.dylib
+*.dll
+
+# Fortran module files
+*.mod
+*.smod
+
+# Compiled Static libraries
+*.lai
+*.la
+*.a
+*.lib
+
+# Executables
+*.exe
+*.out
+*.app
+
+# aot snapshots
+dev/bin/*
+
+# Generated make files
+Makefile
+*.make
+
+# Dart stuff
+pubspec.lock
+.packages
+.dart_tool
+
+# OSX stuff
+*.DS_Store
+
+# Generated docs
+docs
+
+# Analysis results
+dev/analysis_report
+
+# Build directories
+build/bin
+dev/test/build/bin
+rivinfo/build/macosx
+
+/viewer/build/macosx
+/build/macosx
+/build/android
+dependencies/windows/cache
+
+# Local development setup
+compile_commands.json
+
+# running tests results in this
+tests/unit_tests/dependencies
+tests/unit_tests/default.profraw
+
+# Local Skia checkouts from before we removed Skia
+/skia/
