@@ -1,0 +1,49 @@
+{
+  "name": "appium-flutter-finder",
+  "version": "0.3.0",
+  "description": "Finder for Appium Flutter driver",
+  "keywords": [
+    "appium",
+    "flutter"
+  ],
+  "license": "MIT",
+  "author": "TruongSinh Tran-Nguyen <i@truongsinh.pro>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/appium/appium-flutter-driver.git"
+  },
+  "bin": {},
+  "directories": {
+    "lib": "lib"
+  },
+  "files": [
+    "build",
+    "!build/**/*_test.*",
+    "!build/tsconfig.tsbuildinfo"
+  ],
+  "type": "module",
+  "main": "./build/lib/serializer.js",
+  "types": "./build/lib/serializer.d.ts",
+  "exports": {
+    ".": {
+      "types": "./build/lib/serializer.d.ts",
+      "import": "./build/lib/serializer.js"
+    }
+  },
+  "scripts": {
+    "test": "npm run compile && node --test build/lib/*_test.js",
+    "prepublishOnly": "cp ../../LICENSE ./",
+    "prepare": "npm run clean && npm run compile",
+    "clean": "rm -rf build",
+    "compile": "tsc",
+    "lint": "oxlint -c oxlint.config.mjs .",
+    "lint:fix": "oxlint -c oxlint.config.mjs --fix .",
+    "format": "oxfmt -c oxfmt.config.mjs .",
+    "format:check": "oxfmt -c oxfmt.config.mjs --check ."
+  },
+  "devDependencies": {
+    "@appium/oxc-config": "^1.1.0",
+    "@appium/tsconfig": "^1.2.0",
+    "@types/node": "^26.0.0"
+  }
+}

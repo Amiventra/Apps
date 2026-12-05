@@ -19,9 +19,6 @@
 [submodule "getsentry/self-hosted"]
 	path = upstreams/getsentry/self-hosted
 	url = https://github.com/getsentry/self-hosted.git
-[submodule "appium/appium-flutter-driver"]
-	path = upstreams/appium/appium-flutter-driver
-	url = https://github.com/appium/appium-flutter-driver.git
 [submodule "upstreams/rive-app/rive-ios/submodules/rive-runtime"]
 	path = upstreams/rive-app/rive-ios/submodules/rive-runtime
 	url = https://github.com/rive-app/rive-runtime.git
