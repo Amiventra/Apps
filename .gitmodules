@@ -4,9 +4,6 @@
 [submodule "PostHog/posthog"]
 	path = upstreams/PostHog/posthog
 	url = https://github.com/PostHog/posthog.git
-[submodule "getsentry/sentry-dart"]
-	path = upstreams/getsentry/sentry-dart
-	url = https://github.com/getsentry/sentry-dart.git
 [submodule "fastlane/fastlane"]
 	path = upstreams/fastlane/fastlane
 	url = https://github.com/fastlane/fastlane.git
