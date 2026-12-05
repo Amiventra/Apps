@@ -1,0 +1,91 @@
+---
+id: 'ai-ivf-indexes'
+title: 'IVFFlat indexes'
+description: 'Understanding IVFFlat indexes in pgvector'
+sidebar_label: 'IVFFlat indexes'
+---
+
+IVFFlat is a type of vector index for approximate nearest neighbor search. It is a frequently used index type that can improve performance when querying highly-dimensional vectors, like those representing embeddings.
+
+## Choosing an index
+
+In general we recommend HNSW over IVFFlat. For how the two compare, see [When to use each index type](/docs/guides/ai/vector-indexes#when-to-use-each-index-type). If you have a special use case that requires IVFFlat instead, keep reading.
+
+## Usage
+
+The way you create an IVFFlat index depends on the distance operator you are using. `pgvector` includes 3 distance operators:
+
+| Operator | Description            | [**Operator class**](https://www.postgresql.org/docs/current/sql-createopclass.html) |
+| -------- | ---------------------- | ------------------------------------------------------------------------------------ |
+| `<->`    | Euclidean distance     | `vector_l2_ops`                                                                      |
+| `<#>`    | negative inner product | `vector_ip_ops`                                                                      |
+| `<=>`    | cosine distance        | `vector_cosine_ops`                                                                  |
+
+Use the following SQL commands to create an IVFFlat index for the operator(s) used in your queries.
+
+### Euclidean L2 distance (`vector_l2_ops`)
+
+```sql
+create index on items using ivfflat (column_name vector_l2_ops) with (lists = 100);
+```
+
+### Inner product (`vector_ip_ops`)
+
+```sql
+create index on items using ivfflat (column_name vector_ip_ops) with (lists = 100);
+```
+
+### Cosine distance (`vector_cosine_ops`)
+
+```sql
+create index on items using ivfflat (column_name vector_cosine_ops) with (lists = 100);
+```
+
+Currently vectors with up to 2,000 dimensions can be indexed.
+
+## How does IVFFlat work?
+
+IVF stands for 'inverted file indexes'. It works by clustering your vectors in order to reduce the similarity search scope. Rather than comparing a vector to every other vector, the vector is only compared against vectors within the same cell cluster (or nearby clusters, depending on your configuration).
+
+### Inverted lists (cell clusters)
+
+When you create the index, you choose the number of inverted lists (cell clusters). Increase this number to speed up queries, but at the expense of recall.
+
+For example, to create an index with 100 lists on a column that uses the cosine operator:
+
+```sql
+create index on items using ivfflat (column_name vector_cosine_ops) with (lists = 100);
+```
+
+For more info on the different operators, see [Distance operators](/docs/guides/ai/vector-indexes#distance-operators).
+
+For every query, you can set the number of probes (1 by default). The number of probes corresponds to the number of nearby cells to probe for a match. Increase this for better recall at the expense of speed.
+
+To set the number of probes for the duration of the session run:
+
+```sql
+set ivfflat.probes = 10;
+```
+
+To set the number of probes only for the current transaction run:
+
+```sql
+begin;
+set local ivfflat.probes = 10;
+select ...
+commit;
+```
+
+If the number of probes is the same as the number of lists, exact nearest neighbor search will be performed and the planner won't use the index.
+
+### Approximate nearest neighbor
+
+Nearest neighbor search with an IVFFlat index is approximate. For what that means for your results, see [Vector index trade-offs](/docs/guides/ai/vector-indexes#trade-offs).
+
+## When should you create IVFFlat indexes?
+
+Build an IVFFlat index only after the table has enough data. For why, and how this compares with HNSW, see [When to use each index type](/docs/guides/ai/vector-indexes#when-to-use-each-index-type).
+
+## Resources
+
+Read more about indexing on `pgvector`'s [GitHub page](https://github.com/pgvector/pgvector#indexing).

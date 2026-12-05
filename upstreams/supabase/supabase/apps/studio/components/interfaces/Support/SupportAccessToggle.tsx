@@ -1,0 +1,86 @@
+// End of third-party imports
+
+import { ChevronRightIcon } from 'lucide-react'
+import type { UseFormReturn } from 'react-hook-form'
+import {
+  Badge,
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+  FormControl,
+  FormField,
+  Switch,
+} from 'ui'
+import { FormItemLayout } from 'ui-patterns/form/FormItemLayout/FormItemLayout'
+
+import type { SupportFormValues } from './SupportForm.schema'
+import { InlineLink } from '@/components/ui/InlineLink'
+
+interface SupportAccessToggleProps {
+  form: UseFormReturn<SupportFormValues>
+  align?: 'left' | 'right'
+  className?: string
+}
+
+export function SupportAccessToggle({ form, align = 'left', className }: SupportAccessToggleProps) {
+  return (
+    <FormField
+      name="allowSupportAccess"
+      control={form.control}
+      render={({ field }) => {
+        return (
+          <FormItemLayout
+            hideMessage
+            className={className}
+            layout="flex"
+            align={align}
+            label={
+              <div className="flex items-center gap-x-2">
+                <span className="text-foreground">Allow support access to your project</span>
+                <Badge>Recommended</Badge>
+              </div>
+            }
+            description={
+              <div className="flex flex-col">
+                <span className="text-foreground-light">
+                  Human support and AI diagnostic access.
+                </span>
+                <Collapsible className="mt-2">
+                  <CollapsibleTrigger
+                    className={
+                      'group flex items-center gap-x-1 group-data-open:text-foreground hover:text-foreground transition'
+                    }
+                  >
+                    <ChevronRightIcon
+                      size={14}
+                      className="transition-all group-data-open:rotate-90 text-foreground-muted -ml-1"
+                    />
+                    <span className="text-sm">More information</span>
+                  </CollapsibleTrigger>
+                  <CollapsibleContent className="text-sm text-foreground-light mt-2 space-y-2">
+                    <p>
+                      By enabling this, you grant permission for our support team to access your
+                      project temporarily and, if applicable, to use AI tools to assist in
+                      diagnosing and resolving issues. This access may involve analyzing database
+                      configurations, query performance, and other relevant data to expedite
+                      troubleshooting and enhance support accuracy.
+                    </p>
+                    <p>
+                      We are committed to maintaining strict data privacy and security standards in
+                      all support activities.{' '}
+                      <InlineLink href="https://supabase.com/privacy">Privacy Policy</InlineLink>
+                    </p>
+                  </CollapsibleContent>
+                </Collapsible>
+              </div>
+            }
+          >
+            <FormControl>
+              <Switch size="large" checked={field.value} onCheckedChange={field.onChange} />
+            </FormControl>
+          </FormItemLayout>
+        )
+      }}
+    />
+  )
+}
