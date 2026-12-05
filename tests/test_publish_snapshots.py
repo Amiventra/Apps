@@ -7,12 +7,14 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import sys
 import unittest
 from unittest.mock import patch
 
 
 HERE = Path(__file__).resolve().parent
 TOOLS = HERE if (HERE / "publish_snapshots.py").exists() else HERE.parent / "tools"
+sys.path.insert(0, str(TOOLS))
 SPEC = importlib.util.spec_from_file_location("publisher", TOOLS / "publish_snapshots.py")
 publisher = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(publisher)
@@ -36,7 +38,7 @@ class PublisherTests(unittest.TestCase):
         git(self.repo, "config", "user.name", "Test")
         git(self.repo, "config", "user.email", "test@example.invalid")
         git(self.repo, "remote", "add", "origin", str(self.remote))
-        sources = base / "mirrors"
+        sources = self.sources = base / "mirrors"
         rows = []
         for name in ["one", "two"]:
             slug = f"team/{name}"
@@ -83,7 +85,17 @@ class PublisherTests(unittest.TestCase):
                 return subprocess.CompletedProcess(args, 1, b"", rejection)
             return original(args, *a, **kw)
         with patch.object(subprocess, "run", run), contextlib.redirect_stdout(self.output):
-            publisher.publish(self.repo)
+            publisher.publish(self.repo, self.sources)
+
+    def test_bad_commit_and_tree_stop_before_any_publication(self):
+        for field in ("commit", "tree"):
+            original = self.rows[0][field]
+            self.rows[0][field] = "0" * 40
+            (self.repo / "sources.lock.json").write_text(json.dumps({"sources": self.rows}))
+            with self.assertRaises(publisher.ImportFailure):
+                self.simulate()
+            self.assertEqual(git(self.remote, "rev-parse", "refs/heads/main"), self.base)
+            self.rows[0][field] = original
 
     def test_success_and_repeat(self):
         self.simulate()

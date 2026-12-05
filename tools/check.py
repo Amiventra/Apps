@@ -77,7 +77,7 @@ def check_sources(strict):
     configured = {config[s]["path"]: config[s]["url"] for s in config.sections()}
     assert configured == modules and len(configured) == len(config.sections()), "Incorrect submodule URL or path"
     pinned = sum(actual[r["path"]][0] == "160000" for r in rows)
-    print(f"{len(rows)} upstreams verified: {len(rows) - pinned} snapshots, {pinned} top-level submodules, {len(modules) - pinned} nested gitlinks")
+    print(f"{len(rows)} local upstream representations checked (not remote provenance): {len(rows) - pinned} snapshots, {pinned} top-level submodules, {len(modules) - pinned} nested gitlinks")
 
 
 def main():
@@ -86,10 +86,14 @@ def main():
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument("--require-snapshots", action="store_true")
     args.add_argument("--plugin-only", action="store_true")
+    args.add_argument("--verify-upstream", action="store_true", help="Fetch canonical commit objects and compare their trees")
     opts = args.parse_args()
     check_plugin()
     if not opts.plugin_only:
         check_sources(opts.require_snapshots)
+        if opts.verify_upstream:
+            from verify_upstreams import verify_upstreams
+            verify_upstreams(ROOT)
     print("Apps plugin structure and references verified")
 
 

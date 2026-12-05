@@ -6,6 +6,9 @@ from pathlib import Path
 import subprocess
 import sys
 
+from verify_upstreams import verify_upstreams
+from build_snapshots import ImportFailure
+
 
 class PublishError(Exception):
     pass
@@ -128,7 +131,8 @@ def preserve_gitlink(repo, lock, row, before, rejected, reason):
     print(f"pinned {row['repo']} as a submodule: {reason}", flush=True)
 
 
-def publish(repo):
+def publish(repo, source_root=None):
+    verify_upstreams(repo, source_root)
     lock = json.loads((repo / "sources.lock.json").read_text())
     for row in lock["sources"]:
         name, path = row["repo"], row["path"]
@@ -166,6 +170,6 @@ if __name__ == "__main__":
         root = Path.cwd().resolve()
         verify_checkout(root)
         publish(root)
-    except (PublishError, OSError, ValueError, KeyError) as exc:
+    except (PublishError, OSError, ValueError, KeyError, ImportFailure) as exc:
         print(f"error: {exc}", file=sys.stderr)
         sys.exit(1)
