@@ -1,0 +1,68 @@
+import Foundation
+import HTTPTypes
+import Logging
+import TestHelpers
+import Testing
+
+@testable import Functions
+
+#if canImport(FoundationNetworking)
+  import FoundationNetworking
+#endif
+
+@Suite
+struct FunctionsClientLoggerTests {
+  let url = URL(string: "http://localhost:5432/functions/v1")!
+  let apiKey = "test-api-key"
+
+  private final class MetadataCapture: @unchecked Sendable {
+    var captured: Logging.Logger.Metadata = [:]
+  }
+
+  private struct CapturingLogHandler: LogHandler {
+    let capture: MetadataCapture
+    var metadata: Logging.Logger.Metadata = [:]
+    var logLevel: Logging.Logger.Level = .trace
+
+    subscript(metadataKey key: String) -> Logging.Logger.Metadata.Value? {
+      get { metadata[key] }
+      set { metadata[key] = newValue }
+    }
+
+    func log(
+      level: Logging.Logger.Level,
+      message: Logging.Logger.Message,
+      metadata: Logging.Logger.Metadata?,
+      source: String,
+      file: String,
+      function: String,
+      line: UInt
+    ) {
+      var merged = self.metadata
+      if let metadata {
+        merged.merge(metadata) { _, new in new }
+      }
+      capture.captured = merged
+    }
+  }
+
+  @Test
+  func loggerIsTaggedWithSystemMetadata() async throws {
+    let capture = MetadataCapture()
+    let logger = Logging.Logger(label: "test") { _ in CapturingLogHandler(capture: capture) }
+
+    let sut = try FunctionsClient(
+      configuration: .init(
+        url: url,
+        headers: [.apikey: apiKey],
+        http: .init(
+          transport: ClosureTransport { _, _ in
+            (HTTPTypes.HTTPResponse(status: .ok), nil)
+          }),
+        logger: logger))
+
+    try await sut.invoke("hello-world")
+
+    #expect(capture.captured["system"] == "functions")
+  }
+}

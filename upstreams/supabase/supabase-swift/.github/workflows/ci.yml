@@ -1,0 +1,780 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - release/*
+  pull_request:
+    branches:
+      - "**"
+      - release/*
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # Only cancel in-progress runs for PRs (fast feedback on new pushes).
+  # Never cancel pushes to main/release branches: the Release workflow only
+  # fires when this CI run's conclusion is "success", so a cancelled run on
+  # a release-please release commit silently skips publishing the release.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  # Pull requests only build and test what they touch; a docs-only or migration-only PR
+  # skips the Xcode matrices. Pushes to main/release and manual runs always run everything,
+  # because the Release workflow fires on this run's "success" conclusion.
+  #
+  # Skipped jobs count as passed in ci-success, so a skipped matrix never blocks a merge.
+  changes:
+    name: Detect changed paths
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    timeout-minutes: 5
+    outputs:
+      package: ${{ github.event_name != 'pull_request' || steps.filter.outputs.package }}
+      integration: ${{ github.event_name != 'pull_request' || steps.filter.outputs.integration }}
+      examples: ${{ github.event_name != 'pull_request' || steps.filter.outputs.examples }}
+      compliance: ${{ github.event_name != 'pull_request' || steps.filter.outputs.compliance }}
+    steps:
+      # Reads the PR's changed files from the API, so no checkout is needed.
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        if: github.event_name == 'pull_request'
+        with:
+          # A file matches when it hits a positive pattern and no negated one. The default
+          # ("some") treats a negated pattern as "anything else", which would match every file.
+          predicate-quantifier: some-with-excludes
+          filters: |
+            swift: &swift
+              - Sources/**
+              - Package.swift
+              - Package@swift-*.swift
+              - Package.resolved
+              - Supabase.xcworkspace/**
+              - scripts/**
+              - tools/supabase-typegen/**
+              - .github/workflows/ci.yml
+            package:
+              - *swift
+              - Tests/**
+              - "!Tests/IntegrationTests/supabase*/**"
+            integration:
+              - *swift
+              - Tests/**
+            examples:
+              - Sources/**
+              - Package.swift
+              - Package@swift-*.swift
+              - Package.resolved
+              - Examples/**
+              - scripts/xcodebuild.sh
+              - .github/workflows/ci.yml
+            compliance:
+              - *swift
+              - sdk-compliance.yaml
+              - .sdk-parse-ignore
+
+  macos:
+    name: xcodebuild (macOS latest)
+    needs: changes
+    if: needs.changes.outputs.package == 'true'
+    runs-on: blacksmith-6vcpu-macos-latest
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        command: [test, ""]
+        platform: [IOS, MACOS]
+        xcode: ["26.4", "27.0"]
+        include:
+          - { command: test, skip_release: 1 }
+          - { command: "", skip_debug: 1 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Cache derived data
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.derivedData
+          key: |
+            deriveddata-xcodebuild-${{ matrix.platform }}-${{ matrix.xcode }}-${{ matrix.command }}-${{ hashFiles('**/Package.resolved') }}-${{ github.sha }}
+          restore-keys: |
+            deriveddata-xcodebuild-${{ matrix.platform }}-${{ matrix.xcode }}-${{ matrix.command }}-
+            deriveddata-xcodebuild-${{ matrix.platform }}-${{ matrix.xcode }}-
+      - name: Select Xcode ${{ matrix.xcode }}
+        run: sudo xcode-select -s /Applications/Xcode_${{ matrix.xcode }}.app
+      - name: List available devices
+        run: xcrun simctl list devices available
+      - name: Set IgnoreFileSystemDeviceInodeChanges flag
+        run: defaults write com.apple.dt.XCBuild IgnoreFileSystemDeviceInodeChanges -bool YES
+      - name: Update mtime for incremental builds
+        uses: chetan/git-restore-mtime-action@d186aca54f8760da4dec55313195e51ed3ebb0b3 # v2.3
+      - name: Clear cached coverage inputs
+        # The DerivedData cache can restore profiles and test bundles from an earlier run, even
+        # from another branch. Coverage must come only from what this run builds and tests.
+        if: matrix.command == 'test' && matrix.platform == 'IOS' && matrix.xcode == '26.4'
+        run: rm -rf ~/.derivedData/Debug/Build/ProfileData ~/.derivedData/Debug/Build/Products/Debug-iphonesimulator/*.xctest
+      - name: Debug
+        if: matrix.skip_debug != '1'
+        run: CONFIG=Debug PLATFORM="${{ matrix.platform }}" XCODEBUILD_ARGUMENT="${{ matrix.command }}" ./scripts/xcodebuild.sh
+      - name: Release
+        if: matrix.skip_release != '1'
+        run: CONFIG=Release PLATFORM="${{ matrix.platform }}" XCODEBUILD_ARGUMENT="${{ matrix.command }}" ./scripts/xcodebuild.sh
+      - name: Install lcov
+        if: matrix.command == 'test' && matrix.platform == 'IOS' && matrix.xcode == '26.4'
+        run: brew install lcov
+      - name: Export code coverage
+        id: coverage
+        # Coveralls isn't configured for parallel/matrix uploads (no `parallel: true` or unique
+        # `flag-name`), so only one Xcode leg should upload coverage per run.
+        if: matrix.command == 'test' && matrix.platform == 'IOS' && matrix.xcode == '26.4'
+        run: DERIVED_DATA_PATH=~/.derivedData/Debug ./scripts/generate-coverage.sh
+      - name: Trust Coveralls Homebrew tap (Homebrew 6 requirement)
+        if: steps.coverage.outcome == 'success'
+        run: brew trust coverallsapp/coveralls
+      - uses: coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329 # v2.3.8
+        if: steps.coverage.outcome == 'success'
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          file: lcov.info
+
+  macos-legacy:
+    name: xcodebuild (legacy)
+    needs: changes
+    if: needs.changes.outputs.package == 'true'
+    runs-on: blacksmith-6vcpu-macos-15
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        command: [test, ""]
+        platform: [IOS, MACOS, MAC_CATALYST]
+        xcode: ["26.0"]
+        include:
+          - { command: test, skip_release: 1 }
+          - { command: "", skip_debug: 1 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Cache derived data
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.derivedData
+            !~/.derivedData/**/ModuleCache.noindex
+          key: |
+            deriveddata-xcodebuild-${{ matrix.platform }}-${{ matrix.xcode }}-${{ matrix.command }}-${{ hashFiles('**/Package.resolved') }}-${{ github.sha }}
+          restore-keys: |
+            deriveddata-xcodebuild-${{ matrix.platform }}-${{ matrix.xcode }}-${{ matrix.command }}-
+            deriveddata-xcodebuild-${{ matrix.platform }}-${{ matrix.xcode }}-
+      - name: Select Xcode ${{ matrix.xcode }}
+        run: sudo xcode-select -s /Applications/Xcode_${{ matrix.xcode }}.app
+      - name: List available devices
+        run: xcrun simctl list devices available
+      - name: Set IgnoreFileSystemDeviceInodeChanges flag
+        run: defaults write com.apple.dt.XCBuild IgnoreFileSystemDeviceInodeChanges -bool YES
+      - name: Update mtime for incremental builds
+        uses: chetan/git-restore-mtime-action@d186aca54f8760da4dec55313195e51ed3ebb0b3 # v2.3
+      # This runner class persists local disk state across jobs independent of
+      # actions/cache, so a module cache built against a since-updated Xcode
+      # toolchain can survive even on an actions/cache miss. The module cache
+      # embeds absolute host-header mtimes and is cheap to regenerate, so always
+      # purge it rather than risk "could not build module" errors.
+      - name: Clear stale Clang module cache
+        run: rm -rf ~/.derivedData/*/ModuleCache.noindex
+      - name: Debug
+        if: matrix.skip_debug != '1'
+        run: CONFIG=Debug PLATFORM="${{ matrix.platform }}" XCODEBUILD_ARGUMENT="${{ matrix.command }}" ./scripts/xcodebuild.sh
+      - name: Release
+        if: matrix.skip_release != '1'
+        run: CONFIG=Release PLATFORM="${{ matrix.platform }}" XCODEBUILD_ARGUMENT="${{ matrix.command }}" ./scripts/xcodebuild.sh
+
+  additional-platforms:
+    name: xcodebuild (${{ matrix.platform }})
+    needs: changes
+    if: needs.changes.outputs.package == 'true'
+    runs-on: blacksmith-6vcpu-macos-latest
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        platform: [WATCHOS, TVOS, VISIONOS]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Cache derived data
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.derivedData
+          key: |
+            deriveddata-xcodebuild-${{ matrix.platform }}-${{ hashFiles('**/Package.resolved') }}-${{ github.sha }}
+          restore-keys: |
+            deriveddata-xcodebuild-${{ matrix.platform }}-${{ hashFiles('**/Package.resolved') }}-
+            deriveddata-xcodebuild-${{ matrix.platform }}-
+      - name: Select Xcode 26.4
+        run: sudo xcode-select -s /Applications/Xcode_26.4.app
+      - name: List available devices
+        run: xcrun simctl list devices available
+      - name: Set IgnoreFileSystemDeviceInodeChanges flag
+        run: defaults write com.apple.dt.XCBuild IgnoreFileSystemDeviceInodeChanges -bool YES
+      - name: Update mtime for incremental builds
+        uses: chetan/git-restore-mtime-action@d186aca54f8760da4dec55313195e51ed3ebb0b3 # v2.3
+      - name: Build
+        run: PLATFORM="${{ matrix.platform }}" XCODEBUILD_ARGUMENT=build ./scripts/xcodebuild.sh
+
+  spm:
+    needs: changes
+    if: needs.changes.outputs.package == 'true'
+    runs-on: blacksmith-6vcpu-macos-latest
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        config: [debug, release]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .build
+          key: ${{ runner.os }}-spm-${{ matrix.config }}-${{ hashFiles('**/Package.resolved') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-spm-${{ matrix.config }}-${{ hashFiles('**/Package.resolved') }}-
+            ${{ runner.os }}-spm-${{ matrix.config }}-
+      - run: swift build -c ${{ matrix.config }}
+      - name: Check compile-failure fixtures
+        if: matrix.config == 'debug'
+        run: ./scripts/check-compile-failures.sh debug
+
+  # Each suite runs in its own job so the slow ones overlap instead of queueing behind one
+  # another. The nightly toolchain only runs outside pull requests: it is allowed to fail, so
+  # on a PR it would hold a runner for the longest leg without gating anything.
+  linux:
+    name: Linux (${{ matrix.container }}, ${{ matrix.suite }})
+    needs: changes
+    if: needs.changes.outputs.package == 'true'
+    runs-on: blacksmith-8vcpu-ubuntu-2404
+    timeout-minutes: 30
+    continue-on-error: ${{ matrix.container == 'swiftlang/swift:nightly-main-noble' }}
+    container: ${{ matrix.container }}
+    # Tests read this to skip what the nightly toolchain cannot run yet (SDK-2597).
+    env:
+      SWIFT_NIGHTLY: ${{ matrix.container == 'swiftlang/swift:nightly-main-noble' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # The stable releases live under the `swift` image; nightly snapshots are only
+        # published under `swiftlang/swift` (there is no `swift:nightly`).
+        container: ${{ fromJSON(github.event_name == 'pull_request' && '["swift:6.2-noble", "swift:6.3-noble"]' || '["swift:6.2-noble", "swift:6.3-noble", "swiftlang/swift:nightly-main-noble"]') }}
+        suite: [package, opentelemetry, typegen]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Official Swift images run as root, so files the container writes into the
+      # bind-mounted workspace end up root-owned. That breaks hashFiles() in the cache
+      # action's post-step (it stats the workspace from the runner's own, non-root
+      # context), so this key can't depend on hashFiles('**/Package.resolved') the way
+      # the uncontainerized jobs' keys do.
+      #
+      # Blacksmith's sticky disks mount on the host after the job container starts, so the
+      # container cannot see them. This job keeps actions/cache.
+      - name: "Cache Swift Package"
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .build
+            tools/supabase-typegen/.build
+          key: ${{ runner.os }}-spm-${{ matrix.container }}-${{ matrix.suite }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-spm-${{ matrix.container }}-${{ matrix.suite }}-
+      # RealtimeTests run serially on Linux: in a parallel run the process can stall with no
+      # worker threads and every in-flight test parked on a timer that never fires. The other
+      # targets keep the parallel runner.
+      # On nightly, each test step has its own time limit, about twice its usual run time. A
+      # stalled test process then fails the step, which continue-on-error tolerates, instead of
+      # reaching the job limit, where the job is cancelled and CI Success fails (SDK-2597).
+      - name: "Build Swift Package"
+        if: matrix.suite == 'package'
+        run: swift build --explicit-target-dependency-import-check error
+      - name: "Test Swift Package"
+        if: matrix.suite == 'package'
+        timeout-minutes: ${{ env.SWIFT_NIGHTLY == 'true' && 7 || 30 }}
+        run: swift test --skip IntegrationTests --skip RealtimeTests
+      - name: "Test RealtimeTests (serial)"
+        if: matrix.suite == 'package'
+        timeout-minutes: ${{ env.SWIFT_NIGHTLY == 'true' && 5 || 30 }}
+        run: swift test --filter RealtimeTests --no-parallel
+      - name: "Test Swift Package (OpenTelemetry trait)"
+        if: matrix.suite == 'opentelemetry'
+        timeout-minutes: ${{ env.SWIFT_NIGHTLY == 'true' && 7 || 30 }}
+        run: swift test --traits OpenTelemetry --filter SupabaseTests
+      - name: "Test supabase-typegen"
+        if: matrix.suite == 'typegen'
+        timeout-minutes: ${{ env.SWIFT_NIGHTLY == 'true' && 3 || 30 }}
+        run: swift test --package-path tools/supabase-typegen
+
+  integration-tests:
+    name: Integration Tests (${{ matrix.name }})
+    needs: changes
+    if: needs.changes.outputs.integration == 'true'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Linux runs the CLI's Docker stack, so scripts/enable-storage-test-features.sh can
+          # turn on the Storage features the CLI leaves off (lifecycles, analytics buckets, CDN
+          # purge), and their full integration tests run here. The native stack cannot.
+          - name: Linux
+            runner: blacksmith-8vcpu-ubuntu-2404
+            storage-features: true
+          # The CLI's experimental stack backend runs every service as a native process on macOS
+          # arm64, so no Docker is needed. Only macOS runs RealtimeIntegrationTests (the Swift
+          # Linux images' libcurl has no WebSocket support) and MemoryProbeIntegrationTests
+          # (Darwin-only).
+          #
+          # swift-snapshot-testing records attachments through Swift Testing's cross-import
+          # overlays (`_Testing_Foundation`, `_Testing_AppKit`). Xcode enables them; SwiftPM does
+          # not, so pass the frontend flag. The overlays require macOS 14, so raise the target.
+          - name: macOS
+            runner: blacksmith-6vcpu-macos-latest
+            xcode: "26.4"
+            start-flags: --runtime native --eager
+            swift-flags: >-
+              --triple arm64-apple-macosx14.0
+              -Xswiftc -Xfrontend -Xswiftc -enable-cross-import-overlays
+    env:
+      INTEGRATION_TESTS: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Select Xcode ${{ matrix.xcode }}
+        if: matrix.xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode_${{ matrix.xcode }}.app
+          echo "SUPABASE_EXPERIMENTAL_STACK=1" >> "$GITHUB_ENV"
+      # Linux runs on the host, not in a container, so it can use a sticky disk: the build
+      # directory stays on the runner's disk instead of being zipped and uploaded each run.
+      # Sticky disks are Linux-only, so macOS keeps actions/cache.
+      - name: "Mount Swift build disk"
+        if: runner.os == 'Linux'
+        uses: useblacksmith/stickydisk@61dac6a8aa5927f7d3343d9dbdc8153787d08a1c # v1.8.0
+        with:
+          key: ${{ github.repository }}-integration-${{ matrix.name }}
+          path: .build
+      - name: "Cache Swift Package"
+        if: runner.os != 'Linux'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .build
+          key: ${{ runner.os }}-integration-${{ matrix.name }}-${{ hashFiles('**/Package.resolved') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-integration-${{ matrix.name }}-${{ hashFiles('**/Package.resolved') }}-
+            ${{ runner.os }}-integration-${{ matrix.name }}-
+      - name: "Setup Supabase CLI"
+        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: latest
+      # start applies migrations and seed itself, so no `db reset` is needed.
+      - name: "Start Supabase"
+        working-directory: Tests/IntegrationTests
+        run: supabase start ${{ matrix.start-flags }}
+      # The experimental stack picks its own ports, so export the endpoints the tests read.
+      - name: "Export Supabase endpoints"
+        if: matrix.start-flags
+        run: ./scripts/stack-env.sh Tests/IntegrationTests >> "$GITHUB_ENV"
+      - name: "Enable Storage test features"
+        if: matrix.storage-features
+        run: |
+          ./scripts/enable-storage-test-features.sh
+          echo "STORAGE_TEST_FEATURES=1" >> "$GITHUB_ENV"
+      - name: "Run Integration Tests"
+        run: >-
+          swift test ${{ matrix.swift-flags }}
+          --filter IntegrationTests --skip verifyOTPForSecureEmailChange
+          --skip claimsVerifiesEdDSALocallyAgainstJWKS --no-parallel
+      - name: "Stop Supabase"
+        working-directory: Tests/IntegrationTests
+        if: always()
+        run: supabase stop
+      # verifyOTPForSecureEmailChange needs auth.email.enable_confirmations = true to reach
+      # GoTrue's secure-email-change "single confirmation" response, which every other
+      # integration test relies on being false (so signUp/signIn resolve without confirming an
+      # email). Rather than forking the whole suite's behavior, it runs alone against a second,
+      # minimal project with that one setting flipped. See
+      # Tests/IntegrationTests/supabase-secure-email-change/supabase/config.toml.
+      - name: "Start Supabase (secure email change)"
+        working-directory: Tests/IntegrationTests/supabase-secure-email-change
+        run: supabase start ${{ matrix.start-flags }}
+      - name: "Export Supabase endpoints (secure email change)"
+        if: matrix.start-flags
+        run: ./scripts/stack-env.sh Tests/IntegrationTests/supabase-secure-email-change >> "$GITHUB_ENV"
+      - name: "Run Secure Email Change Integration Test"
+        run: swift test ${{ matrix.swift-flags }} --filter verifyOTPForSecureEmailChange --no-parallel
+      - name: "Stop Supabase (secure email change)"
+        working-directory: Tests/IntegrationTests/supabase-secure-email-change
+        if: always()
+        run: supabase stop
+      # claimsVerifiesEdDSALocallyAgainstJWKS needs an Auth server that signs with an Ed25519 key,
+      # while the rest of the suite relies on the CLI's default ES256 key. It runs alone against a
+      # third, minimal project. See Tests/IntegrationTests/supabase-eddsa/supabase/config.toml.
+      - name: "Generate Ed25519 signing key (EdDSA)"
+        run: ./scripts/gen-eddsa-signing-key.sh Tests/IntegrationTests/supabase-eddsa/supabase/signing_keys.json
+      - name: "Start Supabase (EdDSA)"
+        working-directory: Tests/IntegrationTests/supabase-eddsa
+        run: supabase start ${{ matrix.start-flags }}
+      - name: "Export Supabase endpoints (EdDSA)"
+        if: matrix.start-flags
+        run: ./scripts/stack-env.sh Tests/IntegrationTests/supabase-eddsa >> "$GITHUB_ENV"
+      - name: "Run EdDSA Integration Test"
+        run: swift test ${{ matrix.swift-flags }} --filter claimsVerifiesEdDSALocallyAgainstJWKS --no-parallel
+      - name: "Stop Supabase (EdDSA)"
+        working-directory: Tests/IntegrationTests/supabase-eddsa
+        if: always()
+        run: supabase stop
+
+  # Cross-compiles the unit test targets with the Swift SDK for Android and runs them on an
+  # x86_64 emulator through scripts/test-android.sh. Android is not officially supported, so the
+  # job may fail and stays out of ci-success until it passes on several runs (SDK-2833).
+  # GitHub's ubuntu-latest runners expose KVM; Blacksmith runners are not known to.
+  android:
+    name: Android (emulator)
+    needs: changes
+    if: needs.changes.outputs.package == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    continue-on-error: true
+    env:
+      SWIFTLY_VERSION: "1.2.0"
+      SWIFTLY_SHA256: "0b26b568811404374c7d7f07276b6aad4145db5d1893a45f307de6a94ca8d9c3"
+      # The host toolchain must match the Swift SDK for Android exactly.
+      SWIFT_VERSION: "6.4.0"
+      SWIFT_ANDROID_SDK_SHA256: "21fb555122a3d801ad943d48df7ebffdd8824de61c25c180bb792d3edaee0b43"
+      ANDROID_NDK_VERSION: "r30"
+      ANDROID_NDK_SHA256: "753611f410d002cfcd3f3dc2ef49aad532089d3180b436c060a90bf0fcb64df2"
+      # Read by scripts/test-android.sh; must name the SDK that the install step below installs.
+      SWIFT_SDK: "swift-6.4.0-RELEASE_android"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install Swift ${{ env.SWIFT_VERSION }}
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/swiftly.tar.gz" \
+            "https://download.swift.org/swiftly/linux/swiftly-${SWIFTLY_VERSION}-x86_64.tar.gz"
+          echo "${SWIFTLY_SHA256}  $RUNNER_TEMP/swiftly.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/swiftly.tar.gz" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/swiftly" init --assume-yes --quiet-shell-followup --skip-install
+          . "$HOME/.local/share/swiftly/env.sh"
+          # swiftly only lists the system packages the toolchain needs; run what it writes.
+          # Refresh the apt index first: the runner image's index can point at removed packages.
+          swiftly install "$SWIFT_VERSION" --use --assume-yes --post-install-file "$RUNNER_TEMP/post-install.sh"
+          if [[ -s "$RUNNER_TEMP/post-install.sh" ]]; then
+            sudo apt-get update
+            sudo bash "$RUNNER_TEMP/post-install.sh"
+          fi
+          echo "SWIFTLY_HOME_DIR=$SWIFTLY_HOME_DIR" >> "$GITHUB_ENV"
+          echo "SWIFTLY_BIN_DIR=$SWIFTLY_BIN_DIR" >> "$GITHUB_ENV"
+          echo "$SWIFTLY_BIN_DIR" >> "$GITHUB_PATH"
+      - name: Install Android NDK ${{ env.ANDROID_NDK_VERSION }}
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/ndk.zip" \
+            "https://dl.google.com/android/repository/android-ndk-${ANDROID_NDK_VERSION}-linux.zip"
+          echo "${ANDROID_NDK_SHA256}  $RUNNER_TEMP/ndk.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/ndk.zip" -d "$RUNNER_TEMP"
+          rm "$RUNNER_TEMP/ndk.zip"
+          echo "ANDROID_NDK_HOME=$RUNNER_TEMP/android-ndk-${ANDROID_NDK_VERSION}" >> "$GITHUB_ENV"
+      - name: Install the Swift SDK for Android
+        run: |
+          swift sdk install \
+            "https://download.swift.org/swift-${SWIFT_VERSION}-release/android-sdk/swift-${SWIFT_VERSION}-RELEASE/swift-${SWIFT_VERSION}-RELEASE_android.artifactbundle.tar.gz" \
+            --checksum "$SWIFT_ANDROID_SDK_SHA256"
+          # SwiftPM picks the SDK folder per platform and setup, so find the bundle instead of guessing.
+          bundle=$(find "$HOME" -maxdepth 5 -type d -name "${SWIFT_SDK}.artifactbundle" -print -quit)
+          [[ -n "$bundle" ]] || { echo "::error::${SWIFT_SDK}.artifactbundle not found under $HOME"; exit 1; }
+          "$bundle/swift-android/scripts/setup-android-sdk.sh"
+      - name: Cache Android build
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .build-android
+          key: ${{ runner.os }}-android-${{ env.SWIFT_VERSION }}-${{ hashFiles('**/Package.resolved') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-android-${{ env.SWIFT_VERSION }}-${{ hashFiles('**/Package.resolved') }}-
+            ${{ runner.os }}-android-${{ env.SWIFT_VERSION }}-
+      # Builds before the emulator boots, so a compile error costs no emulator time.
+      - name: Build tests for Android
+        run: ARCH=x86_64 BUILD_ONLY=1 ./scripts/test-android.sh
+      - name: Test on the emulator
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          arch: x86_64
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
+          disable-animations: true
+          script: ARCH=x86_64 ./scripts/test-android.sh
+
+  examples:
+    name: Examples (${{ matrix.scheme }})
+    needs: changes
+    if: needs.changes.outputs.examples == 'true'
+    runs-on: blacksmith-6vcpu-macos-latest
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        scheme: [Examples, SlackClone, UserManagement, Reminders]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Cache derived data
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.derivedData
+          key: |
+            deriveddata-examples-${{ matrix.scheme }}-${{ hashFiles('**/Package.resolved') }}-${{ github.sha }}
+          restore-keys: |
+            deriveddata-examples-${{ matrix.scheme }}-${{ hashFiles('**/Package.resolved') }}-
+            deriveddata-examples-${{ matrix.scheme }}-
+            deriveddata-examples-
+      - name: Select Xcode 26.4
+        run: sudo xcode-select -s /Applications/Xcode_26.4.app
+      - name: Set IgnoreFileSystemDeviceInodeChanges flag
+        run: defaults write com.apple.dt.XCBuild IgnoreFileSystemDeviceInodeChanges -bool YES
+      - name: Update mtime for incremental builds
+        uses: chetan/git-restore-mtime-action@d186aca54f8760da4dec55313195e51ed3ebb0b3 # v2.3
+      - name: Build ${{ matrix.scheme }}
+        run: DERIVED_DATA_PATH=~/.derivedData SCHEME="${{ matrix.scheme }}" XCODEBUILD_ARGUMENT=build ./scripts/xcodebuild.sh
+
+  examples-spm:
+    name: Examples SPM (${{ matrix.example }})
+    needs: changes
+    if: needs.changes.outputs.examples == 'true'
+    runs-on: blacksmith-6vcpu-macos-latest
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        example: [OpenTelemetryDemo]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: "Cache Swift Package"
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: Examples/${{ matrix.example }}/.build
+          key: ${{ runner.os }}-spm-${{ matrix.example }}-${{ hashFiles(format('Examples/{0}/Package.resolved', matrix.example)) }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-spm-${{ matrix.example }}-
+      - name: Build example ${{ matrix.example }}
+        working-directory: Examples/${{ matrix.example }}
+        run: swift build
+
+  # cSpell runs on Node, which the Blacksmith Ubuntu image already provides, so this
+  # job needs no setup-go and no setup-node - the runner's Node is part of the
+  # trusted image baseline, the same category as the OS and the runner label
+  # itself.
+  spell-check:
+    name: Spell check
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: npm ci --prefix tools/node
+      - run: ./scripts/spell-check.sh
+
+  docs:
+    name: Test docs
+    needs: changes
+    if: needs.changes.outputs.package == 'true'
+    runs-on: blacksmith-6vcpu-macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Cache Swift build
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .build
+          key: |
+            docs-${{ runner.os }}-${{ hashFiles('**/Package.resolved') }}-${{ github.sha }}
+          restore-keys: |
+            docs-${{ runner.os }}-${{ hashFiles('**/Package.resolved') }}-
+            docs-${{ runner.os }}-
+      - name: Test docs
+        run: ./scripts/test-docs.sh
+
+  # The undeclared public symbols must match scripts/compliance-baseline.txt, so new public API
+  # cannot land without an sdk-compliance.yaml entry.
+  compliance:
+    name: SDK compliance
+    needs: changes
+    if: needs.changes.outputs.compliance == 'true'
+    runs-on: blacksmith-6vcpu-macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Cache Swift build
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .build
+          key: |
+            compliance-${{ runner.os }}-${{ hashFiles('**/Package.resolved') }}-${{ github.sha }}
+          restore-keys: |
+            compliance-${{ runner.os }}-${{ hashFiles('**/Package.resolved') }}-
+            compliance-${{ runner.os }}-
+      # The baseline was recorded with this Xcode; another SDK can change the symbol graph.
+      # Not Xcode 27: its Swift 6.4 drops --include-spi-symbols, which the check needs.
+      - name: Select Xcode 26.4
+        run: sudo xcode-select -s /Applications/Xcode_26.4.app
+      - name: Check sdk-compliance.yaml
+        run: ./scripts/check-compliance.sh
+
+  format-check:
+    name: Format check
+    runs-on: blacksmith-6vcpu-macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Lint formatting
+        run: swift format lint --strict --recursive Sources Tests Package.swift Examples tools/supabase-typegen/Sources tools/supabase-typegen/Tests tools/supabase-typegen/Package.swift
+      - name: Check that the compiled doc snippets match the docs
+        run: ./scripts/check-doc-snippets.sh
+      - name: Forbid yield loops and sleeps in Realtime tests
+        run: ./scripts/check-no-yield-loops.sh
+      - name: Check main-actor call sites cover the Auth API
+        run: ./scripts/check-isolation-coverage.sh Auth Tests/DefaultIsolationTests/AuthIsolationTests.swift
+      - name: Check main-actor call sites cover the Realtime API
+        run: ./scripts/check-isolation-coverage.sh Realtime Tests/DefaultIsolationTests/RealtimeIsolationTests.swift
+      - name: Check main-actor call sites cover the Supabase API
+        run: ./scripts/check-isolation-coverage.sh Supabase Tests/DefaultIsolationTests/SupabaseIsolationTests.swift
+      - name: Check main-actor call sites cover the Functions API
+        run: ./scripts/check-isolation-coverage.sh Functions Tests/DefaultIsolationTests/FunctionsIsolationTests.swift
+      - name: Check main-actor call sites cover the PostgREST API
+        run: ./scripts/check-isolation-coverage.sh PostgREST Tests/DefaultIsolationTests/PostgRESTIsolationTests.swift
+      - name: Check main-actor call sites cover the Storage API
+        run: ./scripts/check-isolation-coverage.sh Storage Tests/DefaultIsolationTests/StorageIsolationTests.swift
+      - name: Check main-actor call sites cover the StorageIceberg API
+        run: ./scripts/check-isolation-coverage.sh StorageIceberg Tests/DefaultIsolationTests/StorageIcebergIsolationTests.swift
+
+  lint:
+    name: SwiftLint
+    runs-on: blacksmith-6vcpu-macos-latest
+    timeout-minutes: 10
+    env:
+      SWIFTLINT_VERSION: "0.65.0"
+      SWIFTLINT_SHA256: "d6cb0aa7a2f5f1ef306fc9e37bcb54dc9a26facc8f7784ac0c3dd3eccf5c6ba6"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Cache SwiftLint binary
+        id: cache-swiftlint
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /usr/local/bin/swiftlint
+          key: swiftlint-${{ env.SWIFTLINT_VERSION }}-${{ runner.os }}
+      - name: Install SwiftLint ${{ env.SWIFTLINT_VERSION }}
+        if: steps.cache-swiftlint.outputs.cache-hit != 'true'
+        run: |
+          curl -fL \
+            "https://github.com/realm/SwiftLint/releases/download/${SWIFTLINT_VERSION}/portable_swiftlint.zip" \
+            -o /tmp/swiftlint.zip
+          echo "${SWIFTLINT_SHA256}  /tmp/swiftlint.zip" | shasum -a 256 --check
+          unzip -q -o /tmp/swiftlint.zip -d /tmp/swiftlint
+          sudo mv /tmp/swiftlint/swiftlint /usr/local/bin/swiftlint
+      - name: Verify SwiftLint version
+        run: |
+          INSTALLED=$(swiftlint version)
+          if [ "$INSTALLED" != "$SWIFTLINT_VERSION" ]; then
+            echo "Expected SwiftLint $SWIFTLINT_VERSION, got $INSTALLED" && exit 1
+          fi
+          echo "SwiftLint $INSTALLED"
+      - name: Run SwiftLint
+        run: swiftlint lint --strict
+
+  ci-success:
+    name: CI Success
+    if: always()
+    needs:
+      [
+        changes,
+        macos,
+        macos-legacy,
+        additional-platforms,
+        spm,
+        linux,
+        integration-tests,
+        examples,
+        examples-spm,
+        spell-check,
+        docs,
+        compliance,
+        format-check,
+        lint,
+      ]
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    steps:
+      - name: Check all jobs
+        run: |
+          # Check if any required job failed
+          RESULTS='${{ toJSON(needs) }}'
+          echo "Job results:"
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+
+          # Fail if any job failed (but allow skipped jobs)
+          if echo "$RESULTS" | jq -e 'to_entries[] | select(.value.result == "failure")' > /dev/null; then
+            echo ""
+            echo "❌ One or more CI jobs failed"
+            exit 1
+          elif echo "$RESULTS" | jq -e 'to_entries[] | select(.value.result == "cancelled")' > /dev/null; then
+            echo ""
+            echo "⚠️ One or more CI jobs were cancelled"
+            exit 1
+          else
+            echo ""
+            echo "✅ All CI jobs passed successfully"
+          fi
+
+  notify-slack-on-failure:
+    name: Notify Slack on CI failure
+    needs: [ci-success]
+    # release-please (release.yml) only runs after a *successful* CI run on main,
+    # so a red main blocks it silently (no new release PR, no update to the open
+    # one) unless someone happens to look at Actions. Alert instead of relying on that.
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.ci-success.result == 'failure'
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    steps:
+      - name: Send Slack alert
+        env:
+          GITHUB_REPO: ${{ github.repository }}
+          GITHUB_ACTOR: ${{ github.actor }}
+          SLACK_WEBHOOK: ${{ secrets.SLACK_CLIENT_LIBS_WEBHOOK }}
+        run: |
+          payload=$(cat <<EOF
+          {
+            "text": "❌ CI failed on main in ${GITHUB_REPO}",
+            "blocks": [
+              {
+                "type": "header",
+                "text": { "type": "plain_text", "text": "❌ CI failed on main", "emoji": true }
+              },
+              {
+                "type": "section",
+                "text": { "type": "mrkdwn", "text": "This blocks release-please from creating/updating the release PR until it's fixed." }
+              },
+              {
+                "type": "section",
+                "fields": [
+                  { "type": "mrkdwn", "text": "*Repository*\n${GITHUB_REPO}" },
+                  { "type": "mrkdwn", "text": "*Actor*\n${GITHUB_ACTOR}" }
+                ]
+              },
+              {
+                "type": "actions",
+                "elements": [
+                  {
+                    "type": "button",
+                    "text": { "type": "plain_text", "text": "View Run" },
+                    "url": "https://github.com/${GITHUB_REPO}/actions/runs/${{ github.run_id }}"
+                  },
+                  {
+                    "type": "button",
+                    "text": { "type": "plain_text", "text": "View Commit" },
+                    "url": "https://github.com/${GITHUB_REPO}/commit/${{ github.sha }}"
+                  }
+                ]
+              }
+            ]
+          }
+          EOF
+          )
+
+          curl --proto '=https' -sf -X POST -H 'Content-type: application/json' --data "$payload" "$SLACK_WEBHOOK"

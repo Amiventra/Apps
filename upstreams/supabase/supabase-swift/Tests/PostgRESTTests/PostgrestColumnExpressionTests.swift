@@ -1,0 +1,55 @@
+//
+//  PostgrestColumnExpressionTests.swift
+//  Supabase
+//
+//  Created by Guilherme Souza on 26/08/26.
+//
+
+import Foundation
+import Testing
+
+@testable import PostgREST
+
+@Suite
+struct PostgrestColumnExpressionTests {
+  struct Todo: _PostgrestRelation {
+    static let relationName = "todos"
+    static let selectString = "*"
+
+    var id: Int
+    var isDone: Bool
+    var dueDate: Date?
+
+    struct Columns: Sendable {
+      let id = _PostgrestColumn<Todo, Int>("id")
+      let isDone = _PostgrestColumn<Todo, Bool>("is_done")
+      let dueDate = _PostgrestNullableColumn<Todo, Date>("due_at")
+    }
+
+    static let columns = Columns()
+  }
+
+  @Test
+  func aColumnRendersItsDatabaseName() {
+    #expect(Todo.columns.isDone.postgrestExpression == "is_done")
+    #expect(Todo.columns.dueDate.postgrestExpression == "due_at")
+  }
+
+  @Test
+  func aColumnCarriesItsValueType() {
+    #expect(type(of: Todo.columns.isDone).Value.self == Bool.self)
+  }
+
+  @Test
+  func aNullableColumnCarriesItsWrappedType() {
+    #expect(type(of: Todo.columns.dueDate).Value.self == Date.self)
+  }
+
+  @Test
+  func bothColumnKindsAreSelectableFilterableAndOrderable() {
+    #expect((Todo.columns.id as Any) is any _PostgrestFilterableExpression)
+    #expect((Todo.columns.id as Any) is any _PostgrestOrderableExpression)
+    #expect((Todo.columns.dueDate as Any) is any _PostgrestFilterableExpression)
+    #expect((Todo.columns.dueDate as Any) is any _PostgrestOrderableExpression)
+  }
+}

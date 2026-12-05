@@ -1,0 +1,61 @@
+//
+//  PurgeCacheIntegrationTests.swift
+//
+//
+//  Created by Guilherme Souza on 14/10/26.
+//
+
+import Foundation
+import Storage
+import Testing
+
+@Suite(.enabled(if: ProcessInfo.processInfo.environment["INTEGRATION_TESTS"] != nil), .serialized)
+struct PurgeCacheIntegrationTests {
+  let storage = StorageIntegration.admin
+
+  @Test(.enabled(if: StorageIntegration.hasTestFeatures), arguments: [false, true])
+  func storageForwardsEachScope(transformationsOnly: Bool) async throws {
+    let name = try await StorageIntegration.newBucket("purge")
+    defer { StorageIntegration.dropBucket(name) }
+    try await StorageIntegration.clearForwardedPurges()
+
+    try await storage.purgeCache(bucket: nil, transformationsOnly: transformationsOnly)
+    try await storage.purgeCache(bucket: name, transformationsOnly: transformationsOnly)
+    try await storage.from(name).purgeCache(
+      path: "dir/a file.png", transformationsOnly: transformationsOnly)
+
+    let purges = try await StorageIntegration.forwardedPurges()
+      .filter { $0.body.bucketID == nil || $0.body.bucketID == name }
+    let suffix = transformationsOnly ? "-transforms" : ""
+    #expect(
+      purges.map(\.body) == [
+        .init(type: "tenant\(suffix)"),
+        .init(type: "bucket\(suffix)", bucketID: name),
+        .init(type: "object\(suffix)", bucketID: name, objectName: "dir/a file.png"),
+      ])
+  }
+
+  @Test(.enabled(if: !StorageIntegration.hasTestFeatures), arguments: [false, true])
+  func everyScopeReachesThePurgeRoute(transformationsOnly: Bool) async throws {
+    let name = try await StorageIntegration.newBucket("purge")
+    defer { StorageIntegration.dropBucket(name) }
+
+    let errors = [
+      await StorageIntegration.storageError {
+        try await storage.purgeCache(
+          bucket: nil, transformationsOnly: transformationsOnly)
+      },
+      await StorageIntegration.storageError {
+        try await storage.purgeCache(
+          bucket: name, transformationsOnly: transformationsOnly)
+      },
+      await StorageIntegration.storageError {
+        try await storage.from(name).purgeCache(
+          path: "dir/a file.png", transformationsOnly: transformationsOnly)
+      },
+    ]
+
+    #expect(errors.map { $0?.code } == Array(repeating: .missingParameter, count: 3))
+    #expect(errors.allSatisfy { $0?.message.contains("CDN_PURGE_ENDPOINT_URL") == true })
+  }
+}

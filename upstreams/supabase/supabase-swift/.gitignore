@@ -1,0 +1,138 @@
+# Xcode
+#
+# gitignore contributors: remember to update Global/Xcode.gitignore, Objective-C.gitignore & Swift.gitignore
+
+## User settings
+xcuserdata/
+
+## compatibility with Xcode 8 and earlier (ignoring not required starting Xcode 9)
+*.xcscmblueprint
+*.xccheckout
+
+## compatibility with Xcode 3 and earlier (ignoring not required starting Xcode 4)
+build/
+DerivedData/
+*.moved-aside
+*.pbxuser
+!default.pbxuser
+*.mode1v3
+!default.mode1v3
+*.mode2v3
+!default.mode2v3
+*.perspectivev3
+!default.perspectivev3
+
+## Obj-C/Swift specific
+*.hmap
+
+## App packaging
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+## Playgrounds
+timeline.xctimeline
+playground.xcworkspace
+
+# Swift Package Manager
+#
+# Add this line if you want to avoid checking in source code from Swift Package Manager dependencies.
+# Packages/
+# Package.pins
+# Package.resolved
+# *.xcodeproj
+#
+# Xcode automatically generates this directory with a .xcworkspacedata file and xcuserdata
+# hence it is not needed unless you have added a package configuration file to your project
+# .swiftpm
+
+.build/
+
+# Per-file compiler intermediates leaked into the working directory.
+#
+# These belong in .build/ (SwiftPM) or DerivedData (Xcode), and both are configured correctly —
+# nothing here overrides the build location. SwiftPM bug #7930 writes them relative to the build
+# process's working directory instead, for a target whose sources come from a build-tool plugin's
+# output directory. swift-secp256k1's `P256K` is such a target: its 63 shared sources are copied
+# in by SharedSourcesPlugin, and its own plugin header documents the leak. One observed run left
+# 252 files (63 basenames x 4 extensions) in the repository root, where a `git add -A` committed
+# them.
+#
+# Root-anchored on purpose. A bare `*.o` would silently hide a file anywhere in the tree; these
+# only ever appear beside Package.swift.
+/*.o
+/*.d
+/*.dia
+/*.swiftdeps
+/*.swiftmodule
+
+# CocoaPods
+#
+# We recommend against adding the Pods directory to your .gitignore. However
+# you should judge for yourself, the pros and cons are mentioned at:
+# https://guides.cocoapods.org/using/using-cocoapods.html#should-i-check-the-pods-directory-into-source-control
+#
+# Pods/
+#
+# Add this line if you want to avoid checking in source code from the Xcode workspace
+# *.xcworkspace
+
+# Carthage
+#
+# Add this line if you want to avoid checking in source code from Carthage dependencies.
+# Carthage/Checkouts
+
+Carthage/Build/
+
+# Accio dependency management
+Dependencies/
+.accio/
+
+# fastlane
+#
+# It is recommended to not store the screenshots in the git repo.
+# Instead, use fastlane to re-generate the screenshots whenever they are needed.
+# For more information about the recommended setup visit:
+# https://docs.fastlane.tools/best-practices/source-control/#source-control
+
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/**/*.png
+fastlane/test_output
+
+# Code Injection
+#
+# After new code Injection tools there's a generated folder /iOSInjectionProject
+# https://github.com/johnno1962/injectionforxcode
+
+iOSInjectionProject/
+
+.DS_Store
+/.build
+/Packages
+/*.xcodeproj
+/.swiftpm
+
+
+# Environment
+.env
+Secrets.swift
+lcov.info
+temp_coverage
+
+.cursor
+.serena/
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# superpowers scratch docs (design specs/plans, not project documentation)
+/docs/superpowers/
+
+# Mutation testing (scripts/mutation-test.sh)
+/.mutation-testing/
+.swift-mutation-testing-cache/
+mutation-report.json

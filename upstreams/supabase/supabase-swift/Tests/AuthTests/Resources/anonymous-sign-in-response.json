@@ -1,0 +1,27 @@
+{
+  "access_token" : "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJhdXRoZW50aWNhdGVkIiwiZXhwIjoxNzExOTk0NzEzLCJpYXQiOjE3MTE5OTExMTMsImlzcyI6Imh0dHA6Ly9sb2NhbGhvc3Q6NTQzMjEvYXV0aC92MSIsInN1YiI6IjVkMmI2YzFlLTNhNGYtNGI4ZS05YzdkLTBlMWYyYTNiNGM1ZCIsImVtYWlsIjoiIiwicGhvbmUiOiIiLCJhcHBfbWV0YWRhdGEiOnt9LCJ1c2VyX21ldGFkYXRhIjp7fSwicm9sZSI6ImF1dGhlbnRpY2F0ZWQiLCJhYWwiOiJhYWwxIiwiYW1yIjpbeyJtZXRob2QiOiJhbm9ueW1vdXMiLCJ0aW1lc3RhbXAiOjE3MTE5OTExMTN9XSwic2Vzc2lvbl9pZCI6IjhjMGY3ZTJkLTFiNGEtNGM2ZS1hNWQzLTlmOGU3ZDZjNWI0YSIsImlzX2Fub255bW91cyI6dHJ1ZX0.2Xr8i9QFqZ16gpNaDS2gYtwfd7bzouqwtUQj0tk6G9U",
+  "expires_at" : 1711994713,
+  "expires_in" : 3600,
+  "refresh_token" : "anonymous-refresh-token",
+  "token_type" : "bearer",
+  "user" : {
+    "app_metadata" : {
+
+    },
+    "aud" : "authenticated",
+    "created_at" : "2024-04-01T17:05:13.013312Z",
+    "email" : "",
+    "id" : "5d2b6c1e-3a4f-4b8e-9c7d-0e1f2a3b4c5d",
+    "identities" : [
+
+    ],
+    "is_anonymous" : true,
+    "last_sign_in_at" : "2024-04-01T17:05:13.018294975Z",
+    "phone" : "",
+    "role" : "authenticated",
+    "updated_at" : "2024-04-01T17:05:13.022041Z",
+    "user_metadata" : {
+
+    }
+  }
+}

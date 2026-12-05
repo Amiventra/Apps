@@ -1,0 +1,170 @@
+name: API Stability
+
+on:
+  pull_request:
+    branches:
+      - "**"
+      - release/*
+    paths:
+      - "Sources/**"
+      - "Package.swift"
+      - ".github/workflows/api-stability.yml"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  api-stability:
+    name: API stability check
+    runs-on: blacksmith-6vcpu-macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      # Package.swift declares swift-tools-version 6.4, so the check needs the Swift 6.4 toolchain.
+      - name: Select Xcode 27.0
+        run: sudo xcode-select -s /Applications/Xcode_27.0.app
+      - name: Check for breaking API changes
+        id: api-check
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          BASE_REF: ${{ github.base_ref }}
+          CLONE_URL: ${{ github.event.repository.clone_url }}
+        run: |
+          # Set baseline to the base branch of the PR
+          export BASELINE_TREEISH="$BASE_REF"
+          export BASELINE_REPO_URL="$CLONE_URL"
+
+          echo "Checking for breaking API changes against $BASELINE_TREEISH"
+
+          # Run the breaking changes check.
+          # stdout receives only the filtered "API breakage:" lines (see the script).
+          # stderr (full build log) flows directly to the CI log for debugging.
+          # Exit status: 0 = no breakage, 1 = breakage found, anything else = the check could not run.
+          set +e
+          API_OUTPUT=$(bash scripts/check-for-breaking-api-changes.sh)
+          API_EXIT_CODE=$?
+          set -e
+
+          if [ $API_EXIT_CODE -eq 0 ]; then
+            echo "✅ No breaking API changes detected"
+            echo "has_breaking_changes=false" >> $GITHUB_OUTPUT
+          elif [ $API_EXIT_CODE -ne 1 ]; then
+            echo "::error title=API stability check could not run::The API breakage tool failed (exit $API_EXIT_CODE) before it compared any API. This is not a breaking-change report. See the step log for the cause."
+            exit 1
+          else
+            echo "⚠️ Breaking API changes detected"
+            echo ""
+
+            # Check if breaking change is acknowledged in PR title or commit messages
+            BREAKING_ACKNOWLEDGED=false
+
+            # Check PR title for '!' (e.g., 'feat!:', 'fix!:')
+            if echo "$PR_TITLE" | grep -qE '^[a-z]+(\([^)]+\))?!:'; then
+              echo "✅ Breaking change acknowledged in PR title with '!'"
+              BREAKING_ACKNOWLEDGED=true
+            fi
+
+            # Check PR title for 'BREAKING CHANGE:'
+            if echo "$PR_TITLE" | grep -qi 'BREAKING CHANGE:'; then
+              echo "✅ Breaking change acknowledged in PR title with 'BREAKING CHANGE:'"
+              BREAKING_ACKNOWLEDGED=true
+            fi
+
+            # Check commit messages for '!' or 'BREAKING CHANGE:'
+            git fetch origin "$BASE_REF"
+            COMMIT_SUBJECTS=$(git log --format=%s "origin/$BASE_REF..HEAD")
+            COMMIT_BODIES=$(git log --format=%b "origin/$BASE_REF..HEAD")
+
+            if echo "$COMMIT_SUBJECTS" | grep -qE '^[a-z]+(\([^)]+\))?!:'; then
+              echo "✅ Breaking change acknowledged in commit message with '!'"
+              BREAKING_ACKNOWLEDGED=true
+            fi
+
+            if echo "$COMMIT_SUBJECTS" | grep -qi 'BREAKING CHANGE:'; then
+              echo "✅ Breaking change acknowledged in commit subject with 'BREAKING CHANGE:'"
+              BREAKING_ACKNOWLEDGED=true
+            fi
+
+            if echo "$COMMIT_BODIES" | grep -qi 'BREAKING CHANGE:'; then
+              echo "✅ Breaking change acknowledged in commit body with 'BREAKING CHANGE:'"
+              BREAKING_ACKNOWLEDGED=true
+            fi
+
+            if [ "$BREAKING_ACKNOWLEDGED" = true ]; then
+              echo ""
+              echo "✅ Breaking API changes are properly acknowledged"
+              echo "has_breaking_changes=false" >> $GITHUB_OUTPUT
+            else
+              echo ""
+              echo "⚠️ Breaking API changes detected but not acknowledged"
+              echo "has_breaking_changes=true" >> $GITHUB_OUTPUT
+
+              # Save the API output for the comment.
+              # Use a random delimiter to prevent injection if output contains "EOF".
+              API_OUTPUT_DELIMITER="$(openssl rand -hex 8)"
+              {
+                echo "api_output<<${API_OUTPUT_DELIMITER}"
+                echo "$API_OUTPUT"
+                echo "${API_OUTPUT_DELIMITER}"
+              } >> $GITHUB_OUTPUT
+            fi
+          fi
+
+      - name: Find existing comment
+        if: steps.api-check.outputs.has_breaking_changes == 'true' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: peter-evans/find-comment@b30e6a3c0ed37e7c023ccd3f1db5c6c0b0c23aad # v4.0.0
+        id: find-comment
+        with:
+          issue-number: ${{ github.event.pull_request.number }}
+          comment-author: 'github-actions[bot]'
+          body-includes: '<!-- api-stability-check -->'
+
+      - name: Post or update PR comment
+        if: steps.api-check.outputs.has_breaking_changes == 'true' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9 # v5.0.0
+        with:
+          comment-id: ${{ steps.find-comment.outputs.comment-id }}
+          issue-number: ${{ github.event.pull_request.number }}
+          edit-mode: replace
+          body: |
+            <!-- api-stability-check -->
+            ## ⚠️ Potential Breaking API Changes Detected
+
+            This PR appears to contain breaking API changes. Please review the changes below:
+
+            <details>
+            <summary>API Check Output</summary>
+
+            ```
+            ${{ steps.api-check.outputs.api_output }}
+            ```
+
+            </details>
+
+            **If this is intentional**, please update your PR title or commit message to include:
+            - `!` after the type (e.g., `feat!: remove deprecated method`)
+            - Or include `BREAKING CHANGE:` in the commit body
+
+            **If this is a false positive**, you can safely ignore this warning.
+
+      - name: Find stale comment
+        if: steps.api-check.outputs.has_breaking_changes == 'false' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: peter-evans/find-comment@b30e6a3c0ed37e7c023ccd3f1db5c6c0b0c23aad # v4.0.0
+        id: find-old-comment
+        with:
+          issue-number: ${{ github.event.pull_request.number }}
+          comment-author: 'github-actions[bot]'
+          body-includes: '<!-- api-stability-check -->'
+
+      - name: Remove stale comment
+        if: steps.api-check.outputs.has_breaking_changes == 'false' && steps.find-old-comment.outputs.comment-id != '' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            await github.rest.issues.deleteComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              comment_id: ${{ steps.find-old-comment.outputs.comment-id }}
+            })
