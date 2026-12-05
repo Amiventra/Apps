@@ -1,9 +1,6 @@
 [submodule "supabase/cli"]
 	path = upstreams/supabase/cli
 	url = https://github.com/supabase/cli.git
-[submodule "pointfreeco/swift-composable-architecture"]
-	path = upstreams/pointfreeco/swift-composable-architecture
-	url = https://github.com/pointfreeco/swift-composable-architecture.git
 [submodule "android/nowinandroid"]
 	path = upstreams/android/nowinandroid
 	url = https://github.com/android/nowinandroid.git
