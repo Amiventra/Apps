@@ -105,6 +105,8 @@ def main():
     check_plugin()
     if not opts.plugin_only:
         check_sources(opts.require_snapshots)
+        from render_sources import check_catalog
+        check_catalog(ROOT)
         if opts.verify_upstream:
             from verify_upstreams import verify_upstreams
             verify_upstreams(ROOT)
