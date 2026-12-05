@@ -11,7 +11,7 @@ def main():
     catalog = [
         "# Upstream sources", "",
         "Each link identifies the original repository at its locked commit. The source directories "
-        "contain tracked Git trees or pinned submodules. Original licenses and notices apply.", "",
+        "contain tracked Git trees or pinned submodules. Original licenses and notices apply. The license column summarizes principal project licenses and selected material exceptions; it is not a complete component-license inventory.", "",
         "| Source at recorded commit | Purpose | Local copy | License at pin |",
         "|---|---|---|---|",
     ]

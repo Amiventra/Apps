@@ -44,6 +44,7 @@ def check_skill(skill):
     for f in (skill / "references").glob("*.md"):
         assert f"references/{f.name}" in routes, f"Missing route to {f.name}"
     assert (skill / "scripts/inspect_mobile.py").is_file()
+    assert (skill / "LICENSE").is_file() and "MIT License" in (skill / "LICENSE").read_text(), "Missing standalone reuse license"
     assert not any(f.is_symlink() for f in skill.rglob("*")), "Skill contains external symlink"
 
 

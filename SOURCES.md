@@ -1,6 +1,6 @@
 # Upstream sources
 
-Each link identifies the original repository at its locked commit. The source directories contain tracked Git trees or pinned submodules. Original licenses and notices apply.
+Each link identifies the original repository at its locked commit. The source directories contain tracked Git trees or pinned submodules. Original licenses and notices apply. The license column summarizes principal project licenses and selected material exceptions; it is not a complete component-license inventory.
 
 | Source at recorded commit | Purpose | Local copy | License at pin |
 |---|---|---|---|
@@ -8,7 +8,7 @@ Each link identifies the original repository at its locked commit. The source di
 | [flutter/agent-plugins](https://github.com/flutter/agent-plugins/tree/ff6d472ee66dbed566c4500edee460c94fde0a02) | First-party Flutter workflows for agents | [snapshot](upstreams/flutter/agent-plugins) | BSD-3-Clause |
 | [android/skills](https://github.com/android/skills/tree/34c494c3338b336e14c8b7af7f64da7c119a7884) | Android development skills for agents | [snapshot](upstreams/android/skills) | Apache-2.0 |
 | [twostraws/SwiftUI-Agent-Skill](https://github.com/twostraws/SwiftUI-Agent-Skill/tree/f2920b63995263f57b3e198674e89a602efba6d2) | Native SwiftUI review and implementation guidance | [snapshot](upstreams/twostraws/SwiftUI-Agent-Skill) | MIT |
-| [widgetbook/widgetbook](https://github.com/widgetbook/widgetbook/tree/f85885e75b2b6628c05042d4516e7df461ae3367) | Preview Flutter components and uncommon screen states | [snapshot](upstreams/widgetbook/widgetbook) | MIT |
+| [widgetbook/widgetbook](https://github.com/widgetbook/widgetbook/tree/f85885e75b2b6628c05042d4516e7df461ae3367) | Preview Flutter components and uncommon screen states | [snapshot](upstreams/widgetbook/widgetbook) | MIT (code); OFL-1.1 (bundled Poppins font); see component notices |
 | [rive-app/rive-runtime](https://github.com/rive-app/rive-runtime/tree/1dde319384a71e542b3f65e70c9b274987f49de8) | Shared native runtime for interactive vector graphics | [snapshot](upstreams/rive-app/rive-runtime) | MIT |
 | [supabase/cli](https://github.com/supabase/cli/tree/52ec6d725a31d6fa66917721f1fc73eaeffe6402) | Local Supabase environment, migrations, functions and testing | [submodule](upstreams/supabase/cli). GitHub push protection flagged an upstream test fixture. The exact upstream revision is linked. | MIT |
 | [supabase/agent-skills](https://github.com/supabase/agent-skills/tree/c9be0e931b7930f7d02126d04774d904c381e7d7) | Postgres and Supabase design guidance for agents | [snapshot](upstreams/supabase/agent-skills) | MIT |

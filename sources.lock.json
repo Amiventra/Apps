@@ -46,7 +46,7 @@
       "tree": "467d2873e3a53967eda1f90c061dd4dfb0a6e19e",
       "path": "upstreams/widgetbook/widgetbook",
       "mode": "snapshot",
-      "license": "MIT",
+      "license": "MIT (code); OFL-1.1 (bundled Poppins font); see component notices",
       "group": "flutter",
       "description": "Preview Flutter components and uncommon screen states"
     },

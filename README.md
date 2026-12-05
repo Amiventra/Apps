@@ -69,4 +69,4 @@ python3 tools/check.py
 python3 -m unittest discover -s tests -v
 ```
 
-Third-party projects retain their own copyright and licenses. See the notices inside each snapshot or pinned upstream. A license on one source does not cover the rest of the collection.
+Amiventra-authored toolkit files are MIT-licensed (see [LICENSE](LICENSE) and [license scope](LICENSES.md)). The standalone skill includes its own copy of the MIT license. Third-party projects retain their own copyright and licenses. See the notices inside each snapshot or pinned upstream. A license on one source does not cover the rest of the collection.
