@@ -1,0 +1,298 @@
+{
+  "body" : {
+    "batch" : [
+      {
+        "distinct_id" : "anonymous-123",
+        "event" : "order completed",
+        "options" : {
+
+        },
+        "properties" : {
+          "$active_feature_flags" : [
+            "beta",
+            "checkout-redesign"
+          ],
+          "$app_language" : "<environment-string>",
+          "$app_namespace" : "<environment-string>",
+          "$device_manufacturer" : "Apple",
+          "$device_model" : "<environment-string>",
+          "$device_name" : "<environment-string>",
+          "$device_type" : "<environment-string>",
+          "$feature\/beta" : true,
+          "$feature\/checkout-redesign" : "test",
+          "$groups" : {
+            "workspace" : "workspace-1"
+          },
+          "$is_emulator" : "<environment-bool>",
+          "$is_identified" : false,
+          "$is_ios_running_on_mac" : "<environment-bool>",
+          "$is_mac_catalyst_app" : "<environment-bool>",
+          "$is_sideloaded" : "<environment-bool>",
+          "$is_testflight" : "<environment-bool>",
+          "$lib" : "posthog-ios",
+          "$lib_version" : "<sdk-version>",
+          "$locale" : "<environment-string>",
+          "$network_cellular" : "<environment-bool>",
+          "$network_wifi" : "<environment-bool>",
+          "$os_name" : "<environment-string>",
+          "$os_version" : "<environment-string>",
+          "$recording_status" : "disabled",
+          "$set" : {
+            "plan" : "pro"
+          },
+          "$set_once" : {
+            "first_order" : true
+          },
+          "$timezone" : "<environment-string>",
+          "amount" : 42.5,
+          "items" : [
+            "coffee",
+            "cake"
+          ],
+          "nested" : {
+            "coupon" : "WELCOME"
+          },
+          "registered_property" : "registered-value"
+        },
+        "session_id" : "00000000-0000-7000-8000-000000000001",
+        "timestamp" : "<iso8601-timestamp>",
+        "uuid" : "<uuid-v7>"
+      },
+      {
+        "distinct_id" : "user-123",
+        "event" : "$identify",
+        "options" : {
+
+        },
+        "properties" : {
+          "$active_feature_flags" : [
+            "beta",
+            "checkout-redesign"
+          ],
+          "$anon_distinct_id" : "anonymous-123",
+          "$app_language" : "<environment-string>",
+          "$app_namespace" : "<environment-string>",
+          "$device_manufacturer" : "Apple",
+          "$device_model" : "<environment-string>",
+          "$device_name" : "<environment-string>",
+          "$device_type" : "<environment-string>",
+          "$feature\/beta" : true,
+          "$feature\/checkout-redesign" : "test",
+          "$is_emulator" : "<environment-bool>",
+          "$is_identified" : true,
+          "$is_ios_running_on_mac" : "<environment-bool>",
+          "$is_mac_catalyst_app" : "<environment-bool>",
+          "$is_sideloaded" : "<environment-bool>",
+          "$is_testflight" : "<environment-bool>",
+          "$lib" : "posthog-ios",
+          "$lib_version" : "<sdk-version>",
+          "$locale" : "<environment-string>",
+          "$network_cellular" : "<environment-bool>",
+          "$network_wifi" : "<environment-bool>",
+          "$os_name" : "<environment-string>",
+          "$os_version" : "<environment-string>",
+          "$recording_status" : "disabled",
+          "$set" : {
+            "email" : "person@example.com"
+          },
+          "$set_once" : {
+            "created_at" : "2024-01-01"
+          },
+          "$timezone" : "<environment-string>",
+          "distinct_id" : "user-123",
+          "registered_property" : "registered-value"
+        },
+        "session_id" : "00000000-0000-7000-8000-000000000001",
+        "timestamp" : "<iso8601-timestamp>",
+        "uuid" : "<uuid-v7>"
+      },
+      {
+        "distinct_id" : "user-123",
+        "event" : "$groupidentify",
+        "options" : {
+
+        },
+        "properties" : {
+          "$active_feature_flags" : [
+            "beta",
+            "checkout-redesign"
+          ],
+          "$app_language" : "<environment-string>",
+          "$app_namespace" : "<environment-string>",
+          "$device_manufacturer" : "Apple",
+          "$device_model" : "<environment-string>",
+          "$device_name" : "<environment-string>",
+          "$device_type" : "<environment-string>",
+          "$feature\/beta" : true,
+          "$feature\/checkout-redesign" : "test",
+          "$group_key" : "posthog",
+          "$group_set" : {
+            "employees" : 120,
+            "industry" : "analytics"
+          },
+          "$group_type" : "company",
+          "$groups" : {
+            "company" : "posthog"
+          },
+          "$is_emulator" : "<environment-bool>",
+          "$is_identified" : true,
+          "$is_ios_running_on_mac" : "<environment-bool>",
+          "$is_mac_catalyst_app" : "<environment-bool>",
+          "$is_sideloaded" : "<environment-bool>",
+          "$is_testflight" : "<environment-bool>",
+          "$lib" : "posthog-ios",
+          "$lib_version" : "<sdk-version>",
+          "$locale" : "<environment-string>",
+          "$network_cellular" : "<environment-bool>",
+          "$network_wifi" : "<environment-bool>",
+          "$os_name" : "<environment-string>",
+          "$os_version" : "<environment-string>",
+          "$recording_status" : "disabled",
+          "$timezone" : "<environment-string>",
+          "registered_property" : "registered-value"
+        },
+        "session_id" : "00000000-0000-7000-8000-000000000001",
+        "timestamp" : "<iso8601-timestamp>",
+        "uuid" : "<uuid-v7>"
+      },
+      {
+        "distinct_id" : "user-123",
+        "event" : "$feature_interaction",
+        "options" : {
+
+        },
+        "properties" : {
+          "$active_feature_flags" : [
+            "beta",
+            "checkout-redesign"
+          ],
+          "$app_language" : "<environment-string>",
+          "$app_namespace" : "<environment-string>",
+          "$device_manufacturer" : "Apple",
+          "$device_model" : "<environment-string>",
+          "$device_name" : "<environment-string>",
+          "$device_type" : "<environment-string>",
+          "$feature\/beta" : true,
+          "$feature\/checkout-redesign" : "test",
+          "$groups" : {
+            "company" : "posthog"
+          },
+          "$is_emulator" : "<environment-bool>",
+          "$is_identified" : true,
+          "$is_ios_running_on_mac" : "<environment-bool>",
+          "$is_mac_catalyst_app" : "<environment-bool>",
+          "$is_sideloaded" : "<environment-bool>",
+          "$is_testflight" : "<environment-bool>",
+          "$lib" : "posthog-ios",
+          "$lib_version" : "<sdk-version>",
+          "$locale" : "<environment-string>",
+          "$network_cellular" : "<environment-bool>",
+          "$network_wifi" : "<environment-bool>",
+          "$os_name" : "<environment-string>",
+          "$os_version" : "<environment-string>",
+          "$recording_status" : "disabled",
+          "$set" : {
+            "$feature_interaction\/checkout-redesign" : "test"
+          },
+          "$timezone" : "<environment-string>",
+          "feature_flag" : "checkout-redesign",
+          "feature_flag_variant" : "test",
+          "registered_property" : "registered-value"
+        },
+        "session_id" : "00000000-0000-7000-8000-000000000001",
+        "timestamp" : "<iso8601-timestamp>",
+        "uuid" : "<uuid-v7>"
+      },
+      {
+        "distinct_id" : "user-123",
+        "event" : "$exception",
+        "options" : {
+
+        },
+        "properties" : {
+          "$active_feature_flags" : [
+            "beta",
+            "checkout-redesign"
+          ],
+          "$app_language" : "<environment-string>",
+          "$app_namespace" : "<environment-string>",
+          "$debug_images" : [
+            "<debug-image>"
+          ],
+          "$device_manufacturer" : "Apple",
+          "$device_model" : "<environment-string>",
+          "$device_name" : "<environment-string>",
+          "$device_type" : "<environment-string>",
+          "$exception_level" : "error",
+          "$exception_list" : [
+            {
+              "mechanism" : {
+                "exception_id" : 0,
+                "handled" : true,
+                "synthetic" : true,
+                "type" : "generic"
+              },
+              "stacktrace" : {
+                "frames" : [
+                  "<stack-frame>"
+                ],
+                "type" : "raw"
+              },
+              "thread_id" : "<thread-id>",
+              "type" : "SnapshotError",
+              "value" : "Golden failure (Code: 7)"
+            }
+          ],
+          "$feature\/beta" : true,
+          "$feature\/checkout-redesign" : "test",
+          "$groups" : {
+            "company" : "posthog"
+          },
+          "$is_emulator" : "<environment-bool>",
+          "$is_identified" : true,
+          "$is_ios_running_on_mac" : "<environment-bool>",
+          "$is_mac_catalyst_app" : "<environment-bool>",
+          "$is_sideloaded" : "<environment-bool>",
+          "$is_testflight" : "<environment-bool>",
+          "$lib" : "posthog-ios",
+          "$lib_version" : "<sdk-version>",
+          "$locale" : "<environment-string>",
+          "$network_cellular" : "<environment-bool>",
+          "$network_wifi" : "<environment-bool>",
+          "$os_name" : "<environment-string>",
+          "$os_version" : "<environment-string>",
+          "$recording_status" : "disabled",
+          "$timezone" : "<environment-string>",
+          "handled_by" : "snapshot-test",
+          "registered_property" : "registered-value"
+        },
+        "session_id" : "00000000-0000-7000-8000-000000000001",
+        "timestamp" : "<iso8601-timestamp>",
+        "uuid" : "<uuid-v7>"
+      }
+    ],
+    "created_at" : "<iso8601-timestamp>"
+  },
+  "headers" : {
+    "accept-encoding" : "gzip",
+    "authorization" : "Bearer snapshot-project-token",
+    "content-encoding" : "gzip",
+    "content-length" : "<content-length>",
+    "content-type" : "application\/json",
+    "posthog-attempt" : "1",
+    "posthog-request-id" : "<uuid>",
+    "posthog-request-timestamp" : "<iso8601-timestamp>",
+    "posthog-sdk-info" : "posthog-ios\/<sdk-version>",
+    "user-agent" : "posthog-ios\/<sdk-version>"
+  },
+  "method" : "POST",
+  "url" : {
+    "host" : "localhost",
+    "path" : "\/i\/v1\/analytics\/events",
+    "port" : 9001,
+    "query" : [
+
+    ],
+    "scheme" : "http"
+  }
+}
