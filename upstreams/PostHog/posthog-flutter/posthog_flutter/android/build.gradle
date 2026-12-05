@@ -1,0 +1,99 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+
+group 'com.posthog.flutter'
+version '1.0-SNAPSHOT'
+
+buildscript {
+    ext.kotlin_version = '2.0.0'
+    repositories {
+        google()
+        mavenCentral()
+    }
+
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.11.1'
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+    }
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+// Flutter 3.44+ scans this file's text for AGP/KGP `apply plugin:` lines and warns about, or on
+// 3.44-3.46 force-applies, KGP. This script already applies KGP only when it is needed.
+pluginManager.apply('com.android.library')
+
+def agpMajor = com.android.Version.ANDROID_GRADLE_PLUGIN_VERSION.tokenize('.')[0] as int
+if (agpMajor < 9) {
+    pluginManager.apply('kotlin-android')
+} else {
+    // AGP 9 enables built-in Kotlin by default. Flutter templates can explicitly opt out
+    // with android.builtInKotlin=false, in which case we still apply kotlin-android.
+    def builtInKotlin = providers.gradleProperty('android.builtInKotlin')
+        .map { it.toBoolean() }
+        .getOrElse(true)
+    if (!builtInKotlin) {
+        pluginManager.apply('kotlin-android')
+    }
+}
+
+android {
+    if (project.android.hasProperty("namespace")) {
+        namespace 'com.posthog.flutter'
+    }
+
+    compileSdkVersion flutter.compileSdkVersion
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    sourceSets {
+        main.java.srcDirs += 'src/main/kotlin'
+        test.java.srcDirs += 'src/test/kotlin'
+    }
+
+    defaultConfig {
+        minSdkVersion 23
+    }
+
+    dependencies {
+        testImplementation 'org.jetbrains.kotlin:kotlin-test'
+        testImplementation 'org.mockito:mockito-core:5.0.0'
+        testImplementation 'org.robolectric:robolectric:4.14.1'
+        testImplementation 'junit:junit:4.13.2'
+        testRuntimeOnly 'org.junit.vintage:junit-vintage-engine:5.10.1'
+        // strictly: Gradle otherwise raises a plain range when the app or another library asks for a
+        // newer posthog-android, and this plugin, compiled against 4.x, then crashes at runtime.
+        implementation('com.posthog:posthog-android') {
+            version { strictly '[4.2.0,5.0.0)' }
+        }
+    }
+
+    testOptions {
+        // The plugin constructs a main-looper Handler; without default-value
+        // stubs every test dies in the constructor with "not mocked".
+        unitTests.returnDefaultValues = true
+        unitTests.all {
+            useJUnitPlatform()
+
+            testLogging {
+                events "passed", "skipped", "failed", "standardOut", "standardError"
+                outputs.upToDateWhen { false }
+                showStandardStreams = true
+            }
+        }
+    }
+}
+
+tasks.withType(KotlinCompile).configureEach {
+    compilerOptions {
+        jvmTarget = JvmTarget.JVM_1_8
+    }
+}

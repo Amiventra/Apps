@@ -13,9 +13,6 @@
 [submodule "wiredashio/wiredash-sdk"]
 	path = upstreams/wiredashio/wiredash-sdk
 	url = https://github.com/wiredashio/wiredash-sdk.git
-[submodule "PostHog/posthog-flutter"]
-	path = upstreams/PostHog/posthog-flutter
-	url = https://github.com/PostHog/posthog-flutter.git
 [submodule "PostHog/posthog-ios"]
 	path = upstreams/PostHog/posthog-ios
 	url = https://github.com/PostHog/posthog-ios.git

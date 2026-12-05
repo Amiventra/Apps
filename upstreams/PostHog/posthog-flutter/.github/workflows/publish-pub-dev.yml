@@ -1,0 +1,168 @@
+name: 'Publish to pub.dev'
+
+permissions:
+  contents: read
+
+# pub.dev trusted publishing requires releases to run from GitHub tags.
+# Keep this tag-triggered workflow separate from the main release workflow; the
+# release workflow creates these tags from main after applying changesets.
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+*'
+
+jobs:
+  publish:
+    name: Publish to pub.dev
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write # Required for authentication using OIDC
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+
+      - name: Validate tag matches version bump
+        run: |
+          TAG_VERSION="${GITHUB_REF#refs/tags/}"
+
+          # Check that the tagged commit is a version bump commit from the release workflow
+          COMMIT_MSG=$(git log -1 --pretty=%s)
+          EXPECTED_MSG="chore: release ${TAG_VERSION} [version bump]"
+          if [ "$COMMIT_MSG" != "$EXPECTED_MSG" ]; then
+            echo "❌ Tag '${TAG_VERSION}' does not point to a version bump commit."
+            echo "   Expected commit message: '${EXPECTED_MSG}'"
+            echo "   Actual commit message:   '${COMMIT_MSG}'"
+            echo ""
+            echo "This workflow should only be triggered by tags created by the Release workflow."
+            exit 1
+          fi
+
+          # Check that the tag version matches the version in pubspec.yaml
+          PUBSPEC_VERSION=$(grep '^version:' posthog_flutter/pubspec.yaml | sed 's/version: //')
+          if [ "$TAG_VERSION" != "$PUBSPEC_VERSION" ]; then
+            echo "❌ Tag version '${TAG_VERSION}' does not match pubspec.yaml version '${PUBSPEC_VERSION}'."
+            exit 1
+          fi
+
+          echo "✓ Tag '${TAG_VERSION}' is valid: commit message and pubspec.yaml version match."
+
+      - name: Setup Flutter
+        # axi92/flutter-action is a fork of subosito/flutter-action that SHA-pins its internal
+        # actions/cache calls; subosito itself uses tag refs which conflicts with our org-wide
+        # "Require actions to be pinned to a full-length commit SHA" policy. Tracks upstream.
+        uses: axi92/flutter-action@36d2c2625bac6ea011cd7808d2a01bd8a7e5c766 # feature/pin-action-sha @ 2026-04-30
+        with:
+          channel: 'stable'
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Validate package
+        working-directory: ./posthog_flutter
+        run: flutter pub publish --dry-run
+
+      - name: Get version from tag
+        id: get-version
+        run: |
+          VERSION="${GITHUB_REF#refs/tags/}"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Publishing version: $VERSION"
+
+      # setup-dart registers a pub.dev OIDC token that breaks public dependency downloads.
+      # Authenticate only after dependency resolution and package validation have succeeded.
+      - name: Setup Dart
+        uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+
+      - name: Publish to pub.dev
+        working-directory: ./posthog_flutter
+        # Validation above is mandatory; repeating it here would download with the OIDC token.
+        run: flutter pub publish --force --skip-validation
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ steps.get-version.outputs.version }}
+        run: |
+          # Read from the first until the second header in the changelog file
+          LAST_CHANGELOG_ENTRY=$(awk -v defText="see CHANGELOG.md" '/^## Next$/{next} /^## /{if (flag) exit; flag=1; next} flag; END{if (!flag) print defText}' posthog_flutter/CHANGELOG.md)
+          gh api \
+            --method POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            /repos/${{ github.repository }}/releases \
+            -f tag_name="$RELEASE_VERSION" \
+            -f target_commitish='main' \
+            -f name="$RELEASE_VERSION" \
+            -f body="$LAST_CHANGELOG_ENTRY" \
+            -F draft=false \
+            -F prerelease=false \
+            -F generate_release_notes=false
+
+      # Notify in case of failure
+      - name: Send failure event to PostHog
+        if: ${{ failure() }}
+        continue-on-error: true
+        uses: PostHog/posthog-github-action@9a6a19d360820ab4d95ecc4a5a7564062c895f84 # v1.3.0
+        with:
+          posthog-token: '${{ secrets.POSTHOG_PROJECT_API_KEY }}'
+          event: 'posthog-sdk-github-release-workflow-failure'
+          properties: >-
+            {
+              "commitSha": "${{ github.sha }}",
+              "jobStatus": "${{ job.status }}",
+              "ref": "${{ github.ref }}",
+              "repository": "${{ github.repository }}",
+              "sdk": "posthog-flutter",
+              "jobName": "publish",
+              "packageName": "posthog_flutter",
+              "packageVersion": "${{ steps.get-version.outputs.version || 'unknown' }}",
+              "actionUrl": "https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}",
+              "alertText": ":rotating_light: Failed to publish posthog_flutter@${{ steps.get-version.outputs.version }} to pub.dev :rotating_light:",
+              "alertContext": "The pub.dev publish workflow failed."
+            }
+
+  notify-released:
+    name: Notify Slack - Released
+    permissions: {}
+    needs: publish
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - name: Get version from tag
+        id: get-version
+        run: |
+          VERSION="${GITHUB_REF#refs/tags/}"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Restore Slack thread_ts from cache
+        id: restore-thread-ts
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .slack-thread-ts
+          key: slack-thread-ts-${{ steps.get-version.outputs.version }}
+
+      - name: Read Slack thread_ts
+        id: slack-thread
+        run: |
+          if [ -f .slack-thread-ts ]; then
+            THREAD_TS=$(cat .slack-thread-ts)
+            echo "thread_ts=$THREAD_TS" >> "$GITHUB_OUTPUT"
+            echo "✓ Found thread_ts: $THREAD_TS"
+          else
+            echo "⚠ No thread_ts found, will post as a new message"
+            echo "thread_ts=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Notify Slack - Released
+        if: needs.publish.result == 'success'
+        uses: PostHog/.github/.github/actions/slack-thread-reply@cb0979b67dcd585828b61ac45927eef4da8f6287 # main
+        with:
+          slack_bot_token: ${{ secrets.SLACK_CLIENT_LIBRARIES_BOT_TOKEN }}
+          slack_channel_id: ${{ vars.SLACK_APPROVALS_CLIENT_LIBRARIES_CHANNEL_ID }}
+          thread_ts: ${{ steps.slack-thread.outputs.thread_ts }}
+          message: '🚀 `posthog_flutter@${{ steps.get-version.outputs.version }}` released successfully!'
+          emoji_reaction: "rocket"
