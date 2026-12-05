@@ -15,6 +15,9 @@ def git(*args, root=ROOT):
     return subprocess.check_output(["git", "-C", str(root), *args], text=True).strip()
 
 
+REQUIRED_GUIDES = frozenset({"mobile-ui.md", "platforms.md", "backend.md", "operations.md", "release.md", "upstreams.md"})
+
+
 def check_plugin():
     market = json.loads((ROOT / ".agents/plugins/marketplace.json").read_text())
     manifest = json.loads((PLUGIN / ".codex-plugin/plugin.json").read_text())
@@ -23,16 +26,25 @@ def check_plugin():
     assert entry["name"] == manifest["name"] == "apps"
     assert (PLUGIN / manifest["skills"]).resolve() == SKILL.parent
     assert str(manifest["version"]).count(".") == 2
-    body = (SKILL / "SKILL.md").read_text()
+    check_skill(SKILL)
+    assert not any(f.is_symlink() for f in PLUGIN.rglob("*")), "Plugin contains external symlink"
+
+
+def check_skill(skill):
+    body = (skill / "SKILL.md").read_text()
     assert body.startswith("---\nname: apps-mobile-development\ndescription: ")
     assert "\n---\n" in body
-    assert "$apps-mobile-development" in (SKILL / "agents/openai.yaml").read_text()
-    for ref in re.findall(r"\]\((references/[^)]+)\)", body):
-        assert (SKILL / ref).is_file(), ref
-    for f in (SKILL / "references").glob("*.md"):
-        assert f"references/{f.name}" in body, f"Missing route to {f.name}"
-    assert (SKILL / "scripts/inspect_mobile.py").is_file()
-    assert not any(f.is_symlink() for f in PLUGIN.rglob("*")), "Plugin contains external symlink"
+    assert "$apps-mobile-development" in (skill / "agents/openai.yaml").read_text()
+    routes = set(re.findall(r"\]\((references/[^)]+)\)", body))
+    for guide in REQUIRED_GUIDES:
+        ref = "references/" + guide
+        assert ref in routes and (skill / ref).is_file(), f"Missing required guide or route: {guide}"
+    for ref in routes:
+        assert (skill / ref).is_file(), ref
+    for f in (skill / "references").glob("*.md"):
+        assert f"references/{f.name}" in routes, f"Missing route to {f.name}"
+    assert (skill / "scripts/inspect_mobile.py").is_file()
+    assert not any(f.is_symlink() for f in skill.rglob("*")), "Skill contains external symlink"
 
 
 def check_sources(strict, root=ROOT):
