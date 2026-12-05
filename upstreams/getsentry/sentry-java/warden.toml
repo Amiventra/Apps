@@ -1,0 +1,132 @@
+version = 1
+
+[defaults]
+# Model intentionally unset so CI inherits the org base default from
+# getsentry/.github/warden.toml (currently openrouter/moonshotai/kimi-k3).
+# getsentry Warden CI only provides WARDEN_OPENROUTER_API_KEY; pinning an
+# anthropic/* model fails auth.
+
+# Warden's schema does not support per-skill chunking config; these patterns apply
+# to every skill. They were tuned for check-code-attribution, which needs the full
+# file header and a NOTICES cross-check — not isolated diff hunks. java-sdk-review
+# also benefits from whole files: its rules depend on fields, locks and callers
+# outside the changed lines.
+[[defaults.chunking.filePatterns]]
+pattern = "**/*.api"
+mode = "skip"
+
+[[defaults.chunking.filePatterns]]
+pattern = "**/gradlew"
+mode = "skip"
+
+[[defaults.chunking.filePatterns]]
+pattern = "**/gradlew.bat"
+mode = "skip"
+
+[[defaults.chunking.filePatterns]]
+pattern = "**/*.java"
+mode = "whole-file"
+
+[[defaults.chunking.filePatterns]]
+pattern = "**/*.kt"
+mode = "whole-file"
+
+[[defaults.chunking.filePatterns]]
+pattern = "**/*.kts"
+mode = "whole-file"
+
+[[defaults.chunking.filePatterns]]
+pattern = "THIRD_PARTY_NOTICES.md"
+mode = "whole-file"
+
+# Coalesce hunks aggressively for any remaining per-hunk files
+[defaults.chunking.coalesce]
+enabled = true
+maxGapLines = 100
+maxChunkSize = 16000
+
+[[skills]]
+name = "check-code-attribution"
+maxTurns = 30
+# Phase 1: report only — Warden comments on PRs but does not block merges.
+# Tighten to failOn = "medium" / requestChanges = true once the false-positive baseline is established.
+failOn = "off"
+reportOn = "medium"
+ignorePaths = [
+  # Infrastructure directories
+  ".agents/**",
+  ".claude/**",
+  ".cursor/**",
+  ".github/**",
+  ".gradle/**",
+  ".idea/**",
+  ".mvn/**",
+  "gradle/**",
+  # Generated files
+  "**/*.aidl",
+  "**/*.api",
+  "**/*.g.kt",
+  "**/*.interp",
+  "**/*.pb.java",
+  "**/*.tokens",
+  "**/build/**",
+  "**/databinding/*Binding.java",
+  "**/generated/**",
+  "**/gradlew",
+  "**/gradlew.bat",
+  "**/grpc/*Grpc.java",
+  "**/ksp/**",
+  "**/mvnw",
+  "**/mvnw.cmd",
+  # Binary files
+  "**/*.jar",
+  # Repo docs (attribution examples in prose, not vendored code)
+  "AGENTS.md",
+  "CHANGELOG.md",
+  "CLAUDE.md",
+  "**/README.md",
+  # Warden infrastructure
+  ".warden/**",
+  "warden.toml",
+]
+
+# Disabled for attribution policy checks: a second verifier pass often rejects valid
+# header/NOTICES mismatches (e.g. "NOTICES still documents it").
+[skills.verification]
+enabled = false
+
+[[skills.triggers]]
+type = "pull_request"
+actions = ["opened", "synchronize"]
+requestChanges = false
+failCheck = false
+
+[[skills.triggers]]
+type = "local"
+
+# sentry-java conventions and contracts that need reading beyond the changed lines.
+# Rules that a model can check from one file belong in decision-model-linter instead.
+[[skills]]
+name = "java-sdk-review"
+paths = ["**/src/main/**", "**/src/androidMain/**"]
+ignorePaths = [
+  # Samples and test helpers ship no SDK API.
+  "sentry-samples/**",
+  "sentry-android-integration-tests/**",
+  "sentry-test-support/**",
+  "sentry-system-test-support/**",
+]
+incremental = true
+maxTurns = 30
+# Report only: Warden comments on PRs but does not block merges.
+failOn = "off"
+reportOn = "medium"
+
+[[skills.triggers]]
+type = "pull_request"
+actions = ["opened", "synchronize", "reopened"]
+requestChanges = false
+failCheck = false
+
+[[skills.triggers]]
+type = "local"

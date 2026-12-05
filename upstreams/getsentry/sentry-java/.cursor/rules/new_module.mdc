@@ -1,0 +1,110 @@
+---
+description: Module Addition Rules for sentry-java
+alwaysApply: false
+---
+# Module Addition Rules for sentry-java
+
+## Overview
+
+This document outlines the complete process for adding a new module to the sentry-java repository. Follow these steps in order to ensure proper integration and release management.
+
+## Publishing Gate
+
+Nothing below is enforced by the build, so a module can look finished, pass CI, and still break
+the release that first ships it. All of the following have to be merged **before** that release:
+
+- The module is in the include list in `settings.gradle.kts` (step 1.2)
+- Android (AAR) modules are in `Config.BuildScript.androidLibs` (step 1.4)
+- The module has a row in the packages table in the main `README.md` (step 3)
+- The module is in the integrations dropdown of the matching issue template (step 4)
+- The docs page exists on docs.sentry.io (step 5), because `.craft.yml` has to point at a live URL
+- The module has a full entry in the `registry` target of `.craft.yml` (step 6) — **this one
+  fails the release itself**, not just the module
+
+## Step-by-Step Process
+
+### 1. Create the Module Structure
+
+1. Create the new module, conforming to the existing naming conventions and build scripts.
+   Copy the `build.gradle.kts` of the closest existing integration rather than writing one from
+   scratch — `sentry-kafka` is a good JVM template, `sentry-android-timber` a good Android one.
+
+2. Add the module to the include list in `settings.gradle.kts`
+
+If adding a sample, add an `include("…")` line for it to `sentry-samples/settings.gradle.kts`
+instead, and apply `id("io.sentry.spotless")` and `id("io.sentry.jdk-target")` in its `plugins`
+block. The samples are a separate Gradle build that includes the SDK build, so a sample depends on
+`"io.sentry:sentry-{module-name}:$sentryVersion"` (with `val sentryVersion =
+libs.versions.sentry.get()`), and Gradle substitutes the SDK's project for it.
+
+3. Add a `SENTRY_{MODULE}_SDK_NAME` constant to the `Config.Sentry` block in
+   `buildSrc/src/main/java/Config.kt`:
+
+```kotlin
+val SENTRY_FOO_SDK_NAME = "$SENTRY_JAVA_SDK_NAME.foo"
+```
+
+The module's `build.gradle.kts` consumes it in both `buildConfig` and the jar manifest
+(`Sentry-SDK-Name` / `Sentry-SDK-Package-Name`) — see `sentry-kafka/build.gradle.kts`.
+
+4. For an Android module, add the artifact id to `androidLibs` in `buildSrc/src/main/java/Config.kt`.
+
+5. Add the instrumented library to `gradle/libs.versions.toml` and depend on it with
+   `compileOnly(libs.<lib>)`, so the integration does not force the dependency on users.
+
+6. Register the integration with the SDK so it is reported in the `sdk` payload. Every
+   integration does this — see `sentry-openfeature/.../SentryOpenFeatureHook.java`:
+
+```java
+static {
+  SentryIntegrationPackageStorage.getInstance()
+      .addPackage("maven:io.sentry:sentry-{module-name}", BuildConfig.VERSION_NAME);
+}
+// then, from the constructor:
+addIntegrationToSdkVersion("{IntegrationName}");
+```
+
+7. Samples have no tests. Add end-to-end coverage of what the sample shows to the module it uses,
+   against `MockSentryServer`, as described in the `e2e_tests` rule.
+
+`sentry-bom` and the root `build.gradle.kts` need no change — they iterate over subprojects.
+
+### 2. Create Module Documentation
+
+Create a `README.md` in the module directory: the module name as the heading, what it instruments, and a high level overview.
+
+Steps 3 to 6 are required only when adding a module that isn't a sample.
+
+### 3. Update Main README.md
+
+Add the new module to the packages table in the main `README.md`. Copy the row of a neighbouring
+module and swap the name — Android modules carry a third column for the min API level, JVM modules
+do not:
+
+```markdown
+| sentry-{module-name} | [![Maven Central Version](https://img.shields.io/maven-central/v/io.sentry/sentry-{module-name}?style=for-the-badge&logo=sentry&color=green)](https://central.sonatype.com/artifact/io.sentry/sentry-{module-name}) |
+```
+
+Note that the badge will only work after the module is released to Maven Central.
+
+### 4. Add the Module to the Issue Template
+
+Add `- sentry-{module-name}` to the integrations dropdown in
+`.github/ISSUE_TEMPLATE/bug_report_java.yml`, or `bug_report_android.yml` for an Android module.
+
+### 5. Add Documentation to docs.sentry.io
+
+Add the necessary documentation to [docs.sentry.io](https://docs.sentry.io):
+- For Java modules: Add to Java platform docs, usually in integrations section
+- For Android modules: Add to Android platform docs, usually in integrations section
+- Include installation instructions, configuration options, and usage examples
+
+### 6. Add the Module to `.craft.yml`
+
+Add the module to the `registry` target in `.craft.yml`, including all metadata fields.
+
+## Module Naming Conventions
+
+- Use kebab-case for module names: `sentry-{module-name}`
+- Follow existing patterns: `sentry-okhttp`, `sentry-apollo-4`, `sentry-spring-boot`
+- For version-specific modules, include the version: `sentry-apollo-3`, `sentry-apollo-4`

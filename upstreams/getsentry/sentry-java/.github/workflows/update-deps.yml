@@ -1,0 +1,25 @@
+name: Update Dependencies
+
+on:
+  # Run every day.
+  schedule:
+    - cron: '0 3 * * *'
+  # And on on every PR merge so we get the updated dependencies ASAP, and to make sure the changelog doesn't conflict.
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: getsentry/github-workflows/updater@81aaeda66dce00e85113047badc5581f5a8f5540 # v3
+        with:
+          path: scripts/update-sentry-native-ndk.sh
+          name: Native SDK
+          ssh-key: ${{ secrets.CI_DEPLOY_KEY }}

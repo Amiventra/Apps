@@ -1,0 +1,29 @@
+# Whenever you make changes to this file, run the following to update all generated dotagent files
+# npx @sentry/dotagents --project install
+# npx @sentry/dotagents --project sync
+
+version = 1
+
+[[skills]]
+name = "dotagents"
+source = "getsentry/dotagents"
+
+[[skills]]
+name = "create-java-pr"
+source = "path:.agents/skills/create-java-pr"
+
+[[skills]]
+name = "test"
+source = "path:.agents/skills/test"
+
+[[skills]]
+name = "btrace-perfetto"
+source = "path:.agents/skills/btrace-perfetto"
+
+[[skills]]
+name = "check-code-attribution"
+source = "path:.agents/skills/check-code-attribution"
+
+[[skills]]
+name = "java-sdk-review"
+source = "path:.agents/skills/java-sdk-review"

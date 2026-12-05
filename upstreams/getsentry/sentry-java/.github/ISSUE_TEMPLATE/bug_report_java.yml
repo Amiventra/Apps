@@ -1,0 +1,117 @@
+name: 🐞 Bug Report - Java
+description: Tell us about something that's not working the way we (probably) intend.
+labels: ["Java", "Bug"]
+body:
+  - type: dropdown
+    id: integration
+    attributes:
+      description: Integration
+      label: Integration
+      options:
+        - sentry
+        - sentry-jul
+        - sentry-jdbc
+        - sentry-apollo
+        - sentry-apollo-3
+        - sentry-apollo-4
+        - sentry-apollo-5
+        - sentry-kotlin-extensions
+        - sentry-opentelemetry-agent
+        - sentry-opentelemetry-agentless
+        - sentry-opentelemetry-agentless-spring
+        - sentry-opentelemetry-core
+        - sentry-servlet
+        - sentry-servlet-jakarta
+        - sentry-spring-boot
+        - sentry-spring-boot-jakarta
+        - sentry-spring-boot-starter
+        - sentry-spring-boot-starter-jakarta
+        - sentry-spring-boot-4
+        - sentry-spring-boot-4-starter
+        - sentry-spring
+        - sentry-spring-jakarta
+        - sentry-spring-7
+        - sentry-logback
+        - sentry-log4j2
+        - sentry-graphql
+        - sentry-graphql-22
+        - sentry-quartz
+        - sentry-openfeign
+        - sentry-openfeature
+        - sentry-launchdarkly-server
+        - sentry-apache-http-client-5
+        - sentry-okhttp
+        - sentry-reactor
+        - other
+    validations:
+      required: true
+
+  - type: input
+    id: java_version
+    attributes:
+      description: Java Version
+      placeholder: 8 ← should look like this
+      label: Java Version
+    validations:
+      required: true
+
+  - type: dropdown
+    id: other_error_monitoring
+    attributes:
+      description: Are you using any other error monitoring solution alongside Sentry?
+      label: Other Error Monitoring Solution
+      options:
+        - "Yes"
+        - "No"
+    validations:
+      required: true
+
+  - type: input
+    id: other_error_monitoring_name
+    attributes:
+      label: Other Error Monitoring Solution Name
+      description: If you're using another error monitoring solution side-by-side, please enter the name of the other solution.
+    validations:
+      required: false
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Sentry SDK Version
+      placeholder: 6.0.0 ← should look like this
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to Reproduce
+      description: How can we see what you're seeing? Specific is terrific.
+      placeholder: |-
+        1. foo
+        2. bar
+        3. baz
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Result
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual Result
+      description: Logs? Screenshots? Yes, please.
+    validations:
+      required: true
+
+  - type: markdown
+    attributes:
+      value: |-
+        ## Thanks 🙏
+        Check our [triage docs](https://open.sentry.io/triage/) for what to expect next.

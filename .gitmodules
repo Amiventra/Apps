@@ -13,9 +13,6 @@
 [submodule "wiredashio/wiredash-sdk"]
 	path = upstreams/wiredashio/wiredash-sdk
 	url = https://github.com/wiredashio/wiredash-sdk.git
-[submodule "getsentry/sentry-java"]
-	path = upstreams/getsentry/sentry-java
-	url = https://github.com/getsentry/sentry-java.git
 [submodule "getsentry/sentry"]
 	path = upstreams/getsentry/sentry
 	url = https://github.com/getsentry/sentry.git
