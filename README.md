@@ -19,14 +19,35 @@ Start a task inside the target application repository. For example:
 
 > Use $apps-mobile-development to prepare the Android and iPhone release. Check the actual signed packages and distinguish simulator results, physical-device results, store-delivered results and pending checks.
 
-For ChatGPT workspaces that import GitHub marketplaces, add this repository and select **Apps**. For a personal skill upload, use **Plugins → Skills → Add → Upload** and upload the standalone skill package created below. Availability depends on workspace settings. [ChatGPT skills](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) · [Plugin packaging](https://developers.openai.com/plugins/build/plugins)
+## Versioned packages and upgrades
+
+The [Verify the Apps toolkit workflow](https://github.com/Amiventra/Apps/actions/workflows/verify.yml) publishes a distribution artifact for each successful build. Select a successful run on main and download the artifact named `apps-distribution-<commit>`. It contains a standalone skill ZIP, a Codex plugin ZIP, and a release manifest with their SHA-256 hashes, byte sizes, version and source commit. Actions artifacts expire; you can always rebuild from the intended commit using a sparse checkout.
+
+For ChatGPT, upload the standalone skill ZIP using the skill management interface, if available to your account. Update the existing skill rather than creating a second one. Availability depends on workspace settings. [ChatGPT skills](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) · [Plugin packaging](https://developers.openai.com/plugins/build/plugins)
+
+For a lightweight local build:
 
 ```bash
-git clone --filter=blob:none --sparse https://github.com/Amiventra/Apps.git Apps-skill
+git clone --depth 1 --filter=blob:none --sparse https://github.com/Amiventra/Apps.git Apps-skill
 cd Apps-skill
-git sparse-checkout set plugins/apps
-(cd plugins/apps/skills && zip -qr "$OLDPWD/apps-mobile-development.zip" apps-mobile-development)
+git sparse-checkout set .agents/plugins plugins/apps tools
+python3 tools/check.py --plugin-only
+python3 tools/package_skill.py --out dist
 ```
+
+The package builder reads committed Git objects rather than including untracked content or caches. Its ZIP contents and metadata are deterministic for a given source commit and compatible Python/zlib implementation. No upstream source collection is included.
+
+To install or upgrade a standalone Codex skill, use Python 3.11+:
+
+```bash
+VERSION=$(python3 -c 'import json; print(json.load(open("dist/release-manifest.json"))["version"])')
+HASH=$(python3 -c 'import json; print(json.load(open("dist/release-manifest.json"))["archives"]["skill"]["sha256"])')
+python3 tools/install_skill.py "dist/apps-mobile-development-${VERSION}.zip" --sha256 "$HASH" --replace
+```
+
+The installer checks the expected hash, ZIP paths and skill structure before replacing an existing directory. An identical installation is unchanged. A different installation is backed up outside the discoverable skills directory at `apps-skill-backups/` under its parent. The command reports the backup path; keep it until the new skill works. Without `--replace` a differing installation is refused. Pass `--dest /path/to/skills` to target another Codex home. After a successful update, restart Codex or open a fresh session and test `$apps-mobile-development`. In the unlikely event of an interrupted upgrade, inspect the backup and installation lock before retrying. Checksums verify the downloaded bytes against the manifest, not independent publisher identity; obtain the manifest and archive from the intended trusted commit/run.
+
+Do not install both the marketplace plugin and a standalone copy in the same Codex environment unless you have explicitly resolved duplicate skill names.
 
 The [skill](plugins/apps/skills/apps-mobile-development/SKILL.md) routes tasks to guidance for Flutter, native Android and iOS, Kotlin Multiplatform, existing React Native/Expo apps, API and database work, offline synchronization, and release verification. Its read-only inspector inventories an existing checkout without executing project code.
 

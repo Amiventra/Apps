@@ -20,3 +20,12 @@ jobs:
             tests
       - run: python3 tools/check.py
       - run: python3 -m unittest discover -s tests -v
+      - name: Build versioned distribution
+        run: python3 tools/package_skill.py --out dist
+      - name: Upload verified distribution
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: apps-distribution-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
