@@ -14,7 +14,8 @@ import zipfile
 
 from check import check_skill
 
-NAME = "apps-mobile-development"
+NAME = "apps"
+LEGACY_NAME = "apps-mobile-development"
 MAX_FILES = 128
 MAX_FILE = 2 * 1024 * 1024
 MAX_TOTAL = 8 * 1024 * 1024
@@ -82,6 +83,7 @@ def install(path, expected, dest, replace=False):
     dest = dest.expanduser().resolve()
     dest.mkdir(parents=True, exist_ok=True)
     target = dest / NAME
+    legacy = dest / LEGACY_NAME
     lock = dest.parent / ".apps-skill-install.lock"
     try:
         lock.mkdir(mode=0o700)
@@ -96,26 +98,42 @@ def install(path, expected, dest, replace=False):
             shutil.copyfile(path, local)
             sha = verify_archive(local, expected)
             new = extract(local, stage)
-            backup = None
-            if target.exists() or target.is_symlink():
-                if contents(target) == contents(new):
-                    return {"status": "already-current", "path": str(target), "sha256": sha}
-                if not replace:
-                    raise ValueError("Different skill exists. Re-run with --replace to retain it as a backup")
-                backup_root = dest.parent / "apps-skill-backups"
+            # Inspect both paths before moving either. The legacy name is the
+            # exact directory used by Apps <= 1.1.0.
+            exists = lambda p: p.exists() or p.is_symlink()
+            current = contents(target) if exists(target) else None
+            previous = contents(legacy) if exists(legacy) else None
+            same = current is not None and current == contents(new)
+            if same and previous is None:
+                return {"status": "already-current", "path": str(target), "sha256": sha}
+            if (current is not None or previous is not None) and not replace:
+                raise ValueError("Existing Apps skill found. Re-run with --replace to retain it as a backup")
+            moves = {}
+            backup_root = dest.parent / "apps-skill-backups"
+            if current is not None or previous is not None:
                 if backup_root.is_symlink():
                     raise ValueError("Backup directory is a symlink")
                 backup_root.mkdir(mode=0o700, exist_ok=True)
-                backup = backup_root / (NAME + "-" + uuid4().hex)
-                target.rename(backup)
             try:
-                new.rename(target)
+                for installed in (legacy, target):
+                    if not exists(installed) or (installed == target and same):
+                        continue
+                    saved = backup_root / (installed.name + "-" + uuid4().hex)
+                    installed.rename(saved)
+                    moves[installed] = saved
+                if not same:
+                    new.rename(target)
             except BaseException:
-                if backup is not None and not target.exists() and not target.is_symlink():
-                    backup.rename(target)
+                for installed, saved in reversed(list(moves.items())):
+                    if not exists(installed):
+                        saved.rename(installed)
                 raise
-            return {"status": "installed", "path": str(target), "sha256": sha,
-                    "backup": str(backup) if backup else None}
+            backup = moves.get(target)
+            legacy_backup = moves.get(legacy)
+            return {"status": "installed" if not same else "already-current",
+                    "path": str(target), "sha256": sha,
+                    "backup": str(backup) if backup else None,
+                    "legacy_backup": str(legacy_backup) if legacy_backup else None}
     finally:
         lock.rmdir()
 

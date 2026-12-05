@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1 — Apps naming
+
+- Display name: Apps; Agent Skills identifier and directory: `apps`; invocation: `$apps`.
+- Renamed standalone archive to `apps-1.1.1.zip`, keeping the Codex plugin identity `apps`.
+- Safely migrate previous `apps-mobile-development` standalone installations to `apps`, with backups outside the skills directory and rollback coverage.
+
 ## 1.1.0 — QA remediation
 
 The ten findings in the 5 December 2026 Apps QA review are addressed in separate A01–A10 commits:

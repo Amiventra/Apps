@@ -1,0 +1,4 @@
+interface:
+  display_name: "Apps"
+  short_description: "Build, test and release full-stack mobile apps"
+  default_prompt: "Use $apps to implement a working mobile feature from its first screen through the backend and verify it on the target platforms."

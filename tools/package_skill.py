@@ -54,7 +54,7 @@ def package(out):
     version = json.loads(files[".codex-plugin/plugin.json"][1])["version"]
     if not re.fullmatch(r"\d+\.\d+\.\d+", version):
         raise ValueError("Expected a stable semantic version")
-    prefix = "skills/apps-mobile-development/"
+    prefix = "skills/apps/"
     standalone = {name.removeprefix("skills/"): content for name, content in files.items()
                   if name.startswith(prefix)}
     if not standalone:
@@ -62,7 +62,7 @@ def package(out):
     out.mkdir(parents=True, exist_ok=True)
     archives = {}
     for kind, name, contents in (
-        ("skill", f"apps-mobile-development-{version}.zip", standalone),
+        ("skill", f"apps-{version}.zip", standalone),
         ("plugin", f"apps-codex-plugin-{version}.zip", files),
     ):
         path = out / name

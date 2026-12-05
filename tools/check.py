@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = ROOT / "plugins/apps"
-SKILL = PLUGIN / "skills/apps-mobile-development"
+SKILL = PLUGIN / "skills/apps"
 
 
 def git(*args, root=ROOT):
@@ -26,15 +26,18 @@ def check_plugin():
     assert entry["name"] == manifest["name"] == "apps"
     assert (PLUGIN / manifest["skills"]).resolve() == SKILL.parent
     assert str(manifest["version"]).count(".") == 2
+    assert {p.name for p in SKILL.parent.iterdir() if p.is_dir()} == {"apps"}, "Expected exactly one Apps skill"
     check_skill(SKILL)
     assert not any(f.is_symlink() for f in PLUGIN.rglob("*")), "Plugin contains external symlink"
 
 
 def check_skill(skill):
     body = (skill / "SKILL.md").read_text()
-    assert body.startswith("---\nname: apps-mobile-development\ndescription: ")
+    assert body.startswith("---\nname: apps\ndescription: ")
     assert "\n---\n" in body
-    assert "$apps-mobile-development" in (skill / "agents/openai.yaml").read_text()
+    ui = (skill / "agents/openai.yaml").read_text()
+    assert 'display_name: "Apps"' in ui, "Expected display name Apps"
+    assert "$apps " in ui, "Expected $apps invocation"
     routes = set(re.findall(r"\]\((references/[^)]+)\)", body))
     for guide in REQUIRED_GUIDES:
         ref = "references/" + guide

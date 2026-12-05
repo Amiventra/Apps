@@ -1,6 +1,6 @@
 {
   "name": "apps",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Full-stack mobile development, from adaptive clients and offline data to physical-device testing and release.",
   "skills": "./skills/",
   "repository": "https://github.com/Amiventra/Apps",

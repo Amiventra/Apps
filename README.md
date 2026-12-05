@@ -4,6 +4,8 @@ Apps combines source from the mobile development stack with an installable skill
 
 ## Use the skill
 
+The skill is displayed as **Apps**. Its case-sensitive Agent Skills identifier is `apps` (invoke with `$apps` in Codex).
+
 In Codex with plugin support:
 
 ```bash
@@ -13,11 +15,11 @@ codex plugin add apps@amiventra-apps
 
 Start a task inside the target application repository. For example:
 
-> Use $apps-mobile-development to implement an offline field-service check-in with one photo. Keep the existing mobile framework and backend, make retries safe, add permission and accessibility states, and verify which results survive a restart.
+> Use $apps to implement an offline field-service check-in with one photo. Keep the existing mobile framework and backend, make retries safe, add permission and accessibility states, and verify which results survive a restart.
 
-> Use $apps-mobile-development to diagnose scrolling delays on the activity screen. Measure the existing build, find the slow layer, make the smallest effective change and repeat the same measurement.
+> Use $apps to diagnose scrolling delays on the activity screen. Measure the existing build, find the slow layer, make the smallest effective change and repeat the same measurement.
 
-> Use $apps-mobile-development to prepare the Android and iPhone release. Check the actual signed packages and distinguish simulator results, physical-device results, store-delivered results and pending checks.
+> Use $apps to prepare the Android and iPhone release. Check the actual signed packages and distinguish simulator results, physical-device results, store-delivered results and pending checks.
 
 ## Versioned packages and upgrades
 
@@ -42,17 +44,17 @@ To install or upgrade a standalone Codex skill, use Python 3.11+:
 ```bash
 VERSION=$(python3 -c 'import json; print(json.load(open("dist/release-manifest.json"))["version"])')
 HASH=$(python3 -c 'import json; print(json.load(open("dist/release-manifest.json"))["archives"]["skill"]["sha256"])')
-python3 tools/install_skill.py "dist/apps-mobile-development-${VERSION}.zip" --sha256 "$HASH" --replace
+python3 tools/install_skill.py "dist/apps-${VERSION}.zip" --sha256 "$HASH" --replace
 ```
 
-The installer checks the expected hash, ZIP paths and skill structure before replacing an existing directory. An identical installation is unchanged. A different installation is backed up outside the discoverable skills directory at `apps-skill-backups/` under its parent. The command reports the backup path; keep it until the new skill works. Without `--replace` a differing installation is refused. Pass `--dest /path/to/skills` to target another Codex home. After a successful update, restart Codex or open a fresh session and test `$apps-mobile-development`. In the unlikely event of an interrupted upgrade, inspect the backup and installation lock before retrying. Checksums verify the downloaded bytes against the manifest, not independent publisher identity; obtain the manifest and archive from the intended trusted commit/run.
+The installer checks the expected hash, ZIP paths and skill structure before replacing an existing directory. An identical installation is unchanged. A different installation is backed up outside the discoverable skills directory at `apps-skill-backups/` under its parent. The command reports the backup path; keep it until the new skill works. Without `--replace` a differing installation is refused. If upgrading from v1.1.0 or older, the installer also moves the previous `apps-mobile-development` directory outside the skills directory into a backup and reports its path as `legacy_backup`, so both names are not active at once. Pass `--dest /path/to/skills` to target another Codex home. After a successful update, restart Codex or open a fresh session and test `$apps`. In the unlikely event of an interrupted upgrade, inspect the backup and installation lock before retrying. Checksums verify the downloaded bytes against the manifest, not independent publisher identity; obtain the manifest and archive from the intended trusted commit/run.
 
 Do not install both the marketplace plugin and a standalone copy in the same Codex environment unless you have explicitly resolved duplicate skill names.
 
-The [skill](plugins/apps/skills/apps-mobile-development/SKILL.md) routes tasks to guidance for Flutter, native Android and iOS, Kotlin Multiplatform, existing React Native/Expo apps, API and database work, offline synchronization, and release verification. Its read-only inspector inventories an existing checkout without executing project code.
+The [skill](plugins/apps/skills/apps/SKILL.md) routes tasks to guidance for Flutter, native Android and iOS, Kotlin Multiplatform, existing React Native/Expo apps, API and database work, offline synchronization, and release verification. Its read-only inspector inventories an existing checkout without executing project code.
 
 ```bash
-python3 plugins/apps/skills/apps-mobile-development/scripts/inspect_mobile.py /path/to/your/app
+python3 plugins/apps/skills/apps/scripts/inspect_mobile.py /path/to/your/app
 ```
 
 ## Get the combined sources
