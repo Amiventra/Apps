@@ -1,9 +1,6 @@
 [submodule "supabase/cli"]
 	path = upstreams/supabase/cli
 	url = https://github.com/supabase/cli.git
-[submodule "RevylAI/greenlight"]
-	path = upstreams/RevylAI/greenlight
-	url = https://github.com/RevylAI/greenlight.git
 [submodule "supabase/supabase"]
 	path = upstreams/supabase/supabase
 	url = https://github.com/supabase/supabase.git
