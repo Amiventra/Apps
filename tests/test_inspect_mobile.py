@@ -87,6 +87,35 @@ class InspectorTests(unittest.TestCase):
         self.assertIn("entries", json.loads(self.invoke("--max-entries", "1").stdout)["scan"]["limits_hit"])
         self.assertEqual(self.invoke("--max-depth", "-1", check=False).returncode, 2)
 
+    def test_kotlin_source_sets_not_package_names(self):
+        self.write("Auth/src/commonTest/kotlin/a/AuthTest.kt", "@Test fun works() {}")
+        self.write("Auth/src/iosTest/kotlin/a/AppleTest.kt")
+        self.write("android/src/androidTest/kotlin/a/DeviceTest.kt")
+        self.write("android/src/test/kotlin/a/UnitTest.kt")
+        self.write("benchmarks/src/main/kotlin/androidx/test/uiautomator/Helper.kt")
+        data = json.loads(self.invoke().stdout)["signals"]["tests"]
+        self.assertEqual(data["kotlin-multiplatform-tests"], ["Auth/src/commonTest", "Auth/src/iosTest"])
+        self.assertEqual(data["jvm-tests"], ["android/src/test"])
+        self.assertEqual(data["android-instrumentation"], ["android/src/androidTest"])
+
+    def test_manifest_syntax_and_comments(self):
+        self.write("flutter/pubspec.yaml", "dependencies: {flutter: {sdk: flutter}, supabase_flutter: any}\n")
+        self.write("backend/pyproject.toml", '[project]\nname = "test"\ndependencies = ["fastapi>=0.1", "Django"]\n')
+        self.write("swift/Package.swift", 'let p = .package(url: "https://github.com/supabase/supabase-swift.git", from: "2.0.0")')
+        self.write("kotlin/build.gradle.kts", 'implementation("io.github.jan-tennert.supabase:auth-kt:3.0.0")')
+        self.write("java/build.gradle.kts", '// id("com.android.application")\n/* id("org.jetbrains.kotlin.multiplatform")\n id("org.jetbrains.compose") */\n')
+        self.write("bad/package.json", "{invalid}")
+        self.write("bad/pyproject.toml", "[broken")
+        data = json.loads(self.invoke().stdout)
+        self.assertEqual(set(data["signals"]["platforms"]), {"flutter", "swift-package"})
+        self.assertEqual(data["signals"]["backends"]["supabase-client"],
+                         ["flutter/pubspec.yaml", "kotlin/build.gradle.kts", "swift/Package.swift"])
+        if sys.version_info >= (3, 11):
+            self.assertIn("fastapi", data["signals"]["backends"])
+            self.assertIn("django", data["signals"]["backends"])
+        self.assertTrue({"bad/package.json", "bad/pyproject.toml"} <=
+                        {w["path"] for w in data["scan"]["manifest_warnings"]})
+
     def test_empty_or_unrelated_directory(self):
         self.write("build.gradle", "tasks { }")
         self.write("logs/last-read.txt", "flutter react-native supabase")

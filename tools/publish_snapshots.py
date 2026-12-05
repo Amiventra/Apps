@@ -6,6 +6,10 @@ from pathlib import Path
 import subprocess
 import sys
 
+from verify_upstreams import verify_upstreams
+from build_snapshots import ImportFailure, module_map
+from check import check_sources
+
 
 class PublishError(Exception):
     pass
@@ -116,19 +120,32 @@ def preserve_gitlink(repo, lock, row, before, rejected, reason):
     cfg.write_bytes(git(repo, "show", before + ":.gitmodules"))
     if oid(repo, "HEAD^{tree}") != git(repo, "write-tree").decode().strip():
         raise PublishError("Restored index differs from the published parent")
+    # The retained upstream checkout owns its own nested module configuration.
+    for old_path, section in module_map(repo, cfg).items():
+        if old_path.startswith(prefix + "/"):
+            git(repo, "config", "--file", str(cfg), "--remove-section", section)
     row["mode"] = "submodule"
     row["inclusionNote"] = reason
     (repo / "sources.lock.json").write_text(json.dumps(lock, indent=2, ensure_ascii=False) + "\n")
     run(repo, [sys.executable, "tools/render_sources.py"], "source catalog generation")
-    git(repo, "add", "--", "sources.lock.json", "SOURCES.md")
+    git(repo, "add", "--", "sources.lock.json", "SOURCES.md", ".gitmodules")
     git(repo, "commit", "--quiet", "--no-gpg-sign", "-m", f"Keep {row['repo']} pinned as an upstream submodule")
     fallback = oid(repo)
+    validate_candidate(repo)
     if push(repo, before, fallback):
         raise PublishError("GitHub also declined the manifest-only update. Stopping.")
     print(f"pinned {row['repo']} as a submodule: {reason}", flush=True)
 
 
-def publish(repo):
+def validate_candidate(repo):
+    try:
+        check_sources(False, root=repo)
+    except (AssertionError, KeyError, ValueError, subprocess.CalledProcessError) as exc:
+        raise PublishError(f"Candidate failed source validation before push: {exc}") from exc
+
+
+def publish(repo, source_root=None):
+    verify_upstreams(repo, source_root)
     lock = json.loads((repo / "sources.lock.json").read_text())
     for row in lock["sources"]:
         name, path = row["repo"], row["path"]
@@ -153,11 +170,13 @@ def publish(repo):
         candidate = oid(repo)
         if oid(repo, candidate + "^") != before or tree_entry(repo, candidate, path) != ("040000", row["tree"]):
             raise PublishError(f"Unexpected importer result for {name}")
+        validate_candidate(repo)
         reason = push(repo, before, candidate)
         if reason:
             preserve_gitlink(repo, lock, row, before, candidate, reason)
         else:
             print(f"published {name} at {candidate}", flush=True)
+    validate_candidate(repo)
     remote_is(repo, oid(repo))
 
 
@@ -166,6 +185,6 @@ if __name__ == "__main__":
         root = Path.cwd().resolve()
         verify_checkout(root)
         publish(root)
-    except (PublishError, OSError, ValueError, KeyError) as exc:
+    except (PublishError, OSError, ValueError, KeyError, ImportFailure) as exc:
         print(f"error: {exc}", file=sys.stderr)
         sys.exit(1)

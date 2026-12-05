@@ -11,8 +11,11 @@ PLUGIN = ROOT / "plugins/apps"
 SKILL = PLUGIN / "skills/apps-mobile-development"
 
 
-def git(*args):
-    return subprocess.check_output(["git", "-C", str(ROOT), *args], text=True).strip()
+def git(*args, root=ROOT):
+    return subprocess.check_output(["git", "-C", str(root), *args], text=True).strip()
+
+
+REQUIRED_GUIDES = frozenset({"mobile-ui.md", "platforms.md", "backend.md", "operations.md", "release.md", "upstreams.md"})
 
 
 def check_plugin():
@@ -23,24 +26,34 @@ def check_plugin():
     assert entry["name"] == manifest["name"] == "apps"
     assert (PLUGIN / manifest["skills"]).resolve() == SKILL.parent
     assert str(manifest["version"]).count(".") == 2
-    body = (SKILL / "SKILL.md").read_text()
-    assert body.startswith("---\nname: apps-mobile-development\ndescription: ")
-    assert "\n---\n" in body
-    assert "$apps-mobile-development" in (SKILL / "agents/openai.yaml").read_text()
-    for ref in re.findall(r"\]\((references/[^)]+)\)", body):
-        assert (SKILL / ref).is_file(), ref
-    for f in (SKILL / "references").glob("*.md"):
-        assert f"references/{f.name}" in body, f"Missing route to {f.name}"
-    assert (SKILL / "scripts/inspect_mobile.py").is_file()
+    check_skill(SKILL)
     assert not any(f.is_symlink() for f in PLUGIN.rglob("*")), "Plugin contains external symlink"
 
 
-def check_sources(strict):
-    rows = json.loads((ROOT / "sources.lock.json").read_text())["sources"]
+def check_skill(skill):
+    body = (skill / "SKILL.md").read_text()
+    assert body.startswith("---\nname: apps-mobile-development\ndescription: ")
+    assert "\n---\n" in body
+    assert "$apps-mobile-development" in (skill / "agents/openai.yaml").read_text()
+    routes = set(re.findall(r"\]\((references/[^)]+)\)", body))
+    for guide in REQUIRED_GUIDES:
+        ref = "references/" + guide
+        assert ref in routes and (skill / ref).is_file(), f"Missing required guide or route: {guide}"
+    for ref in routes:
+        assert (skill / ref).is_file(), ref
+    for f in (skill / "references").glob("*.md"):
+        assert f"references/{f.name}" in routes, f"Missing route to {f.name}"
+    assert (skill / "scripts/inspect_mobile.py").is_file()
+    assert (skill / "LICENSE").is_file() and "MIT License" in (skill / "LICENSE").read_text(), "Missing standalone reuse license"
+    assert not any(f.is_symlink() for f in skill.rglob("*")), "Skill contains external symlink"
+
+
+def check_sources(strict, root=ROOT):
+    rows = json.loads(git("show", "HEAD:sources.lock.json", root=root))["sources"]
     assert rows and len({r["repo"].lower() for r in rows}) == len(rows)
     actual = {}
     gitlinks = {}
-    for line in git("ls-tree", "-r", "-t", "HEAD", "--", "upstreams").splitlines():
+    for line in git("ls-tree", "-r", "-t", "HEAD", "--", "upstreams", root=root).splitlines():
         metadata, path = line.split("\t", 1)
         if metadata.startswith("160000 "):
             gitlinks[path] = metadata.split()[2]
@@ -69,7 +82,7 @@ def check_sources(strict):
                 assert gitlinks.pop(child_path) == child["commit"], f"Bad nested link in {repo}"
                 modules[child_path] = "https://github.com/" + child["repo"] + ".git"
     assert not gitlinks, f"Uncatalogued submodules: {list(gitlinks)}"
-    tracked = git("show", "HEAD:.gitmodules") if modules else ""
+    tracked = git("show", "HEAD:.gitmodules", root=root) if git("ls-tree", "HEAD", "--", ".gitmodules", root=root) else ""
     from configparser import RawConfigParser
     config = RawConfigParser()
     if tracked:
@@ -77,7 +90,7 @@ def check_sources(strict):
     configured = {config[s]["path"]: config[s]["url"] for s in config.sections()}
     assert configured == modules and len(configured) == len(config.sections()), "Incorrect submodule URL or path"
     pinned = sum(actual[r["path"]][0] == "160000" for r in rows)
-    print(f"{len(rows)} upstreams verified: {len(rows) - pinned} snapshots, {pinned} top-level submodules, {len(modules) - pinned} nested gitlinks")
+    print(f"{len(rows)} local upstream representations checked (not remote provenance): {len(rows) - pinned} snapshots, {pinned} top-level submodules, {len(modules) - pinned} nested gitlinks")
 
 
 def main():
@@ -86,10 +99,21 @@ def main():
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument("--require-snapshots", action="store_true")
     args.add_argument("--plugin-only", action="store_true")
+    args.add_argument("--verify-upstream", action="store_true", help="Fetch canonical commit objects and compare their trees")
+    args.add_argument("--check-worktree", action="store_true", help="Verify all source files and initialized submodules on disk")
     opts = args.parse_args()
     check_plugin()
     if not opts.plugin_only:
         check_sources(opts.require_snapshots)
+        from render_sources import check_catalog
+        check_catalog(ROOT)
+        if opts.verify_upstream:
+            assert git("show", "HEAD:sources.lock.json") == (ROOT / "sources.lock.json").read_text().strip(), "Commit lockfile edits before verifying provenance"
+            from verify_upstreams import verify_upstreams
+            verify_upstreams(ROOT)
+        if opts.check_worktree:
+            from check_checkout import check_checkout
+            check_checkout(ROOT)
     print("Apps plugin structure and references verified")
 
 

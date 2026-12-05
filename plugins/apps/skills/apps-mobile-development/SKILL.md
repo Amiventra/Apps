@@ -10,7 +10,7 @@ Start with the requested user journey and deliver the smallest complete change t
 ## Find the entry point
 
 1. Read project instructions, worktree status, dependency manifests, lockfiles, run scripts, deployment targets and existing tests. For a multi-app repository, identify the mobile client, its backend and any staff-facing frontend that consumes the same records.
-2. Run the bundled read-only scanner when a checkout is available. Run `python3 <skill-dir>/scripts/inspect_mobile.py <project-dir>` using the actual skill and project paths. It locates candidate files. Verify results against the app's manifests and normal build entry points.
+2. Run the bundled read-only scanner when a checkout is available. Run `python3 <skill-dir>/scripts/inspect_mobile.py <project-dir>` using the actual skill and project paths. It locates candidate files using bounded structural heuristics. Review `scan.manifest_warnings`, unreadable files and limits; use Python 3.11+ for structured TOML parsing. Verify results against the app's manifests and normal build entry points. Test signals indicate source presence, not a runnable or passing target.
 3. For a new app, identify its users, highest-value journey, supported devices, distribution channel, connectivity, language and acceptance criteria. Pick a stack from team capability, native API requirements, existing infrastructure and maintenance cost. Resolve reversible decisions independently. Surface choices that change cost, privacy, paid services or an established architecture.
 4. Trace one action from the screen through state, local persistence, request, backend authorization and durable result, back to what the user sees. Write down who can perform it, what happens twice, and how the user recovers. Choose relevant reference files below.
 
@@ -36,6 +36,6 @@ Start with the requested user journey and deliver the smallest complete change t
 
 ## Demonstrate the result
 
-Run the repository's own formatter, type checks, targeted tests and build where available. Exercise the journey on the requested devices or simulators and check any durable backend outcome independently. For a store release, record the exact binary or store build, platform, environment, exclusions and rollback route. Track code, simulator, physical-device, store-delivered and production-service evidence separately. Make clear which claims the available evidence supports.
+Run the repository's own formatter, type checks, targeted tests and build where available. Exercise the journey on the requested devices or simulators and check any durable backend outcome independently. For a store release, record the exact binary or store build, platform, environment, exclusions and rollback route. For apps supporting account creation, apply the account deletion acceptance gate in the release guide, including backend evidence and the external Google Play deletion resource where applicable. Track code, simulator, physical-device, store-delivered and production-service evidence separately. Make clear which claims the available evidence supports.
 
 Report what changed, where it runs, what was tested, what failed, and the next blocked verification if any. Keep signing credentials, raw user content and production tokens out of examples, recordings and commits.

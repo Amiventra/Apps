@@ -1,6 +1,6 @@
 # Choose upstreams for the job
 
-Use the published [Apps source inventory](https://github.com/Amiventra/Apps/blob/main/sources.lock.json) to find the recorded revision, original license and canonical URL. Locate the material in `upstreams/<owner>/<repo>` in the Apps checkout. A standalone skill install contains this guide and the inspection script. Fetch the corresponding reference only when it helps the task. Inspect upstream code as third-party material. Review a dependency's compatible published version and license before adding it to a product.
+Use the [latest Apps source inventory on main](https://github.com/Amiventra/Apps/blob/main/sources.lock.json) to find the current recorded revision, principal license and canonical URL. This moving link is not guaranteed to match an older installed skill; for a version-matched inventory, consult the lockfile at the Git commit from which the skill was installed. Locate the material in `upstreams/<owner>/<repo>` in the Apps checkout. A standalone skill install contains this guide and the inspection script. Fetch the corresponding reference only when it helps the task. Inspect upstream code as third-party material. Review a dependency's compatible published version and license before adding it to a product.
 
 | Need | Start with | Decision |
 |---|---|---|
