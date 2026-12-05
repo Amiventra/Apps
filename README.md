@@ -39,7 +39,7 @@ python3 plugins/apps/skills/apps-mobile-development/scripts/inspect_mobile.py /p
 The [source inventory](sources.lock.json) records each canonical repository, full commit, exact tree, license summary, and inclusion mode. The [source catalog](SOURCES.md) provides links to the originals and local source paths. Use a new directory for a full checkout:
 
 ```bash
-GIT_LFS_SKIP_SMUDGE=1 git -c 'url.https://github.com/.insteadOf=git@github.com:' clone --recurse-submodules --shallow-submodules https://github.com/Amiventra/Apps.git
+GIT_LFS_SKIP_SMUDGE=1 git -c 'url.https://github.com/.insteadOf=git@github.com:' clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/Amiventra/Apps.git
 cd Apps
 python3 tools/check.py --require-snapshots
 python3 -m unittest discover -s tests -v
@@ -47,9 +47,20 @@ python3 -m unittest discover -s tests -v
 
 Each snapshot is a normal tracked directory at `upstreams/<owner>/<repo>`. Its Git tree matches the pinned original, including upstream notices, executable bits and symlinks. A small number of repositories retain their original checkout as pinned submodules. Recursive cloning also checks out the pinned native dependencies of the Rive wrappers. Upstream Git LFS objects, toolchains, package dependencies and external services follow each project's own setup. The combined collection is a source reference. Choose the packages your application needs and use that framework's build instructions.
 
+## Optional Git LFS test assets
+
+Some Rive examples use Git LFS. The snapshots preserve the original pointer files. The import also attempts to mirror the reviewed Rive assets to Apps after verifying each SHA-256. The full checkout command skips large-file downloads. Use Git LFS for fixtures when you need them. To obtain a pinned test fixture with Git LFS installed, run the following in a directory outside Apps. Use the corresponding repository and revision from the source inventory when working on another fixture.
+
+```bash
+GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/rive-app/rive-flutter.git rive-flutter-assets
+git -C rive-flutter-assets lfs install --local
+GIT_LFS_SKIP_SMUDGE=1 git -C rive-flutter-assets checkout --detach 8fd5845bcd10593792e7cc2b814f490bf2f166c9
+git -C rive-flutter-assets lfs pull origin
+```
+
 ## Maintain the collection
 
-The import workflow reads the approved source lock on the default branch. It fetches pinned commits into disposable repositories, imports eligible source as Git objects, verifies exact trees, and fast-forwards the branch. Source code and builds from an imported repository do not run during import. A new source can first enter as a pinned gitlink. When repinning an existing snapshot, stage the new pinned gitlink and its module entry with the corresponding lock change; use a clean disposable checkout to run the import. Keep previously published commits and record the reason for a changed import mode.
+The import workflow reads the approved source lock on the default branch. It fetches pinned commits into disposable repositories, imports eligible source as Git objects, verifies exact trees, and fast-forwards the branch. Source code and builds from an imported repository do not run during import. A new source can first enter as a pinned gitlink. If GitHub rejects an upstream snapshot for secret protection or missing LFS payloads, the workflow keeps its existing gitlink and records the reason in the catalog. Other errors stop publication. When repinning an existing snapshot, stage the new pinned gitlink and its module entry with the corresponding lock change; use a clean disposable checkout to run the import. Keep previously published commits and record the reason for a changed import mode.
 
 ```bash
 python3 tools/check.py

@@ -11,12 +11,15 @@ import sys
 import tempfile
 
 
+GIT_SETTINGS = ["-c", "core.hooksPath=/dev/null", "-c", "maintenance.auto=false", "-c", "gc.auto=0"]
+
+
 class ImportFailure(Exception):
     """A precondition or Git operation failed."""
 
 
 def git(repo, *args, data=None, env=None, check=True):
-    cmd = ["git", "-c", "core.hooksPath=/dev/null", "-C", str(repo), *args]
+    cmd = ["git", *GIT_SETTINGS, "-C", str(repo), *args]
     process = subprocess.run(cmd, input=data, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
     if check and process.returncode:
         detail = process.stderr.decode(errors="replace").strip()
@@ -127,7 +130,7 @@ def expose_nested_modules(repo, config, nested, check_only=False):
             git(repo, "config", "--file", str(config), key + ".url", expected_url)
 
 
-def open_source(repo, entry, sandbox, local_root):
+def open_source(repo, entry, sandbox, local_root, metadata_only=False):
     name, sha = entry["repo"], entry["commit"]
     if local_root:
         candidates = [local_root / name, local_root / name.replace("/", "--"),
@@ -138,8 +141,10 @@ def open_source(repo, entry, sandbox, local_root):
     else:
         upstream = sandbox / "upstream"
         git(repo, "init", "--quiet", "--bare", str(upstream))
-        git(upstream, "fetch", "--no-tags", "--depth=1",
-            f"https://github.com/{name}.git", sha)
+        fetch = ["fetch", "--no-tags", "--no-recurse-submodules", "--depth=1"]
+        if metadata_only:
+            fetch.append("--filter=blob:none")
+        git(upstream, *fetch, f"https://github.com/{name}.git", sha)
     if line(upstream, "rev-parse", "--verify", f"{sha}^{{commit}}") != sha:
         raise ImportFailure(f"Upstream pin is not the expected commit: {name}")
     return upstream, line(upstream, "rev-parse", f"{sha}^{{tree}}")
@@ -148,7 +153,7 @@ def open_source(repo, entry, sandbox, local_root):
 def import_objects(repo, upstream, tree):
     # A tree-only pack has no commits or parent edges. It therefore never changes
     # the destination's history depth. The pack streams between the processes.
-    common = ["git", "-c", "core.hooksPath=/dev/null", "-C"]
+    common = ["git", *GIT_SETTINGS, "-C"]
     with tempfile.TemporaryFile() as sender_error:
         sender = subprocess.Popen([*common, str(upstream), "pack-objects", "--stdout",
                                    "--revs"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -245,18 +250,19 @@ def process_group(repo, rows, local_root, commit, gitdir):
 
             source_dir = tmp / str(number)
             source_dir.mkdir()
-            upstream, tree = open_source(repo, row, source_dir, local_root)
+            upstream, tree = open_source(repo, row, source_dir, local_root, metadata_only=(mode == "040000"))
             if row.get("tree", tree) != tree:
                 raise ImportFailure(f"Locked tree differs from pinned commit for {name}")
-            nested = nested_modules(upstream, tree, row, source_dir)
             if mode == "040000":
                 if oid != tree or prefix in modules:
                     raise ImportFailure(f"Committed snapshot differs from pinned source for {name}")
+                nested = nested_modules(repo, tree, row, source_dir)
                 expose_nested_modules(repo, cfg, nested, check_only=True)
                 print(f"verified {name} {pin}", flush=True)
                 continue
             if kind != "commit":
                 raise ImportFailure(f"Unexpected existing path type for {name}")
+            nested = nested_modules(upstream, tree, row, source_dir)
             existing = repo / prefix
             if existing.is_symlink() or (existing.exists() and
                     (not existing.is_dir() or any(existing.iterdir()))):

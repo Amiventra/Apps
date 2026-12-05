@@ -65,10 +65,11 @@
       "commit": "52ec6d725a31d6fa66917721f1fc73eaeffe6402",
       "tree": "f9283c286dc371c7326e969fcdb65c2c29241fd2",
       "path": "upstreams/supabase/cli",
-      "mode": "snapshot",
+      "mode": "submodule",
       "license": "MIT",
       "group": "backend",
-      "description": "Local Supabase environment, migrations, functions and testing"
+      "description": "Local Supabase environment, migrations, functions and testing",
+      "inclusionNote": "GitHub push protection flagged an upstream test fixture. The exact upstream revision is linked."
     },
     {
       "repo": "supabase/agent-skills",
@@ -168,7 +169,8 @@
       "mode": "submodule",
       "license": "MIT core; separately licensed ee/ and third-party components",
       "group": "analytics",
-      "description": "Product analytics, flags, surveys and replay platform"
+      "description": "Product analytics, flags, surveys and replay platform",
+      "inclusionNote": "Preserve the original distribution and terms in a pinned checkout."
     },
     {
       "repo": "getsentry/sentry-dart",
@@ -198,7 +200,8 @@
       "mode": "submodule",
       "license": "LicenseRef-OpenRoots-ORA-2.3",
       "group": "release",
-      "description": "Store review playbook and compliance tooling under upstream terms"
+      "description": "Store review playbook and compliance tooling under upstream terms",
+      "inclusionNote": "Preserve the original distribution and terms in a pinned checkout."
     },
     {
       "repo": "mobile-dev-inc/Maestro",
@@ -218,7 +221,8 @@
       "mode": "submodule",
       "license": "Wiredash Attribution Assurance License (adapted)",
       "group": "analytics",
-      "description": "User-initiated feedback in Flutter applications"
+      "description": "User-initiated feedback in Flutter applications",
+      "inclusionNote": "Preserve the original distribution and terms in a pinned checkout."
     },
     {
       "repo": "supabase/supabase-flutter",
@@ -352,7 +356,8 @@
       "mode": "submodule",
       "license": "FSL-1.1-Apache-2.0",
       "group": "observability",
-      "description": "Sentry server source under its upstream license"
+      "description": "Sentry server source under its upstream license",
+      "inclusionNote": "Preserve the original distribution and terms in a pinned checkout."
     },
     {
       "repo": "getsentry/self-hosted",
@@ -362,7 +367,8 @@
       "mode": "submodule",
       "license": "FSL-1.1-Apache-2.0",
       "group": "observability",
-      "description": "Self-hosted Sentry deployment distribution"
+      "description": "Self-hosted Sentry deployment distribution",
+      "inclusionNote": "Preserve the original distribution and terms in a pinned checkout."
     },
     {
       "repo": "powersync-ja/powersync.dart",

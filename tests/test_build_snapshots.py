@@ -22,6 +22,9 @@ class SnapshotTests(unittest.TestCase):
         self.target.mkdir()
         self.rows = []
         self.git(self.target, "init", "-q")
+        # Keep disposable objects alive only for the test, without detached Git housekeeping.
+        self.git(self.target, "config", "maintenance.auto", "false")
+        self.git(self.target, "config", "gc.auto", "0")
         self.git(self.target, "config", "user.name", "Test")
         self.git(self.target, "config", "user.email", "test@example.invalid")
         for n, mode in [("alpha", "snapshot"), ("beta", "snapshot"), ("reserved", "submodule")]:
@@ -29,6 +32,8 @@ class SnapshotTests(unittest.TestCase):
             src = self.sources / name
             src.mkdir(parents=True)
             self.git(src, "init", "-q")
+            self.git(src, "config", "maintenance.auto", "false")
+            self.git(src, "config", "gc.auto", "0")
             (src / "LICENSE").write_bytes(b"License fixture\n")
             run = src / "run-me"
             run.write_bytes(b"#!/bin/sh\nexit 99\n")

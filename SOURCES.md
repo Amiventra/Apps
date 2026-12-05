@@ -1,8 +1,8 @@
 # Upstream sources
 
-The pinned revision identifies the exact upstream commit. The Apps directory contains the full tracked tree for a snapshot or a pinned checkout for a submodule. Source licenses and component notices remain authoritative.
+Each link identifies the original repository at its locked commit. The source directories contain tracked Git trees or pinned submodules. Original licenses and notices apply.
 
-| Source | Purpose | Inclusion | License at pin |
+| Source at recorded commit | Purpose | Local copy | License at pin |
 |---|---|---|---|
 | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/81926e821c58e2fd2072db285ff21ae68c19d01f) | Design guidance for native, cross-platform, and web UIs | [snapshot](upstreams/nextlevelbuilder/ui-ux-pro-max-skill) | MIT |
 | [flutter/agent-plugins](https://github.com/flutter/agent-plugins/tree/ff6d472ee66dbed566c4500edee460c94fde0a02) | First-party Flutter workflows for agents | [snapshot](upstreams/flutter/agent-plugins) | BSD-3-Clause |
@@ -10,7 +10,7 @@ The pinned revision identifies the exact upstream commit. The Apps directory con
 | [twostraws/SwiftUI-Agent-Skill](https://github.com/twostraws/SwiftUI-Agent-Skill/tree/f2920b63995263f57b3e198674e89a602efba6d2) | Native SwiftUI review and implementation guidance | [snapshot](upstreams/twostraws/SwiftUI-Agent-Skill) | MIT |
 | [widgetbook/widgetbook](https://github.com/widgetbook/widgetbook/tree/f85885e75b2b6628c05042d4516e7df461ae3367) | Preview Flutter components and uncommon screen states | [snapshot](upstreams/widgetbook/widgetbook) | MIT |
 | [rive-app/rive-runtime](https://github.com/rive-app/rive-runtime/tree/1dde319384a71e542b3f65e70c9b274987f49de8) | Shared native runtime for interactive vector graphics | [snapshot](upstreams/rive-app/rive-runtime) | MIT |
-| [supabase/cli](https://github.com/supabase/cli/tree/52ec6d725a31d6fa66917721f1fc73eaeffe6402) | Local Supabase environment, migrations, functions and testing | [snapshot](upstreams/supabase/cli) | MIT |
+| [supabase/cli](https://github.com/supabase/cli/tree/52ec6d725a31d6fa66917721f1fc73eaeffe6402) | Local Supabase environment, migrations, functions and testing | [submodule](upstreams/supabase/cli). GitHub push protection flagged an upstream test fixture. The exact upstream revision is linked. | MIT |
 | [supabase/agent-skills](https://github.com/supabase/agent-skills/tree/c9be0e931b7930f7d02126d04774d904c381e7d7) | Postgres and Supabase design guidance for agents | [snapshot](upstreams/supabase/agent-skills) | MIT |
 | [appium/appium](https://github.com/appium/appium/tree/6f74257c944c8c2be47b0bff568ef61ae32931b1) | Cross-platform WebDriver-based UI automation | [snapshot](upstreams/appium/appium) | Apache-2.0 |
 | [RevylAI/greenlight](https://github.com/RevylAI/greenlight/tree/fcb36e395bd4ae20448f2535382baecba9396fd9) | Pre-submission static scanning of app sources and packages | [snapshot](upstreams/RevylAI/greenlight) | MIT |
@@ -20,12 +20,12 @@ The pinned revision identifies the exact upstream commit. The Apps directory con
 | [JetBrains/compose-multiplatform](https://github.com/JetBrains/compose-multiplatform/tree/efaaa127cd3dcbc1c684cbadb8be32bae5f3c905) | Shared Kotlin UI for mobile and other targets | [snapshot](upstreams/JetBrains/compose-multiplatform) | Apache-2.0 |
 | [pointfreeco/swift-composable-architecture](https://github.com/pointfreeco/swift-composable-architecture/tree/bf66bd83f3165fe4f5fdb9a6c99249276505723e) | Swift feature state, actions, effects and deterministic tests | [snapshot](upstreams/pointfreeco/swift-composable-architecture) | MIT |
 | [android/nowinandroid](https://github.com/android/nowinandroid/tree/2982e63cb691ad49cd009aab43dc206fee6699c2) | Native reference app with adaptive UI and benchmarks | [snapshot](upstreams/android/nowinandroid) | Apache-2.0 |
-| [PostHog/posthog](https://github.com/PostHog/posthog/tree/c2e00182e8840b1aeafd766df3bfafdacf94b1f8) | Product analytics, flags, surveys and replay platform | [submodule](upstreams/PostHog/posthog) | MIT core; separately licensed ee/ and third-party components |
+| [PostHog/posthog](https://github.com/PostHog/posthog/tree/c2e00182e8840b1aeafd766df3bfafdacf94b1f8) | Product analytics, flags, surveys and replay platform | [submodule](upstreams/PostHog/posthog). Preserve the original distribution and terms in a pinned checkout. | MIT core; separately licensed ee/ and third-party components |
 | [getsentry/sentry-dart](https://github.com/getsentry/sentry-dart/tree/9cd0075b8cd5aaabc1dad5b97a343af0abd8c53e) | Dart and Flutter monitoring SDKs and integrations | [snapshot](upstreams/getsentry/sentry-dart) | MIT |
 | [fastlane/fastlane](https://github.com/fastlane/fastlane/tree/9c1f2ad5a26b931af9aefd0b8c1c6898599faace) | Apple and Android signing, metadata and distribution automation | [snapshot](upstreams/fastlane/fastlane) | MIT |
-| [mjmirza/app-store-compliance](https://github.com/mjmirza/app-store-compliance/tree/ad37ccff08d6aeb3d0eb7eeb8ab4e8145412eade) | Store review playbook and compliance tooling under upstream terms | [submodule](upstreams/mjmirza/app-store-compliance) | LicenseRef-OpenRoots-ORA-2.3 |
+| [mjmirza/app-store-compliance](https://github.com/mjmirza/app-store-compliance/tree/ad37ccff08d6aeb3d0eb7eeb8ab4e8145412eade) | Store review playbook and compliance tooling under upstream terms | [submodule](upstreams/mjmirza/app-store-compliance). Preserve the original distribution and terms in a pinned checkout. | LicenseRef-OpenRoots-ORA-2.3 |
 | [mobile-dev-inc/Maestro](https://github.com/mobile-dev-inc/Maestro/tree/c197ffccae72714262c009b1e3eba63e28451458) | Declarative mobile UI regression journeys | [snapshot](upstreams/mobile-dev-inc/Maestro) | Apache-2.0 |
-| [wiredashio/wiredash-sdk](https://github.com/wiredashio/wiredash-sdk/tree/6f19be83c36fb25010b3a42c51e0074f28131067) | User-initiated feedback in Flutter applications | [submodule](upstreams/wiredashio/wiredash-sdk) | Wiredash Attribution Assurance License (adapted) |
+| [wiredashio/wiredash-sdk](https://github.com/wiredashio/wiredash-sdk/tree/6f19be83c36fb25010b3a42c51e0074f28131067) | User-initiated feedback in Flutter applications | [submodule](upstreams/wiredashio/wiredash-sdk). Preserve the original distribution and terms in a pinned checkout. | Wiredash Attribution Assurance License (adapted) |
 | [supabase/supabase-flutter](https://github.com/supabase/supabase-flutter/tree/76962a4fca8c5b840801703810d155bc1e5ee82c) | Supabase Dart and Flutter client SDK | [snapshot](upstreams/supabase/supabase-flutter) | MIT |
 | [supabase/supabase-swift](https://github.com/supabase/supabase-swift/tree/1d76e7369d7ef22667355985eff7c35cd195e64f) | Supabase Apple client SDK | [snapshot](upstreams/supabase/supabase-swift) | MIT |
 | [supabase/supabase-kt](https://github.com/supabase/supabase-kt/tree/ee4f5bf9e0b959662ea277c9a327b61caf40c395) | Supabase Kotlin Multiplatform client SDK | [snapshot](upstreams/supabase/supabase-kt) | MIT |
@@ -37,8 +37,8 @@ The pinned revision identifies the exact upstream commit. The Apps directory con
 | [PostHog/posthog-android](https://github.com/PostHog/posthog-android/tree/1e5456b1e3bbd255fa3695a563b4582a743247bd) | Android analytics, surveys and replay SDK | [snapshot](upstreams/PostHog/posthog-android) | MIT; third-party component notices |
 | [getsentry/sentry-cocoa](https://github.com/getsentry/sentry-cocoa/tree/88c27122a67916d26ece8ae0cc4cab21c189e8e4) | Apple monitoring SDK | [snapshot](upstreams/getsentry/sentry-cocoa) | MIT |
 | [getsentry/sentry-java](https://github.com/getsentry/sentry-java/tree/8468266f9f6be38669fb18cf4a2686c657a62d0c) | Java and Android monitoring SDK | [snapshot](upstreams/getsentry/sentry-java) | MIT |
-| [getsentry/sentry](https://github.com/getsentry/sentry/tree/1546283d7bd84ece044a870c7dc9c220b684ae65) | Sentry server source under its upstream license | [submodule](upstreams/getsentry/sentry) | FSL-1.1-Apache-2.0 |
-| [getsentry/self-hosted](https://github.com/getsentry/self-hosted/tree/f2ffd2091d51be531a2cd8208c724a9d97150f6a) | Self-hosted Sentry deployment distribution | [submodule](upstreams/getsentry/self-hosted) | FSL-1.1-Apache-2.0 |
+| [getsentry/sentry](https://github.com/getsentry/sentry/tree/1546283d7bd84ece044a870c7dc9c220b684ae65) | Sentry server source under its upstream license | [submodule](upstreams/getsentry/sentry). Preserve the original distribution and terms in a pinned checkout. | FSL-1.1-Apache-2.0 |
+| [getsentry/self-hosted](https://github.com/getsentry/self-hosted/tree/f2ffd2091d51be531a2cd8208c724a9d97150f6a) | Self-hosted Sentry deployment distribution | [submodule](upstreams/getsentry/self-hosted). Preserve the original distribution and terms in a pinned checkout. | FSL-1.1-Apache-2.0 |
 | [powersync-ja/powersync.dart](https://github.com/powersync-ja/powersync.dart/tree/ac44aa206a00560a27e365b5e2df0f148142bc71) | PowerSync Dart and Flutter client SDK | [snapshot](upstreams/powersync-ja/powersync.dart) | Apache-2.0 (package licenses) |
 | [powersync-ja/powersync-swift](https://github.com/powersync-ja/powersync-swift/tree/08937c3e2b9a2f3aac369a4389033af115508be9) | PowerSync Swift client SDK | [snapshot](upstreams/powersync-ja/powersync-swift) | Apache-2.0 |
 | [powersync-ja/powersync-kotlin](https://github.com/powersync-ja/powersync-kotlin/tree/da20f834d01cecfeb6014205b9534981a8803d54) | PowerSync Kotlin client SDK | [snapshot](upstreams/powersync-ja/powersync-kotlin) | Apache-2.0 |
@@ -46,4 +46,4 @@ The pinned revision identifies the exact upstream commit. The Apps directory con
 | [appium/appium-xcuitest-driver](https://github.com/appium/appium-xcuitest-driver/tree/e0d4e2b02ccac41537354daf7eafc51b772aa696) | Apple driver for installed app UI testing | [snapshot](upstreams/appium/appium-xcuitest-driver) | Apache-2.0 |
 | [appium/appium-flutter-driver](https://github.com/appium/appium-flutter-driver/tree/4a8c2a922bc7877af962c48a73a135b4b78f3249) | Instrumented Flutter automation driver for compatible test builds | [snapshot](upstreams/appium/appium-flutter-driver) | MIT |
 
-Five top-level projects retain their upstream checkout for their licensing or distribution terms. The two native Rive wrappers are tracked snapshots; each also references its pinned C++ runtime as a nested dependency. Recursive checkout materializes both.
+41 distinct top-level repositories: 35 tracked snapshots and 6 top-level pinned submodules. The tracked snapshots also declare 2 nested Git dependencies.

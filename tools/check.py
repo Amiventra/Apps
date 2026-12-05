@@ -76,10 +76,13 @@ def check_sources(strict):
         config.read_string(tracked)
     configured = {config[s]["path"]: config[s]["url"] for s in config.sections()}
     assert configured == modules and len(configured) == len(config.sections()), "Incorrect submodule URL or path"
-    print(f"{len(rows)} upstreams verified: {len(rows) - len(modules)} snapshots, {len(modules)} pinned submodules")
+    pinned = sum(actual[r["path"]][0] == "160000" for r in rows)
+    print(f"{len(rows)} upstreams verified: {len(rows) - pinned} snapshots, {pinned} top-level submodules, {len(modules) - pinned} nested gitlinks")
 
 
 def main():
+    if not __debug__:
+        raise SystemExit("Run validation with normal Python assertion checks enabled.")
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument("--require-snapshots", action="store_true")
     args.add_argument("--plugin-only", action="store_true")
