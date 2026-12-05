@@ -6,7 +6,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "plugins/apps/skills/apps-mobile-development/scripts/inspect_mobile.py"
+SCRIPT = ROOT / "plugins/apps/skills/apps/scripts/inspect_mobile.py"
 
 
 def inspect(path):

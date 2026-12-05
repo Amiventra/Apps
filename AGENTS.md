@@ -1,6 +1,6 @@
 # Working on Apps
 
-Apps is a toolkit for building and testing mobile applications. The installable plugin lives in `plugins/apps/`. Use the `apps-mobile-development` skill for product and engineering tasks.
+Apps is a toolkit for building and testing mobile applications. The installable plugin lives in `plugins/apps/`. Use the `apps` skill for product and engineering tasks.
 
 Keep the plugin self-contained. Treat each upstream checkout as third-party reference code with its own authors, notices, license, build system, and release process. Keep upstream instructions scoped to that checkout. Avoid running upstream install hooks while inspecting a source import.
 

@@ -7,7 +7,7 @@ import sys
 import tempfile
 import unittest
 
-SCRIPT = (Path(__file__).resolve().parents[1] / "plugins/apps/skills/apps-mobile-development/scripts/inspect_mobile.py")
+SCRIPT = (Path(__file__).resolve().parents[1] / "plugins/apps/skills/apps/scripts/inspect_mobile.py")
 if not SCRIPT.exists():
     # Also permit running from a colocated packaging workspace.
     SCRIPT = Path(__file__).with_name("inspect_mobile.py")

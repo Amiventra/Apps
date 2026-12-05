@@ -11,7 +11,7 @@ import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from package_skill import package, digest
-from install_skill import install, NAME
+from install_skill import install, NAME, LEGACY_NAME
 from check import check_skill
 
 
@@ -63,6 +63,49 @@ class DistributionTests(unittest.TestCase):
         self.assertEqual((Path(result["backup"]) / "custom.txt").read_text(), "my local edits")
         self.assertFalse((old / "custom.txt").exists())
         check_skill(old)
+
+    def test_legacy_rename_preserves_old_skill_and_removes_duplicate(self):
+        old = self.dest / LEGACY_NAME
+        old.mkdir(parents=True)
+        (old / "SKILL.md").write_text("---\nname: apps-mobile-development\n---\n")
+        with self.assertRaisesRegex(ValueError, "--replace"):
+            install(self.archive, self.sha, self.dest)
+        result = install(self.archive, self.sha, self.dest, replace=True)
+        self.assertFalse(old.exists())
+        self.assertIn("name: apps-mobile-development", (Path(result["legacy_backup"]) / "SKILL.md").read_text())
+        check_skill(self.dest / NAME)
+        self.assertEqual({p.name for p in self.dest.iterdir()}, {NAME})
+        self.assertEqual(install(self.archive, self.sha, self.dest)["status"], "already-current")
+
+    def test_legacy_and_current_rollback_on_failure(self):
+        self.dest.mkdir()
+        for name in (NAME, LEGACY_NAME):
+            installed = self.dest / name
+            installed.mkdir()
+            (installed / "local").write_text(name)
+        rename = Path.rename
+        def fail_new(source, target):
+            if source.parent.name.startswith(".apps-install-"):
+                raise OSError("synthetic install failure")
+            return rename(source, target)
+        with patch.object(Path, "rename", fail_new):
+            with self.assertRaisesRegex(OSError, "synthetic"):
+                install(self.archive, self.sha, self.dest, replace=True)
+        for name in (NAME, LEGACY_NAME):
+            self.assertEqual((self.dest / name / "local").read_text(), name)
+
+    def test_current_skill_cleans_legacy_duplicate_with_backup(self):
+        install(self.archive, self.sha, self.dest)
+        old = self.dest / LEGACY_NAME
+        old.mkdir()
+        (old / "local").write_text("legacy")
+        with self.assertRaisesRegex(ValueError, "--replace"):
+            install(self.archive, self.sha, self.dest)
+        result = install(self.archive, self.sha, self.dest, replace=True)
+        self.assertEqual(result["status"], "already-current")
+        self.assertEqual((Path(result["legacy_backup"]) / "local").read_text(), "legacy")
+        self.assertFalse(old.exists())
+        check_skill(self.dest / NAME)
 
     def test_hash_mismatch_does_not_change_install(self):
         with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):

@@ -1,9 +1,9 @@
 ---
-name: apps-mobile-development
+name: apps
 description: Build, extend, debug, test, and prepare full-stack mobile apps for release. Use for Flutter/Dart, native Android/Kotlin/Compose, iOS/SwiftUI/UIKit, Kotlin Multiplatform, React Native/Expo, mobile web companions, API contracts, Supabase or existing backends, local-first sync, inclusive UI, performance, observability, and signed-build verification. Route each task to the project's actual stack and available tools.
 ---
 
-# Apps mobile development
+# Apps
 
 Start with the requested user journey and deliver the smallest complete change through its real entry point. Extend the current app when the user supplies one. Use the available repository, device, database and observability tools only within the task's scope. In a chat session with no executable or connected project, provide a concrete implementation or review from the files available and identify which verification requires a connected environment.
 
