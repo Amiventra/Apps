@@ -1,0 +1,40 @@
+name: Verify consumer checkout
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'upstreams/**'
+      - '.gitmodules'
+      - 'sources.lock.json'
+      - 'SOURCES.md'
+      - 'README.md'
+      - 'tools/**'
+      - '.github/workflows/**'
+  push:
+    branches: [main]
+    paths:
+      - 'upstreams/**'
+      - '.gitmodules'
+      - 'sources.lock.json'
+      - 'SOURCES.md'
+      - 'README.md'
+      - 'tools/**'
+      - '.github/workflows/**'
+permissions:
+  contents: read
+env:
+  GIT_LFS_SKIP_SMUDGE: '1'
+jobs:
+  consumer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          submodules: recursive
+          persist-credentials: false
+          lfs: false
+      - name: Verify upstream provenance and materialized checkout
+        run: python3 tools/check.py --check-worktree --verify-upstream
+      - name: Read back promised LFS assets and verify hashes
+        run: python3 tools/verify_lfs.py

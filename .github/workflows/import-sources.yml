@@ -19,14 +19,16 @@ jobs:
       contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    outputs:
+      commit: ${{ steps.publish.outputs.commit }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           submodules: false
       - name: Mirror verified Git LFS fixtures for the pinned Rive wrappers
-        continue-on-error: true
         run: python3 tools/mirror_lfs.py
       - name: Verify toolkit, import pinned trees and fast-forward main
+        id: publish
         shell: bash
         env:
           GIT_LFS_SKIP_SMUDGE: '1'
@@ -37,3 +39,22 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           python3 tools/publish_snapshots.py
           python3 tools/check.py --require-snapshots
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  consumer:
+    needs: import
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GIT_LFS_SKIP_SMUDGE: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ needs.import.outputs.commit }}
+          submodules: recursive
+          persist-credentials: false
+          lfs: false
+      - run: python3 tools/check.py --require-snapshots --check-worktree
+      - run: python3 tools/verify_lfs.py
