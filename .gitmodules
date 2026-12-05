@@ -19,9 +19,6 @@
 [submodule "getsentry/self-hosted"]
 	path = upstreams/getsentry/self-hosted
 	url = https://github.com/getsentry/self-hosted.git
-[submodule "appium/appium-uiautomator2-driver"]
-	path = upstreams/appium/appium-uiautomator2-driver
-	url = https://github.com/appium/appium-uiautomator2-driver.git
 [submodule "appium/appium-xcuitest-driver"]
 	path = upstreams/appium/appium-xcuitest-driver
 	url = https://github.com/appium/appium-xcuitest-driver.git
