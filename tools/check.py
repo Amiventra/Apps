@@ -87,6 +87,7 @@ def main():
     args.add_argument("--require-snapshots", action="store_true")
     args.add_argument("--plugin-only", action="store_true")
     args.add_argument("--verify-upstream", action="store_true", help="Fetch canonical commit objects and compare their trees")
+    args.add_argument("--check-worktree", action="store_true", help="Verify all source files and initialized submodules on disk")
     opts = args.parse_args()
     check_plugin()
     if not opts.plugin_only:
@@ -94,6 +95,9 @@ def main():
         if opts.verify_upstream:
             from verify_upstreams import verify_upstreams
             verify_upstreams(ROOT)
+        if opts.check_worktree:
+            from check_checkout import check_checkout
+            check_checkout(ROOT)
     print("Apps plugin structure and references verified")
 
 

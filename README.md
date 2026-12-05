@@ -41,9 +41,11 @@ The [source inventory](sources.lock.json) records each canonical repository, ful
 ```bash
 GIT_LFS_SKIP_SMUDGE=1 git -c 'url.https://github.com/.insteadOf=git@github.com:' clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/Amiventra/Apps.git
 cd Apps
-python3 tools/check.py --require-snapshots
+python3 tools/check.py --require-snapshots --check-worktree
 python3 -m unittest discover -s tests -v
 ```
+
+The offline metadata check validates the committed representation, not the canonical origin or checkout completeness. Add `--verify-upstream` to fetch and independently bind each locked commit to its canonical tree. The full-checkout command above also checks files on disk, tracked changes, and initialized nested submodule revisions. A sparse skill-only installation can use `--plugin-only`.
 
 Each snapshot is a normal tracked directory at `upstreams/<owner>/<repo>`. Its Git tree matches the pinned original, including upstream notices, executable bits and symlinks. A small number of repositories retain their original checkout as pinned submodules. Recursive cloning also checks out the pinned native dependencies of the Rive wrappers. Upstream Git LFS objects, toolchains, package dependencies and external services follow each project's own setup. The combined collection is a source reference. Choose the packages your application needs and use that framework's build instructions.
 
