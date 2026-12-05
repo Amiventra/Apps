@@ -51,7 +51,7 @@ Each snapshot is a normal tracked directory at `upstreams/<owner>/<repo>`. Its G
 
 ## Optional Git LFS test assets
 
-Some Rive examples use Git LFS. The snapshots preserve the original pointer files. The import also attempts to mirror the reviewed Rive assets to Apps after verifying each SHA-256. The full checkout command skips large-file downloads. Use Git LFS for fixtures when you need them. To obtain a pinned test fixture with Git LFS installed, run the following in a directory outside Apps. Use the corresponding repository and revision from the source inventory when working on another fixture.
+Some Rive examples use Git LFS. The snapshots preserve the original pointer files. The import verifies and mirrors the reviewed Rive assets to Apps, and the consumer check reads them back from Apps and verifies each SHA-256. The full checkout command skips large-file downloads. Use Git LFS for fixtures when you need them. To obtain a pinned test fixture with Git LFS installed, run the following in a directory outside Apps. Use the corresponding repository and revision from the source inventory when working on another fixture.
 
 ```bash
 GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/rive-app/rive-flutter.git rive-flutter-assets
@@ -59,6 +59,18 @@ git -C rive-flutter-assets lfs install --local
 GIT_LFS_SKIP_SMUDGE=1 git -C rive-flutter-assets checkout --detach 8fd5845bcd10593792e7cc2b814f490bf2f166c9
 git -C rive-flutter-assets lfs pull origin
 ```
+
+## Verify the toolkit
+
+The lightweight verification workflow covers all commits to main and pull requests. Source and installation changes also trigger a read-only recursive consumer checkout, canonical pin verification and destination LFS read-back. The import workflow validates each candidate before pushing and checks a fresh complete checkout at its published commit. Pending snapshots are permitted in pre-import metadata checks; `--require-snapshots` rejects them in the final import check.
+
+```bash
+python3 tools/check.py --plugin-only
+python3 tools/check.py --require-snapshots --verify-upstream --check-worktree
+python3 tools/render_sources.py --check
+```
+
+Use the first command for a skill-only sparse checkout. The second needs a full initialized checkout and GitHub connectivity. See [CHANGELOG.md](CHANGELOG.md) for QA changes.
 
 ## Maintain the collection
 

@@ -82,7 +82,7 @@ def check_sources(strict, root=ROOT):
                 assert gitlinks.pop(child_path) == child["commit"], f"Bad nested link in {repo}"
                 modules[child_path] = "https://github.com/" + child["repo"] + ".git"
     assert not gitlinks, f"Uncatalogued submodules: {list(gitlinks)}"
-    tracked = git("show", "HEAD:.gitmodules", root=root) if modules else ""
+    tracked = git("show", "HEAD:.gitmodules", root=root) if git("ls-tree", "HEAD", "--", ".gitmodules", root=root) else ""
     from configparser import RawConfigParser
     config = RawConfigParser()
     if tracked:
@@ -108,6 +108,7 @@ def main():
         from render_sources import check_catalog
         check_catalog(ROOT)
         if opts.verify_upstream:
+            assert git("show", "HEAD:sources.lock.json") == (ROOT / "sources.lock.json").read_text().strip(), "Commit lockfile edits before verifying provenance"
             from verify_upstreams import verify_upstreams
             verify_upstreams(ROOT)
         if opts.check_worktree:

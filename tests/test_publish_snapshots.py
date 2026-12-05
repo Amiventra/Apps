@@ -125,7 +125,7 @@ class PublisherTests(unittest.TestCase):
         self.update_lock()
         git(self.repo, "config", "-f", ".gitmodules", "submodule.repin.path", row["path"])
         git(self.repo, "config", "-f", ".gitmodules", "submodule.repin.url", "https://github.com/" + row["repo"] + ".git")
-        git(self.repo, "rm", "-f", "-r", "--cached", "--ignore-unmatch", "--", row["path"])
+        git(self.repo, "rm", "-f", "-r", "--cached", "--sparse", "--ignore-unmatch", "--", row["path"])
         git(self.repo, "update-index", "--add", "--cacheinfo", f"160000,{row['commit']},{row['path']}")
         git(self.repo, "add", "sources.lock.json", ".gitmodules")
         git(self.repo, "commit", "-qm", message)
